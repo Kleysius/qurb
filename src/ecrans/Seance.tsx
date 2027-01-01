@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ABLUTIONS } from '../../contenu/ablutions.ts'
 import { LECONS } from '../../contenu/lecons.ts'
 import { POSITIONS } from '../../contenu/priere.ts'
@@ -106,7 +106,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   useEffect(() => { corps.current?.scrollTo(0, 0); corps.current?.focus({ preventScroll: true }) }, [ecran])
   /* Un double appui ne saute pas l'écran qui vient d'apparaître. */
   const tropTot = useRef(false)
-  useEffect(() => { tropTot.current = true; const t = setTimeout(() => { tropTot.current = false }, 300); return () => clearTimeout(t) }, [ecran, parcours.cachee])
+  useEffect(() => { tropTot.current = true; const t = setTimeout(() => { tropTot.current = false }, 300); return () => clearTimeout(t) }, [ecran, parcours.cachee, fini])
   useEchap(() => aller('', true))
 
   const garder = (plus: Parameters<typeof avancer>[3]) => { if (!relecture) void changer((e) => avancer(e, n, auj, plus)) }
@@ -125,6 +125,8 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
 
   if (fini) {
     const c = conseil(etat, LECONS.length)
+    /* Pendant l'animation, les boutons encore invisibles ne répondent pas. */
+    const partir = (e: MouseEvent, vers: string) => { if (!tropTot.current && +getComputedStyle(e.currentTarget.parentElement!).opacity > 0.5) aller(vers, true) }
     return (
       <div className="fin" role="dialog" aria-label="Leçon terminée">
         <div className="pied">
@@ -133,8 +135,8 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
           <p className="act"><b>À vivre</b>{lecon.action}</p>
           {c && <p className="act"><b>{c.reprise ? 'Déjà commencée' : 'Ensuite, si tu veux'}</b>{LECONS[c.lecon - 1]!.titre}</p>}
           <div className={c ? 'deux' : ''}>
-            <button className={`btn ${c ? 'line' : 'or'}`} autoFocus onClick={() => aller('', true)}>{c ? "M'arrêter là" : "Revenir à l'accueil"}</button>
-            {c && <button className="btn or" onClick={() => aller(`seance/${c.lecon}`, true)}>{c.reprise ? 'Reprendre' : 'Continuer'}</button>}
+            <button className={`btn ${c ? 'line' : 'or'}`} autoFocus onClick={(e) => partir(e, '')}>{c ? "M'arrêter là" : "Revenir à l'accueil"}</button>
+            {c && <button className="btn or" onClick={(e) => partir(e, `seance/${c.lecon}`)}>{c.reprise ? 'Reprendre' : 'Continuer'}</button>}
           </div>
         </div>
       </div>

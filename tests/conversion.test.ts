@@ -84,3 +84,26 @@ describe('sur le téléphone', () => {
     expect(await brut(undefined, 'etat-v1')).toBeUndefined()
   })
 })
+
+describe('conversion, aux bornes de ce que l’ancienne version acceptait', () => {
+  const avant = {
+    ...copie(etats.vierge),
+    jours: { 365: { fait: '2027-01-02', courte: false, contenu: 1 } },
+    seancesSauvees: 365,
+    rappels: { 1: { palier: 0, prochaine: '2027-01-12' }, 2: { palier: 2, prochaine: '2027-01-05' } },
+  }
+  it('une étape au-delà des leçons d’alors est ramenée à la dernière question, rien n’est refusé', () => {
+    const e = verifier({ ...copie(avant), enCours: { jour: 364, etape: 20, debut: '2027-01-03' } })
+    expect(e.enCours).toEqual({ 364: { etape: 4, vu: '2027-01-03' } })
+    expect(e.lecons).toEqual({ 365: { fait: '2027-01-02', contenu: 1 } })
+    expect(e.seancesSauvees).toBe(365)
+    expect(verifier(copie(e))).toEqual(e)
+  })
+  it('seule une question manquée, au premier palier, est marquée comme telle', () => {
+    expect(verifier(copie(avant)).rappels).toEqual({ 1: { palier: 0, prochaine: '2027-01-12', manques: 1 }, 2: { palier: 2, prochaine: '2027-01-05' } })
+  })
+  it('manquée avant la mise à jour, elle passe devant une leçon due depuis plus longtemps', () => {
+    const e = verifier({ ...copie(avant), jours: { 1: { fait: '2027-01-09', courte: false, contenu: 1 }, 3: { fait: '2027-01-02', courte: false, contenu: 1 } }, rappels: { 1: { palier: 0, prochaine: '2027-01-10' } } })
+    expect(rappelDu(e, '2027-01-11')).toBe(1)
+  })
+})

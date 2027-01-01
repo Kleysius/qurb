@@ -165,7 +165,8 @@ test('une question manquée revient, même si la leçon a été fermée avant la
   await page.getByRole('button', { name: 'Tout proche', exact: true }).click()
   await continuer(page)
   await expect(page.getByRole('heading', { name: 'Une lumière de plus' })).toBeVisible()
-  expect(await lire(page)).toMatchObject({ enCours: {}, lecons: { 1: { fait: '2027-01-04' } } })
+  expect((await gardeDe(page)).enCours).toEqual({})
+  expect(await lire(page)).toMatchObject({ lecons: { 1: { fait: '2027-01-04' } } })
 })
 
 for (const nom of ['enCours', 'courte', 'complet'] as const) test(`les données de la version d’avant s’ouvrent : ${nom}`, async ({ page }) => {
@@ -205,7 +206,8 @@ test('une ancienne version courte se complète, sans annoncer une lumière de pl
   await expect.poll(async () => (await lire(page) as { enCours: Record<number, { etape: number }> }).enCours[1]?.etape).toBe(1)
   await auBout(page)
   await expect(page.getByRole('heading', { name: 'Complète, maintenant' })).toBeVisible()
-  expect(await lire(page)).toMatchObject({ enCours: {}, lecons: { 1: { fait: '2027-01-02', contenu: 1 } } })
+  expect((await gardeDe(page)).enCours).toEqual({})
+  expect(await lire(page)).toMatchObject({ lecons: { 1: { fait: '2027-01-02', contenu: 1 } } })
 })
 
 test('sauvegarde protégée, puis restauration sur un autre appareil', async ({ page, browser }, info) => {
@@ -894,4 +896,107 @@ test('d’une page de la prière à l’autre, on repart du haut et le clavier s
   await page.locator('.choix').getByRole('link', { name: "Une rak'a" }).evaluate((a: HTMLElement) => a.click())
   await expect(page.locator('.choix').getByRole('link', { name: "Une rak'a" })).toBeFocused()
   expect(await page.locator('.view').evaluate((v) => v.scrollTop)).toBe(0)
+})
+
+const gardeDe = async (p: Page) => (await lire(p)) as { lecons: Record<string, { contenu: number }>; enCours: Record<string, { etape: number; fautes?: number[] }> }
+
+test('ouverte puis refermée sans avancer, une leçon n’est pas « commencée »', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 3, 4, 5, 6, 7]))
+  await page.reload()
+  await page.goto('#/seance/12')
+  await continuer(page) // la question de révision, passée
+  await expect(page.locator('.bar .n')).toHaveText('Leçon')
+  await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+  await expect(page.getByRole('button', { name: /10 minutes/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Reprendre/ })).toHaveCount(0)
+  expect((await gardeDe(page)).enCours).toEqual({})
+})
+
+test('deux questions manquées : fermée après la première reprise, seule la seconde revient', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde([], { enCours: { 1: { etape: 5, vu: '2027-01-04', fautes: [0, 1] } } }))
+  await page.reload()
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  await expect(page.getByText('Encore une fois, pour la retenir. 1 sur 2')).toBeVisible()
+  await page.getByRole('button', { name: 'Tout proche', exact: true }).click()
+  await continuer(page)
+  await expect(page.getByText('Encore une fois, pour la retenir. 2 sur 2')).toBeVisible()
+  await expect.poll(async () => (await gardeDe(page)).enCours[1]?.fautes).toEqual([1])
+  await page.goto('about:blank'); await page.goto('')
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  await expect(page.getByText('Encore une fois, pour la retenir. 1 sur 1')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Ni l/ })).toBeVisible()
+})
+
+test('relire une leçon corrigée ne retient que la version lue, avec une fin brève', async ({ page }) => {
+  await entrer(page)
+  const avant = garde(TOUS, { enCours: {}, lecons: { ...garde(TOUS).lecons, 14: { fait: '2026-12-24', contenu: 1 } } })
+  await ecrire(page, avant)
+  await page.reload()
+  await page.goto('#/seance/14')
+  await expect(page.getByText('Cette leçon a été corrigée ou complétée')).toBeVisible()
+  await auBout(page)
+  await expect(page.locator('.app')).toHaveClass(/cine breve/)
+  expect(await lire(page)).toEqual({ ...avant, lecons: { ...avant.lecons, 14: { fait: '2026-12-24', contenu: 2 } } })
+})
+
+test('relire une sourate apprise en entier ne l’ajoute pas à la révision', async ({ page }) => {
+  await entrer(page)
+  const avant = garde([1, 2, 3, 4])
+  await ecrire(page, avant)
+  await page.reload()
+  await page.goto('#/seance/4')
+  await auBout(page)
+  expect(await lire(page)).toEqual(avant)
+})
+
+test('deux fenêtres sur la même leçon : finie dans l’une, l’autre ne la remet pas en cours', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/seance/1')
+  await continuer(page)
+  await expect.poll(async () => (await gardeDe(page)).enCours[1]?.etape).toBe(1)
+  const autre = await page.context().newPage()
+  await autre.clock.install({ time: new Date('2027-01-04T10:00:00+01:00') })
+  await autre.emulateMedia({ reducedMotion: 'reduce' })
+  await autre.goto('#/seance/1')
+  await auBout(autre)
+  await continuer(page)
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+  /* Une prière cochée ensuite prouve que l'écriture précédente est passée. */
+  await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+  await page.locator('.pray5 button').first().click()
+  await expect(page.locator('.pray5 button').first()).toHaveAttribute('aria-pressed', 'true')
+  const fin = await gardeDe(page)
+  expect(fin.enCours).toEqual({})
+  expect(fin.lecons[1]?.contenu).toBe(1)
+})
+
+/* Défaut connu : le second appui tombe sur « Continuer ». À repasser en test normal avec la correction. */
+test('un double appui sur Terminer ne traverse pas l’écran de fin', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/seance/1')
+  await jusquALaFin(page)
+  await page.waitForTimeout(400)
+  /* Deux appuis au même endroit, dans la moitié droite du bouton. */
+  const b = (await suite(page).boundingBox())!, x = b.x + b.width * 0.75, y = b.y + b.height / 2
+  await page.mouse.click(x, y)
+  await page.waitForTimeout(150)
+  await page.mouse.click(x, y)
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('dialog', { name: 'Leçon terminée' })).toBeVisible()
+})
+
+test('avec les animations, un bouton de fin encore invisible ne répond pas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await entrer(page)
+  await page.goto('#/seance/1')
+  await jusquALaFin(page)
+  await continuer(page)
+  const bouton = page.getByRole('dialog', { name: 'Leçon terminée' }).getByRole('button', { name: 'Continuer' })
+  await bouton.waitFor()
+  await page.waitForTimeout(800)
+  await bouton.evaluate((b: HTMLElement) => b.click())
+  await expect(page.getByRole('dialog', { name: 'Leçon terminée' })).toBeVisible()
+  await expect(async () => { await bouton.evaluate((b: HTMLElement) => b.click(), undefined, { timeout: 500 }); await expect(page.getByRole('dialog', { name: "Leçon : L'intention d'abord" })).toBeVisible({ timeout: 300 }) }).toPass({ timeout: 15_000 })
 })

@@ -34,6 +34,6 @@ export function repondreRappel(e: Etat, n: number, su: boolean, auj: JourISO): E
 
 /** Passer ne compte pas comme une erreur : la question attend son tour, derrière les autres. */
 export function passerRappel(e: Etat, n: number, auj: JourISO): Etat {
-  if (!e.lecons[n]) return e
+  if (!e.lecons[n] || !du(suivi(e, n), auj)) return e
   return noter(e, n, auj, { palier: suivi(e, n).palier, prochaine: ajouter(auj, 1) })
 }

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { ajouter } from '../src/coeur/dates.ts'
 import { etatInitial, verifier, type Etat } from '../src/coeur/etat.ts'
 import { melanger } from '../src/coeur/ordre.ts'
+import { avancer } from '../src/coeur/progression.ts'
 import { passerRappel, questionDe, rappelDu, repondreRappel } from '../src/coeur/rappel.ts'
 import { exporter, importer } from '../src/coeur/sauvegarde.ts'
 
@@ -50,6 +51,8 @@ describe('rappel d’une leçon passée', () => {
     expect(rappelDu(x, '2027-01-09')).toBe(2)
     x = repondreRappel(repondreRappel(x, 2, true, '2027-01-09'), 1, false, '2027-01-10')
     expect(passerRappel(x, 1, '2027-01-11').rappels[1]).not.toHaveProperty('manques')
+    const su = repondreRappel(x, 1, true, '2027-01-11')
+    expect(passerRappel(su, 1, '2027-01-11')).toBe(su)
   })
   it('une seule question par journée, répondue, manquée ou passée', () => {
     const x = faits([1, '2027-01-01'], [2, '2027-01-02'])
@@ -110,5 +113,17 @@ describe('rappel, bornes et persistance', () => {
     await (await ouvrir()).modifier((x) => repondreRappel(x, 1, false, '2027-01-08'))
     expect(await (await ouvrir()).lire()).toMatchObject({ rappelLe: '2027-01-08', rappels: { 1: { palier: 0, prochaine: '2027-01-09', manques: 1 } } })
     vi.unstubAllGlobals()
+  })
+})
+
+describe('tout ce qu’écrit la version 2 se relit', () => {
+  /* Écrit par les fonctions de l'application, avec chaque champ facultatif. */
+  let e = faits([1, '2027-01-01'], [2, '2027-01-02', true], [3, '2027-01-03'])
+  e = avancer(e, 10, '2027-01-08', { etape: 5, fautes: [5, 0] })
+  e = repondreRappel(e, 1, false, '2027-01-08')
+  e = passerRappel(e, 3, '2027-01-09')
+  it.each([undefined, 'mot de passe'])('sauvegardé puis restauré à l’identique (mot de passe : %s)', async (mdp) => {
+    expect(e).toMatchObject({ derniere: 10, rappelLe: '2027-01-09', enCours: { 10: { fautes: [5, 0] } }, lecons: { 2: { courte: true } }, rappels: { 1: { manques: 1 } } })
+    expect(await importer(await exporter(e, mdp), mdp)).toEqual(e)
   })
 })

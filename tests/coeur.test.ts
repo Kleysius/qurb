@@ -102,3 +102,16 @@ describe('révision espacée', () => {
     expect(revisionsDues(e, '2027-01-02')).toEqual(['112'])
   })
 })
+
+describe('choix de la leçon à reprendre', () => {
+  const J = '2027-01-02'
+  it('le même jour, la dernière avancée passe devant, même si son numéro est plus grand', () => {
+    const e = avancer(avancer(etatInitial(), 3, J, { etape: 1 }), 5, J, { etape: 1 })
+    expect(conseil(e, 14)).toEqual({ lecon: 5, reprise: true })
+    expect(conseil(avancer(e, 3, J, {}), 14)).toEqual({ lecon: 3, reprise: true })
+  })
+  it('une leçon commencée que cette version n’a pas est laissée de côté', () => {
+    const e = avancer(etatInitial(), 99, J, { etape: 2 })
+    expect(conseil(e, 14)).toEqual({ lecon: 1, reprise: false })
+  })
+})
