@@ -29,7 +29,7 @@ let active: Vue | null = null
 
 /** Rend la scène tout de suite. Sa préparation peut prendre des secondes sur un petit appareil : elle se fait à côté,
     puis le canvas émet « pret », ou « echec » si l'appareil renonce. */
-export function vue(canvas: HTMLCanvasElement, source: string, finesse: number, regler: Regler, surImage?: () => void): Vue | null {
+export function vue(canvas: HTMLCanvasElement, source: string, finesse: number, regler: Regler): Vue | null {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
   if (!gl) return null
   let prog: WebGLProgram | null = null
@@ -70,7 +70,6 @@ export function vue(canvas: HTMLCanvasElement, source: string, finesse: number, 
     gl.uniform1f(u('T'), ((t - t0) / 1000) % 3600)
     regler(gl, u, t)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
-    surImage?.()
     if (!montree) { montree = true; annoncer('pret') }
   }
   const tour = (t: number) => {

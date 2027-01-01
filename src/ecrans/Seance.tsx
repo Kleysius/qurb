@@ -102,7 +102,7 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
         {courte ? <span className="steps" /> : <div className="steps" aria-hidden="true">{ETAPES.map((t, i) => <Etoile key={t} className={i <= etape ? 'on' : ''} />)}</div>}
         <span className="n">{ETAPES[etape]}</span>
       </div>
-      <div className={`body ${clair ? 'lecon' : ''} ${jour.lieu ? 'avec-lieu' : ''} etape-${etape}`} ref={corps} tabIndex={-1} key={etape}>
+      <div className={`body ${clair ? 'lecon' : ''} ${jour.lieu ? 'avec-lieu' : ''}`} ref={corps} tabIndex={-1} key={etape}>
         {clair && (jour.lieu ? <SceneDeLaKaaba /> : <div className="dome"><Rosace /></div>)}
         {corrigee && clair && <p className="corrige">Cette journée a été corrigée depuis ta lecture.</p>}
         {etape === 0 && <Lecon jour={jour} />}

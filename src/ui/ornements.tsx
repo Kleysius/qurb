@@ -82,6 +82,6 @@ export const ICONES = {
   coran: trait(<path d="M12 6C9.500 4 6 3.500 2.500 4v14c3.500-.5 7 0 9.500 2 2.500-2 6-2.500 9.500-2V4C18 3.500 14.500 4 12 6zM12 6v14" />),
   moi: trait(<><circle cx="12" cy="8" r="4.500" /><path d="M3.500 21c.8-4.500 4.200-6.500 8.500-6.500s7.700 2 8.500 6.500z" /></>),
   fermer: trait(<path d="M5 5l14 14M19 5L5 19" />),
-  lire: trait(<path className="plein" d="M7 4l13 8-13 8z" />),
-  arret: trait(<path className="plein" d="M6 4h4v16H6zM14 4h4v16h-4z" />),
+  lire: trait(<path d="M7 4l13 8-13 8z" />),
+  arret: trait(<path d="M6 4h4v16H6zM14 4h4v16h-4z" />),
 }

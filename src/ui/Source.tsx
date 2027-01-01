@@ -45,7 +45,7 @@ export function Explication({ de }: { de: Ref }) {
   return (
     <details className="explication"><summary>Lire l'explication d'origine</summary>
       {t.explication.split('\n').filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}
-      <p className="cite">{t.genre === 'Coran' ? `${t.explicationVersion}.` : `${t.explicationVersion}.`}</p>
+      <p className="cite">{`${t.explicationVersion}.`}</p>
     </details>
   )
 }
