@@ -1,13 +1,7 @@
 import { KAABA } from './kaabaGlsl.ts'
-import { amorti, calme, double, pointeur, suivre, tourner, vue, type Vue } from './moteur.ts'
+import { amorti, calme, double, pointeur, suivre, tourner, vue, type Lieu } from './moteur.ts'
 
-export interface SceneKaaba extends Vue {
-  regler(o: { nuit: boolean }): void
-  /** Va se placer devant l'angle de la Pierre noire, ou revient. */
-  pierre(oui: boolean): void
-}
-
-export function kaaba(canvas: HTMLCanvasElement): SceneKaaba | null {
+export function kaaba(canvas: HTMLCanvasElement): Lieu | null {
   let angle = -0.95, vise = -0.62, nuit = 0, nu = 0, proche = 0, t0 = -1e4, touche = -1e4, avant = performance.now()
   const v = vue(canvas, KAABA, Math.min(devicePixelRatio || 1, 1.6) * 0.95, (gl, u, t) => {
     suivre()
@@ -29,6 +23,7 @@ export function kaaba(canvas: HTMLCanvasElement): SceneKaaba | null {
   tourner(canvas, (dx) => { vise -= dx * 0.008; touche = performance.now() })
   return Object.assign(v, {
     regler(o: { nuit: boolean }) { nuit = o.nuit ? 1 : 0 },
-    pierre(oui: boolean) { proche = oui ? 1 : 0; t0 = performance.now(); if (oui) vise = angle = ((angle + Math.PI) % (2 * Math.PI)) - Math.PI },
+    /** Va se placer devant l'angle de la Pierre noire, ou revient. */
+    approcher(oui: boolean) { proche = oui ? 1 : 0; t0 = performance.now(); if (oui) vise = angle = ((angle + Math.PI) % (2 * Math.PI)) - Math.PI },
   })
 }

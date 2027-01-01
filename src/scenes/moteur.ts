@@ -7,6 +7,11 @@ export interface Vue {
   detruire(): void
   readonly finesse: number
 }
+/** Un lieu que l'on visite : on tourne autour, et on s'approche de ce qu'il a de plus précieux. */
+export interface Lieu extends Vue {
+  regler(o: { nuit: boolean }): void
+  approcher(oui: boolean): void
+}
 type U = (nom: string) => WebGLUniformLocation | null
 export type Regler = (gl: WebGL2RenderingContext, u: U, maintenant: number) => void
 

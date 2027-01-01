@@ -45,6 +45,7 @@ export function Aujourdhui() {
           {absence >= 7 && <Ligne titre="Reprendre en douceur" sous={`Relire le jour ${jour.n - 1}, sans rien rattraper`} duree="5 min" vers={`seance/${jour.n - 1}`} />}
           {dues.map((id) => <Ligne key={id} titre={`Réviser ${sourate(+id).nom}`} sous="Cache les mots et récite" duree="2 min" vers={`coran/${id}/memoriser`} />)}
           <Ligne titre="Tourner autour de la Kaaba" sous="En trois dimensions, jusqu'à la Pierre noire" duree="3D" vers="kaaba" />
+          <Ligne titre="Découvrir la mosquée du Prophète ﷺ" sous="À Médine, face au Dôme vert" duree="3D" vers="medine" />
           <Ligne titre="Revoir les gestes d'une rak'a" sous="Sept positions, en mouvement" duree="3 min" vers="priere" />
           {faits - etat.seancesSauvees >= 7 && <Ligne titre="Garder une copie de ta progression" sous="Un fichier, en cas de changement de téléphone" duree="1 min" vers="moi" />}
         </section>

@@ -10,7 +10,8 @@ import { Gestes } from '../ui/Gestes.tsx'
 import { Memoriser } from '../ui/Memoriser.tsx'
 import { Etoile, ICONES, Rosace } from '../ui/ornements.tsx'
 import { Explication, Signaler, Sources, Texte } from '../ui/Source.tsx'
-import { SceneDeLaKaaba } from './Kaaba.tsx'
+import { KAABA } from './Kaaba.tsx'
+import { SceneDuLieu } from './Lieu.tsx'
 
 const ETAPES = ['Leçon', 'Texte', 'Pratique', 'Question 1', 'Question 2']
 const TEXTE = 1
@@ -107,7 +108,7 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
         <span className="n">{ETAPES[etape]}</span>
       </div>
       <div className={`body ${clair ? 'lecon' : ''} ${jour.lieu ? 'avec-lieu' : ''}`} ref={corps} tabIndex={-1} key={etape}>
-        {clair && (jour.lieu ? <SceneDeLaKaaba /> : <div className="dome"><Rosace /></div>)}
+        {clair && (jour.lieu ? <SceneDuLieu de={KAABA} /> : <div className="dome"><Rosace /></div>)}
         {corrigee && clair && <p className="corrige">Cette journée a été corrigée depuis ta lecture.</p>}
         {etape === 0 && <Lecon jour={jour} />}
         {etape === TEXTE && <><Texte de={jour.source} mots /><Explication de={jour.source} /><Signaler de={jour.source} /></>}

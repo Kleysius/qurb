@@ -28,7 +28,7 @@ body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 "Readex
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
 h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}ul,ol{list-style:none}
-h1,h2,h3{font-family:"Reem Kufi","Readex Pro",sans-serif;font-weight:600;line-height:1.1;word-spacing:.15em;text-wrap:balance}
+h1,h2,h3{font-family:"Reem Kufi","Readex Pro","Amiri",sans-serif;font-weight:600;line-height:1.1;word-spacing:.15em;text-wrap:balance}
 .ar{font-family:"Amiri Quran","Amiri",serif;direction:rtl;text-align:right;line-height:2.15;font-size:30px}
 .ar.say{font-family:"Amiri",serif;line-height:1.95;font-size:35px;text-align:center}
 
@@ -137,8 +137,8 @@ h1{font-size:38px}
 
 /* Prière */
 .scene{position:relative;height:min(452px,49vh);background:var(--deeper);color:#fdf6e4}
-.scene canvas,.kaaba canvas{touch-action:pan-y;cursor:grab}
-.scene canvas:active,.kaaba canvas:active{cursor:grabbing}
+.scene canvas,.visite canvas{touch-action:pan-y;cursor:grab}
+.scene canvas:active,.visite canvas:active{cursor:grabbing}
 .scene .t{position:absolute;inset:0 0 auto;padding:calc(var(--haut) + 8px) 22px 40px;pointer-events:none;background:linear-gradient(180deg,rgb(3 20 15/.75),transparent)}
 .scene h2{font-size:32px}
 .scene .aide{position:absolute;right:16px;bottom:14px;font-size:13px;pointer-events:none;background:rgb(3 20 15/.72);padding:4px 10px;border-radius:10px}
@@ -217,15 +217,15 @@ h1{font-size:38px}
 .avis{margin:16px 22px 0;padding:16px 18px;border-radius:18px;background:var(--wall2);font-size:15px}.avis h3{font-size:18px;margin-bottom:6px}.block .avis,.body .avis{margin-left:0;margin-right:0}
 .voyelles{padding:12px 22px 26px}.body .voyelles{padding:0}
 
-/* Kaaba */
-.kaaba{position:relative;height:min(64vh,560px);margin:0 -24px;background:#06110d;color:#fdf6e4;overflow:hidden}
-.kaaba.grande{height:100%;margin:0}
-.kaaba .bas{position:absolute;inset:auto 0 0;padding:60px 22px 20px;display:grid;justify-items:center;gap:10px;text-align:center;font-size:13px;pointer-events:none;background:linear-gradient(180deg,transparent,rgb(3 12 9/.82))}
-.kaaba.grande .bas{padding-bottom:calc(max(env(safe-area-inset-bottom),8px) + 16px)}
+/* Lieux saints */
+.visite{position:relative;height:min(64vh,560px);margin:0 -24px;background:#06110d;color:#fdf6e4;overflow:hidden}
+.visite.grande{height:100%;margin:0}
+.visite .bas{position:absolute;inset:auto 0 0;padding:60px 22px 20px;display:grid;justify-items:center;gap:10px;text-align:center;font-size:13px;pointer-events:none;background:linear-gradient(180deg,transparent,rgb(3 12 9/.82))}.visite .bas p{text-wrap:balance}
+.visite.grande .bas{padding-bottom:calc(max(env(safe-area-inset-bottom),8px) + 16px)}
 .btn.verre{pointer-events:auto;width:auto;min-height:48px;font-size:15px;background:rgb(5 30 23/.72);color:var(--glow);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .dessin{position:absolute;inset:0;width:100%;height:100%;background:#0d2c25}
 .lieu{position:absolute;inset:0;z-index:5;animation:ouvre .8s var(--ease)}
-.lieu header{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:var(--haut) 12px 30px;color:#fdf6e4;background:linear-gradient(180deg,rgb(3 12 9/.7),transparent);pointer-events:none}.lieu header button{pointer-events:auto}.lieu h2{font-size:28px}
+.lieu header{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:14px;padding:var(--haut) 12px 30px;color:#fdf6e4;background:linear-gradient(180deg,rgb(3 12 9/.7),transparent);pointer-events:none}.lieu header button{pointer-events:auto}.lieu h2{font-size:28px}
 
 /* Accueil, panne */
 .bienvenue{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;overflow-y:auto;padding:calc(var(--haut) + 20px) 24px calc(max(env(safe-area-inset-bottom),8px) + 24px);color:#fdf6e4;background:linear-gradient(180deg,transparent 30%,rgb(3 16 12/.9) 66%)}
@@ -254,7 +254,7 @@ h1{font-size:38px}
 .enlu.suite{margin:18px 0 0}
 .priere .nav2{position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,transparent,var(--wall) 22%);padding:22px 22px 12px}
 :root[data-look=dark] .seg [aria-pressed=true]{background:#1a4a3a;color:var(--ink)}
-.hero,.fin,.bienvenue,.kaaba,.lieu,.play,.sess:not(.sombre) .bar{--focus:var(--gold)}
+.hero,.fin,.bienvenue,.visite,.lieu,.play,.sess:not(.sombre) .bar{--focus:var(--gold)}
 .view:focus-visible,.bienvenue:focus-visible,.ar:focus-visible{outline:none}
 /* L'heure et la batterie, blanches, gardent un fond sombre quand le contenu défile dessous. */
 .app:not(.hall)::after{content:"";position:absolute;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--deep);z-index:4;pointer-events:none}

@@ -8,6 +8,7 @@ import { Aujourdhui } from './ecrans/Aujourdhui.tsx'
 import { Bienvenue } from './ecrans/Bienvenue.tsx'
 import { Coran } from './ecrans/Coran.tsx'
 import { Kaaba } from './ecrans/Kaaba.tsx'
+import { Medine } from './ecrans/Medine.tsx'
 import { Moi } from './ecrans/Moi.tsx'
 import { Priere } from './ecrans/Priere.tsx'
 import { Seance } from './ecrans/Seance.tsx'
@@ -62,7 +63,7 @@ export function App() {
   const n = page === 'seance' ? Number(a1) : 0
   const permise = !!etat && !!s && !!JOURS[n - 1] && (!!etat.jours[n] || (s.type === 'seance' && s.jour === n))
   const onglet = page === 'priere' || page === 'coran' || page === 'moi' ? page : ''
-  const dessus = (page === 'seance' && permise) || page === 'kaaba'
+  const dessus = (page === 'seance' && permise) || page === 'kaaba' || page === 'medine'
   const salleVisible = !dessus && onglet === '' && enHaut
 
   useEffect(() => { if (etat?.accueilVu && page === 'seance' && !permise) aller('', true) }, [etat, page, permise])
@@ -95,6 +96,7 @@ export function App() {
           <nav className="tabs" aria-label="Rubriques" inert={dessus}>{ONGLETS.map(([c, nom, Icone]) => <a key={c} href={`#/${c}`} aria-current={c === onglet ? 'page' : undefined}><Icone />{nom}</a>)}</nav>
           {page === 'seance' && permise && <Seance key={`${n}-${a2}`} n={n} courte={a2 === 'courte'} surFin={filmer} />}
           {page === 'kaaba' && <Kaaba />}
+          {page === 'medine' && <Medine />}
         </>}
         {nouvelle && !dessus && etat.accueilVu && <div className="toast maj" role="status"><span>Une nouvelle version de Qurb est prête.</span><button onClick={() => void updateServiceWorker(true)}>Mettre à jour</button></div>}
         {message && <p className="toast" role="status">{message}</p>}

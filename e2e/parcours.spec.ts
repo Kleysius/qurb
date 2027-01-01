@@ -151,7 +151,7 @@ test('aucun écran ne déborde à 375 px', async ({ page }) => {
   const jours = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [n, { fait: `2026-12-${20 + n}`, courte: false, contenu: 1 }]))
   await ecrire(page, { version: 1, jours, enCours: null, prieres: {}, revisions: { 1: { palier: 0, prochaine: '2027-01-01' } }, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0 })
   await page.reload()
-  for (const c of ['', 'priere', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `seance/${n}`)]) {
+  for (const c of ['', 'priere', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `seance/${n}`)]) {
     await page.goto(`#/${c}`)
     for (let etape = 0; etape < (c.startsWith('seance') ? 4 : 1); etape++) {
       if (etape) await suite(page).click()
@@ -191,9 +191,41 @@ test('la Kaaba s’affiche en 3D', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 360, height: 500 })
   await entrer(page)
   await page.getByRole('button', { name: /Kaaba/ }).click()
-  await expect(page.locator('.kaaba .toile.prete')).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.visite .toile.prete')).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Approcher la Pierre noire' }).click()
   await expect(page.getByRole('button', { name: 'Prendre du recul' })).toBeVisible()
+})
+
+test('Médine s’affiche en 3D, puis rend le clavier à son lien', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Le moteur WebKit de test prépare la 3D trop lentement hors d’un Mac')
+  await page.setViewportSize({ width: 360, height: 500 })
+  await entrer(page)
+  const lien = page.getByRole('button', { name: /mosquée du Prophète/ })
+  await lien.click()
+  await expect(page.getByRole('dialog', { name: /mosquée du Prophète/ })).toBeVisible()
+  await expect(page.getByText('La 3D se prépare.').or(page.getByText("Glisse pour changer d'angle."))).toBeVisible()
+  await expect(page.locator('.visite .toile.prete')).toBeVisible({ timeout: 40_000 })
+  await expect(page.locator('.tabs')).toHaveAttribute('inert', '')
+  await page.getByRole('button', { name: 'Approcher le Dôme vert' }).click()
+  await expect(page.getByRole('button', { name: 'Prendre du recul' })).toBeVisible()
+  await expect(page.getByText(/broderies/)).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(lien).toBeFocused()
+})
+
+test('sans 3D, chaque lieu montre son dessin, sans bouton sans effet', async ({ page }) => {
+  await page.addInitScript(() => {
+    const g = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t === 'webgl2' ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a) } as typeof g
+  })
+  await entrer(page)
+  for (const lieu of ['kaaba', 'medine']) {
+    await page.goto(`#/${lieu}`)
+    await expect(page.locator('.visite .dessin')).toBeVisible()
+    await expect(page.getByText('Évocation, pas un relevé exact.')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Approcher/ })).toHaveCount(0)
+  }
 })
 
 const fait = (jour: number, courte = false) => ({ fait: `2026-12-${20 + jour}`, courte, contenu: 1 })
