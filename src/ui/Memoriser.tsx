@@ -6,6 +6,7 @@ import { ecart } from '../coeur/dates.ts'
 import { repondreRevision } from '../coeur/revision.ts'
 import { useAppli } from './app.tsx'
 import { ICONES } from './ornements.tsx'
+import { Phon } from './Source.tsx'
 
 export type Voile = 0 | 1 | 2
 export const VOILES = ['Tout voir', 'Un sur deux', 'Tout cacher'] as const
@@ -69,7 +70,7 @@ export function Memoriser({ s, versets, cacher, evaluer }: { s: number; versets:
     <div className="memo">
       <div className="enlu">
         <p className={`ar grand ${voile ? '' : 'mots'}`} lang="ar" tabIndex={-1} key={`${v}-${voile}`}><Mots s={s} v={v} voile={voile} /></p>
-        <p className="ph">{voile ? 'Récite, puis touche un mot pour vérifier' : phonetique[`${s}:${v}`]}</p>
+        {voile ? <p className="geste">Récite, puis touche un mot pour vérifier</p> : <Phon texte={phonetique[`${s}:${v}`]!} />}
         <p className="fr">{verset(s, v).fr}</p>
       </div>
       {plusieurs && (

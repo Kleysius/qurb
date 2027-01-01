@@ -10,8 +10,9 @@ export function Feuille({ titre, fermer, children }: { titre: string; fermer(): 
   const d = useRef<HTMLDialogElement>(null)
   /* Fermée avant d'être retirée, la feuille rend le clavier au bouton qui l'a ouverte. */
   useLayoutEffect(() => { const x = d.current!; x.showModal(); x.querySelector<HTMLElement>('[data-focus]')?.focus(); return () => x.close() }, [])
+  /* React fait remonter la fermeture d'une feuille ouverte par-dessus : seule la sienne compte. */
   return (
-    <dialog ref={d} className="feuille" aria-label={titre} onClose={fermer} onClick={(e) => { if (e.target === d.current) fermer() }}>
+    <dialog ref={d} className="feuille" aria-label={titre} onClose={(e) => { if (e.target === d.current) fermer() }} onClick={(e) => { if (e.target === d.current) fermer() }}>
       <div className="contenu-feuille">
         <header><h2>{titre}</h2><button className="x" onClick={fermer} aria-label="Fermer"><ICONES.fermer /></button></header>
         {children}
@@ -25,6 +26,15 @@ export function Reference({ de }: { de: Ref }) {
   return <p className="cite">{t.genre === 'Coran' ? `Coran, ${t.reference}. Traduction de ${t.version}.` : `${t.provenance} ${t.version}.`}</p>
 }
 
+/** La phonétique ne se coupe jamais après un trait d'union : « r-rahîm » reste entier. */
+export const Phon = ({ texte }: { texte: string }) => <p className="ph">{texte.replace(/-/g, '-\u2060')}</p>
+
+/** Les notes du traducteur, à portée de doigt sans couper la lecture. */
+export const Notes = ({ texte }: { texte: string }) => <details className="explication notes"><summary>Note du traducteur</summary><p className="note">{texte}</p></details>
+
+/** Un long verset s'écrit plus petit, pour que sa traduction commence sur le même écran. */
+const LONG = 110
+
 /** Le texte d'origine, jamais séparé de sa référence. */
 export function Texte({ de, mots }: { de: Ref; mots?: boolean }) {
   const t = texteDe(de)
@@ -32,9 +42,9 @@ export function Texte({ de, mots }: { de: Ref; mots?: boolean }) {
   if (t.genre === 'Hadith') return <><p className="trad">{t.fr}</p><Reference de={de} /><div className="enlu suite"><p className="ar hadith" lang="ar">{t.ar}</p></div></>
   return (
     <>
-      <div className="enlu"><p className={`ar ${mots ? 'mots' : ''}`} lang="ar">{t.ar}</p></div>
+      <div className="enlu"><p className={`ar ${mots ? 'mots' : ''} ${t.ar.length > LONG ? 'long' : ''}`} lang="ar">{t.ar}</p></div>
       <p className="trad">{t.fr}</p>
-      {t.notes && <p className="note">{t.notes}</p>}
+      {t.notes && <Notes texte={t.notes} />}
       <Reference de={de} />
     </>
   )

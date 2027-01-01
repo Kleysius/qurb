@@ -6,6 +6,7 @@ import { RECITATEURS } from '../coeur/audio.ts'
 import { aller, useAppli } from '../ui/app.tsx'
 import { Autoevaluation, Mots, useRecitation, VOILES, type Voile } from '../ui/Memoriser.tsx'
 import { Etoile, ICONES } from '../ui/ornements.tsx'
+import { Notes, Phon } from '../ui/Source.tsx'
 
 const chiffres = new Intl.NumberFormat('ar-EG')
 
@@ -30,9 +31,9 @@ function Sourate({ n, memoire }: { n: number; memoire: boolean }) {
         <div className={courant > 0 ? 'lit' : ''}>{versets.map((k) => (
           <article key={`${k}-${v}`} className={`verse ${courant === k ? 'on' : ''}`}>
             <div className="tete"><button className="rosn" aria-label={`Écouter le verset ${k}`} onClick={() => { partir(k); lire([k]) }}><Etoile />{chiffres.format(k)}</button><p className="ar" lang="ar" tabIndex={-1}><Mots s={n} v={k} voile={v} /></p></div>
-            {!v && <p className="ph">{phonetique[`${n}:${k}`]}</p>}
+            {!v && <Phon texte={phonetique[`${n}:${k}`]!} />}
             <p className="fr">{verset(n, k).fr}</p>
-            {verset(n, k).notes && !v && <p className="note">{verset(n, k).notes}</p>}
+            {verset(n, k).notes && !v && <Notes texte={verset(n, k).notes!} />}
           </article>
         ))}</div>
         {memoire && <section className="block"><h2>Tu l'as récitée en entier ?</h2><Autoevaluation s={n} /></section>}

@@ -453,3 +453,136 @@ test('une adresse changée pendant le premier affichage est suivie', async ({ pa
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Al-Ikhlas' })).toBeVisible()
 })
+
+/** Retient la préparation de la 3D jusqu'à `__pret()`, ou la fait échouer avec `__echec()`, et compte les contextes ouverts. */
+const piloter3D = (p: Page) => p.addInitScript(() => {
+  const w = window as unknown as { pret: boolean; echec: boolean; contextes: WebGL2RenderingContext[] }
+  w.contextes = []
+  const g = HTMLCanvasElement.prototype.getContext as (...x: unknown[]) => unknown
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
+    const c = g.apply(this, a)
+    if (a[0] === 'webgl2' && c && !w.contextes.includes(c as WebGL2RenderingContext)) w.contextes.push(c as WebGL2RenderingContext)
+    return c
+  } as typeof HTMLCanvasElement.prototype.getContext
+  const proto = WebGL2RenderingContext.prototype
+  const ext = proto.getExtension, param = proto.getProgramParameter
+  proto.getExtension = function (this: WebGL2RenderingContext, n: string) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91b1 } : (ext as (this: WebGL2RenderingContext, n: string) => unknown).call(this, n) } as typeof ext
+  proto.getProgramParameter = function (prog: WebGLProgram, q: number) {
+    if (q === 0x91b1) return !!w.pret || !!w.echec
+    if (q === this.LINK_STATUS && w.echec) return false
+    return param.call(this, prog, q)
+  }
+})
+const vivants = (p: Page) => p.evaluate(() => (window as unknown as { contextes: WebGL2RenderingContext[] }).contextes.filter((c) => !c.isContextLost()).length)
+const decider = (p: Page, quoi: 'pret' | 'echec') => p.evaluate((q) => { (window as unknown as Record<string, boolean>)[q] = true }, quoi)
+const LIEUX = [
+  { lieu: 'kaaba', bouton: 'Approcher la Pierre noire', geste: 'Glisse pour tourner autour.' },
+  { lieu: 'medine', bouton: 'Approcher le Dôme vert', geste: "Glisse pour changer d'angle." },
+]
+
+for (const { lieu, bouton, geste } of LIEUX) {
+  test(`${lieu} : le texte et le bouton suivent l’état de la 3D, et l’approche fait l’aller-retour`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Le moteur WebKit de test prépare la 3D trop lentement hors d’un Mac')
+    await piloter3D(page)
+    await entrer(page)
+    await page.goto(`#/${lieu}`)
+    const bas = page.locator('.visite .bas p')
+    await expect(bas).toContainText('La 3D se prépare. Évocation')
+    await expect(page.getByRole('button', { name: /Approcher|recul/ })).toHaveCount(0)
+    await decider(page, 'pret')
+    await expect(bas).toContainText(`${geste} Évocation`, { timeout: 40_000 })
+    await expect(bas).not.toContainText('se prépare')
+    const b = page.locator('.visite .btn.verre')
+    await expect(b).toHaveText(bouton)
+    await expect(b).toHaveAttribute('aria-pressed', 'false')
+    await b.click()
+    await expect(b).toHaveText('Prendre du recul')
+    await expect(b).toHaveAttribute('aria-pressed', 'true')
+    await b.click()
+    await expect(b).toHaveText(bouton)
+    await expect(b).toHaveAttribute('aria-pressed', 'false')
+    await b.click()
+    await page.getByRole('button', { name: 'Fermer' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.goto(`#/${lieu}`)
+    await expect(b).toHaveText(bouton, { timeout: 40_000 })
+  })
+}
+
+test('une 3D qui échoue à se préparer laisse le dessin, sans bouton ni promesse', async ({ page }) => {
+  await piloter3D(page)
+  await entrer(page)
+  await page.goto('#/medine')
+  await expect(page.getByText('La 3D se prépare.')).toBeVisible()
+  await decider(page, 'echec')
+  /* Le journal de l'échec attend la fin de la compilation : long dans le WebKit de test. */
+  await expect(page.locator('.visite .toile.absente .dessin')).toBeVisible({ timeout: 40_000 })
+  await expect(page.locator('.visite .bas p')).toHaveText('Évocation, pas un relevé exact.')
+  await expect(page.locator('.visite canvas')).toHaveCount(0)
+  await expect(page.locator('.visite button')).toHaveCount(0)
+})
+
+test('deux lieux ouverts l’un après l’autre : un seul contexte de lieu vivant', async ({ page }) => {
+  await piloter3D(page)
+  await entrer(page)
+  /* La salle de l'accueil garde le sien. */
+  await expect.poll(() => vivants(page)).toBe(1)
+  for (const lieu of ['kaaba', 'medine', 'kaaba', '', 'medine']) {
+    await page.goto(`#/${lieu}`)
+    await expect(page.locator('.visite')).toHaveCount(lieu ? 1 : 0)
+    await expect(page.locator('.visite canvas')).toHaveCount(lieu ? 1 : 0)
+    await expect.poll(() => vivants(page)).toBe(lieu ? 2 : 1)
+  }
+})
+
+test('au jour 7, la séance garde la Kaaba, ses textes et son bouton', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Le moteur WebKit de test prépare la 3D trop lentement hors d’un Mac')
+  await piloter3D(page)
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 3, 4, 5, 6]))
+  await page.reload()
+  await page.goto('#/seance/7')
+  const seance = page.getByRole('dialog', { name: 'Séance du jour 7' })
+  await expect(seance.getByText('La 3D se prépare.')).toBeVisible()
+  await decider(page, 'pret')
+  await expect(seance.locator('.visite .bas p')).toHaveText("Glisse pour tourner autour. Évocation, pas un relevé exact. Les broderies n'imitent aucune écriture.", { timeout: 40_000 })
+  await expect(seance.getByRole('img', { name: /^La Kaaba en trois dimensions/ })).toBeVisible()
+  await seance.getByRole('button', { name: 'Approcher la Pierre noire' }).click()
+  await expect(seance.getByRole('button', { name: 'Prendre du recul' })).toHaveAttribute('aria-pressed', 'true')
+  await seance.getByRole('button', { name: 'Continuer' }).click()
+  await expect(seance.locator('.visite')).toHaveCount(0)
+  await expect.poll(() => vivants(page)).toBe(1)
+})
+
+test('les paroles à dire tiennent au-dessus des boutons, sans défiler', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 757 })
+  await entrer(page)
+  await page.getByRole('link', { name: 'Prière' }).click()
+  for (let i = 1; i <= 7; i++) {
+    const paroles = (await page.locator('.paroles > div').last().locator('p').last().boundingBox())!, boutons = (await page.locator('.nav2 .btn').last().boundingBox())!
+    expect(paroles.y + paroles.height, `position ${i}`).toBeLessThanOrEqual(boutons.y)
+    if (i < 7) await page.getByRole('button', { name: 'Position suivante' }).click()
+  }
+})
+
+test('les sources d’une position s’ouvrent à la demande', async ({ page }) => {
+  await entrer(page)
+  await page.getByRole('link', { name: 'Prière' }).click()
+  await page.getByRole('button', { name: 'Position suivante' }).click()
+  await expect(page.getByRole('button', { name: /^Hadith/ })).toHaveCount(0)
+  const lien = page.getByRole('button', { name: 'Précisions et sources' })
+  /* Au clavier : Safari ne donne pas le focus à un bouton touché. */
+  await lien.press('Enter')
+  const feuille = page.getByRole('dialog', { name: 'La récitation' })
+  await expect(feuille.getByText('La position des mains à ce moment varie selon les écoles.')).toBeVisible()
+  await expect(feuille.getByText('La phonétique est approximative')).toBeVisible()
+  await feuille.getByRole('button', { name: 'Coran 1:2' }).click()
+  await expect(page.getByRole('dialog', { name: 'Coran 1:2' })).toBeVisible()
+  /* Chaque Échap ferme une feuille, puis rend le clavier au lien. */
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Coran 1:2' })).toHaveCount(0)
+  await expect(feuille).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(feuille).toHaveCount(0)
+  await expect(lien).toBeFocused()
+})

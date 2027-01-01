@@ -78,3 +78,14 @@ describe('journée corrigée depuis la lecture', () => {
     expect(relire()).toContain(mention)
   })
 })
+
+describe('jour 7 : la Kaaba reste dans la séance avec ses propres textes', () => {
+  const h = () => rendre(createElement(Seance, { n: 7, courte: false, surFin: () => {} }), { jours: faits(6) }, '2027-01-07')
+  it('montre sa scène, son dessin de secours et sa note, sans rien de Médine', () => {
+    expect(h()).toContain('aria-label="La Kaaba en trois dimensions')
+    expect(h()).toContain("La 3D se prépare. Évocation, pas un relevé exact. Les broderies n'imitent aucune écriture.")
+    expect(h()).toContain('class="dessin"')
+    expect(h()).not.toContain('Médine, en trois dimensions')
+    expect(h()).not.toContain('Approcher')
+  })
+})

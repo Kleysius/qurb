@@ -6,7 +6,9 @@ uniform vec2 R;uniform float T,N;uniform vec2 W;
 #define sat(x) clamp(x,0.,1.)
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}
+/* zéro connu seulement à l'exécution : empêche de dérouler les boucles, ce qui raccourcit la préparation */
+#define ZERO min(0,int(T))
+float fbm(vec2 p){float a=.5,s=0.;for(int i=ZERO;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}
 /* étoile à huit branches : union de deux carrés */
 float star(vec2 p,float s){p=abs(p);return min(max(p.x,p.y),max(p.x+p.y,abs(p.x-p.y))*.7071)-s;}
 /* relief étoile et croix, hauteur et filet */
@@ -52,7 +54,7 @@ vec3 pierre(vec2 p,out vec3 n,out float poli){
 vec3 mur(vec2 p,vec3 rd,float net){
   float a=arche(p,0.);vec3 n;float po;vec3 chaud=vec3(1.,.70,.33);
   /* lumière diffuse venue des ouvertures allumées */
-  float gl=0.;for(int i=0;i<30;i++){vec2 c=vec2(float(i%5)-2.,float(i/5)+B+.78);vec2 q=p-c;gl+=L[i]/(1.+5.5*dot(q,q));}{vec2 q=p-CR;gl+=2.2*L[30]/(1.+3.*dot(q,q));}
+  float gl=0.;for(int i=ZERO;i<30;i++){vec2 c=vec2(float(i%5)-2.,float(i/5)+B+.78);vec2 q=p-c;gl+=L[i]/(1.+5.5*dot(q,q));}{vec2 q=p-CR;gl+=2.2*L[30]/(1.+3.*dot(q,q));}
   float amb=mix(.62,.34,N);
   if(a>0.){vec3 c=pierre(p,n,po);vec3 ld=normalize(vec3(-.55,.75,.62));float df=sat(dot(n,ld));
     float vig=mix(1.,.45,sat((p.y-7.5)/5.))*mix(.62,1.,sat(p.y/2.5));
@@ -100,7 +102,7 @@ void main(){
   }
   /* faisceaux dans l'air */
   float j=h1(gl_FragCoord.xy+fract(T)*61.7),v=0.,mt=min(t,ro.z/max(-rd.z,.05)*.999);const int K=22;float t0=max(0.,mt-11.5);
-  for(int i=0;i<K;i++){vec3 p=ro+rd*mix(t0,mt,(float(i)+j)/float(K));if(p.y>0.&&p.z>0.)v+=passe(p,s,.05+p.z*.02)*exp(-p.z*.13);}
+  for(int i=ZERO;i<K;i++){vec3 p=ro+rd*mix(t0,mt,(float(i)+j)/float(K));if(p.y>0.&&p.z>0.)v+=passe(p,s,.05+p.z*.02)*exp(-p.z*.13);}
   v*=(mt-t0)/float(K);float pou=.7+.6*vn(vec2(gl_FragCoord.x/R.x*7.+T*.05,gl_FragCoord.y/R.x*7.-T*.07));
   col+=chaud*v*mix(.23,.18,N)*pou;
   /* poussière */
@@ -132,24 +134,28 @@ vec2 corps(vec3 p){
 float ld(vec3 p){return corps(p).x;}
 vec3 ls(){return normalize(vec3(-.52,.78,-.62));}
 float motif(vec3 p,float flou){vec3 l=ls();vec2 q=(p.xy-l.xy/l.z*(p.z+1.7));q=q*2.9+vec2(.5,.1);vec2 f=fract(q)-.5;float fen=smoothstep(2.7,2.3,abs(q.x-.6))*smoothstep(8.6,8.2,q.y)*smoothstep(1.8,2.1,q.y);return smoothstep(flou,-flou,star(f,.33))*fen;}
-float ombre(vec3 p,vec3 l){float r=1.,t=.03;for(int i=0;i<18;i++){float h=ld(p+l*t);r=min(r,9.*h/t);t+=clamp(h,.02,.13);if(r<.01||t>2.2)break;}return sat(r);}
+float ombre(vec3 p,vec3 l){float r=1.,t=.03;for(int i=ZERO;i<18;i++){float h=ld(p+l*t);r=min(r,9.*h/t);t+=clamp(h,.02,.13);if(r<.01||t>2.2)break;}return sat(r);}
 void main(){
   vec2 uv=(gl_FragCoord.xy*2.-R)/R.y;float a=A+W.x*.5+.05*sin(T*.3);
   vec3 ct=vec3(.05,1.01,0),ro=ct+vec3(sin(a)*3.9,.62+W.y*.25,cos(a)*3.9);vec3 f=normalize(ct-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec3 rd=normalize(f*3.05+uv.x*r+uv.y*u);
   vec3 l=ls(),chaud=vec3(1.,.72,.38);vec3 col;
   float g=exp(-dot(uv-vec2(-.42,.5),uv-vec2(-.42,.5))*1.1);vec2 w=uv*2.7+vec2(.5+a*1.2,.2);vec2 z0=zellige(w);float gr=.75+.5*fbm(w*3.);vec3 fond=mix(vec3(.43,.335,.215),vec3(.012,.034,.026),N)*gr;fond=mix(fond,mix(vec3(.012,.135,.10),vec3(.006,.05,.038),N)*(.8+.4*vn(floor(w)*5.1)),smoothstep(0.,-.03,z0.y));fond=mix(fond,vec3(.66,.44,.16),smoothstep(.028,.010,abs(z0.y))*.75);fond*=.55+.75*g;fond+=vec3(.30,.19,.07)*g*.45;
   /* corps */
-  float t=2.3;bool hit=false;vec2 m;for(int i=0;i<64;i++){m=corps(ro+rd*t);if(m.x<.0015){hit=true;break;}t+=m.x*.9;if(t>6.2)break;}
+  float t=2.3;bool hit=false;vec2 m;for(int i=ZERO;i<64;i++){m=corps(ro+rd*t);if(m.x<.0015){hit=true;break;}t+=m.x*.9;if(t>6.2)break;}
   float ty=rd.y<0.?-ro.y/rd.y:1e4;
-  if(hit&&t<ty){vec3 p=ro+rd*t;vec2 e=vec2(.003,0);vec3 n=normalize(vec3(ld(p+e.xyy)-ld(p-e.xyy),ld(p+e.yxy)-ld(p-e.yxy),ld(p+e.yyx)-ld(p-e.yyx)));
+  /* normale, ombre et creux calculés une fois pour le corps et le sol : chaque appel à corps() rallonge la préparation */
+  bool co=hit&&t<ty,sol=!co&&ty<7.5;vec3 p=ro+rd*(co?t:ty),n=vec3(0,1,0);
+  if(co){n=vec3(0);for(int i=ZERO;i<4;i++){vec3 k=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.);n+=k*ld(p+k*.003);}n=normalize(n);}
+  float sh=0.,av=0.;if(co||sol){if(sol||dot(n,l)>0.)sh=ombre(p+(co?n*.01:vec3(0,.004,0)),l);av=ld(p+(co?n*.10:vec3(0,.05,0)));}
+  if(co){
     vec3 al=m.y<.5?mix(vec3(.80,.76,.67),vec3(.66,.66,.60),N):vec3(.60,.42,.24);
     float ti=m.y<.5?.94+.1*vn(p.xy*90.)*vn(p.zy*90.):1.;al*=ti;
-    float df=sat(dot(n,l)),sh=df>0.?ombre(p+n*.01,l):0.;float mo=.30+.95*motif(p,.05);
-    float ao=sat(.45+ld(p+n*.10)*5.5);float ci=.5+.5*n.y;float con=sat(dot(n,normalize(vec3(.5,.35,.9))));
+    float df=sat(dot(n,l));float mo=.30+.95*motif(p,.05);
+    float ao=sat(.45+av*5.5);float ci=.5+.5*n.y;float con=sat(dot(n,normalize(vec3(.5,.35,.9))));
     float ri=pow(1.-sat(dot(-rd,n)),3.);
     col=al*(chaud*df*sh*mo*2.7+mix(vec3(.30,.34,.30),vec3(.12,.20,.18),N)*ci*ao+vec3(.42,.36,.28)*con*ao*mix(.75,.5,N)+vec3(.10,.30,.22)*sat(-n.y)*.5*ao);
     col+=chaud*ri*sat(dot(n,vec3(-.4,.5,-.75))+.5)*.75*ao;
-  }else if(ty<7.5){vec3 p=ro+rd*ty;t=ty;
+  }else if(sol){t=ty;
     float ve=fbm(p.xz*3.+fbm(p.xz*5.)*1.4);vec2 z=zellige(p.xz*.95+vec2(.5));
     vec3 b=mix(vec3(.60,.50,.36),vec3(.035,.066,.055),N)*(.7+.5*ve);b=mix(b,mix(vec3(.06,.22,.165),vec3(.016,.09,.068),N),smoothstep(0.,-.03,z.y)*.9);b=mix(b,vec3(.78,.54,.22),smoothstep(.03,.012,abs(z.y))*.8);
     /* tapis */
@@ -161,11 +167,11 @@ void main(){
       float ro2=star(q-vec2(.20,0),.085);if(ar<0.){b=mix(b,go,step(abs(ro2),.006)+step(abs(star(q-vec2(.20,0),.045)),.005));}
       b*=.86+.26*step(.5,fract(q.x*95.))*vn(q*130.);if(ta>-.008)b=go*.8;}
     float fr=step(.0,dd.x)*step(dd.x,.045)*step(dd.y,0.)*step(.35,fract(q.y*46.));b=mix(b,vec3(.70,.60,.44),fr);
-    float sh=ombre(p+vec3(0,.004,0),l);float ao=sat(.28+ld(p+vec3(0,.05,0))*5.);
+    float ao=sat(.28+av*5.);
     col=b*(chaud*sh*(0.18+1.35*motif(p,.05))*1.9+mix(vec3(.40),vec3(.17,.2,.19),N)*ao);
     col=mix(fond,col,smoothstep(7.3,4.9,t));
   }else{col=fond;t=6.2;}
-  float v=0.;float j=h1(gl_FragCoord.xy+fract(T)*37.);for(int i=0;i<14;i++){vec3 p=ro+rd*mix(2.,min(t,6.),(float(i)+j)/14.);if(p.y>0.)v+=motif(p,.20);}
+  float v=0.;float j=h1(gl_FragCoord.xy+fract(T)*37.);for(int i=ZERO;i<14;i++){vec3 p=ro+rd*mix(2.,min(t,6.),(float(i)+j)/14.);if(p.y>0.)v+=motif(p,.20);}
   col+=chaud*v/14.*mix(.20,.24,N);
   col=aces(col*1.08);col=pow(col,vec3(1./2.2));col+=(h1(gl_FragCoord.xy+T)-.5)/120.;O=vec4(col,1);}
 `

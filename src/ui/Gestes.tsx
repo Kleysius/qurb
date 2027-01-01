@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { AVERTISSEMENT, POSITIONS } from '../../contenu/priere.ts'
-import type { Figure } from '../../contenu/types.ts'
+import type { Figure, Position } from '../../contenu/types.ts'
 import { figure, POSES, type SceneFigure } from '../scenes/figure.ts'
 import { Scene, type EtatScene } from '../scenes/Scene.tsx'
 import { useAppli } from './app.tsx'
 import { Etoile } from './ornements.tsx'
-import { Sources } from './Source.tsx'
+import { Feuille, Phon, Sources } from './Source.tsx'
 
 /** Silhouette fixe, tirée des mêmes points que la figure en 3D. */
 export function Silhouette({ f }: { f: Figure }) {
@@ -22,6 +22,23 @@ export function Silhouette({ f }: { f: Figure }) {
 }
 
 export const Avertissement = () => <aside className="avis"><h3>{AVERTISSEMENT.titre}</h3><p>{AVERTISSEMENT.texte}</p></aside>
+
+/** Ce qui éclaire sans servir pendant le geste : nuances, références, lecture de la phonétique. */
+function Precisions({ p }: { p: Position }) {
+  const [ouvert, ouvrir] = useState(false)
+  return (
+    <>
+      <button className="lien precisions" onClick={() => ouvrir(true)}>Précisions et sources</button>
+      {ouvert && (
+        <Feuille titre={p.nom} fermer={() => ouvrir(false)}>
+          {p.note && <p>{p.note}</p>}
+          <Sources intro="Le geste" refs={p.appuis} /><Sources intro="Les paroles" refs={p.paroles.map((x) => x.source)} />
+          <p className="note">Les voyelles des paroles sont notées pour t'aider à lire. La phonétique est approximative : h, s, d et dh y notent chacun deux lettres arabes.</p>
+        </Feuille>
+      )}
+    </>
+  )
+}
 
 export function Gestes({ positions, titre }: { positions: number[]; titre?: string }) {
   const { sombre } = useAppli()
@@ -43,19 +60,17 @@ export function Gestes({ positions, titre }: { positions: number[]; titre?: stri
       <section className="scene">
         <Scene className="toile" creer={figure} surScene={poser} surEtat={suivre} description={`Figure sans visage : ${p.nom.toLowerCase()}`} repli={<Silhouette f={p.figure} />} />
         {titre && <div className="t"><h2>{titre}</h2></div>}
-        {etat !== 'absente' && <span className="aide">{etat === 'prete' ? 'Glisse pour tourner autour' : 'La 3D se prépare'}</span>}
+        {etat !== 'absente' && <span className={`aide ${etat === 'prete' ? 'passe' : ''}`}>{etat === 'prete' ? 'Glisse pour tourner autour' : 'La 3D se prépare'}</span>}
       </section>
       <div className="fil" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>{positions.map((k, j) => <button key={k} className={j < i ? 'vu' : ''} aria-current={j === i ? 'step' : undefined} aria-label={POSITIONS[k]!.nom} onClick={() => vers(j)}><Etoile /></button>)}</div>
       <section className="pz" aria-live={suite ? 'off' : 'polite'} key={positions[i]}>
         <h3>{p.nom}</h3>
         <p className="do">{p.geste}</p>
-        {p.paroles.map((x) => <div key={x.ar}><p className="ar say" lang="ar">{x.ar}</p><p className="ph">{x.phon}</p><p>{x.fr}</p></div>)}
-        {p.note && <p className="note">{p.note}</p>}
-        <Sources intro="Gestes" refs={p.appuis} /><Sources intro="Paroles" refs={p.paroles.map((x) => x.source)} />
+        <div className={`paroles ${p.paroles.length > 1 || p.paroles[0]!.ar.length > 30 ? 'serrees' : ''}`}>{p.paroles.map((x) => <div key={x.ar}><p className="ar say" lang="ar">{x.ar}</p><Phon texte={x.phon} /><p>{x.fr}</p></div>)}</div>
+        <Precisions p={p} />
       </section>
       <div className="nav2"><button className="btn line" onClick={() => enchainer(!suite)}>{suite ? 'Pause' : 'Enchaîner'}</button><button className="btn" onClick={() => vers(i + 1)}>{i === n - 1 ? 'Revoir' : 'Position suivante'}</button></div>
       <Avertissement />
-      <p className="note voyelles">Les voyelles des paroles sont notées pour t'aider à lire. La phonétique est approximative : h, s, d et dh y notent chacun deux lettres arabes.</p>
     </>
   )
 }

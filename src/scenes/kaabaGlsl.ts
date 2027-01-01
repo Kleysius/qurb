@@ -89,7 +89,7 @@ Mat matiere(vec3 p,vec3 n,float id,float px){
   if(id<6.5){vec3 a=angle(p);float an=atan(a.y,a.x*1.3);float cl=length(vec2((fract(an*3.1831)-.5)*.13,length(a.xy*vec2(1.3,1.))-.43));m.al=vec3(.76,.77,.76)*(.88+.16*fbm(a.xy*9.));m.al*=1.-.55*smoothstep(.006,.002,abs(cl-.017));m.al*=1.+.35*smoothstep(.014,.0,cl);m.me=1.;m.po=.9;return m;}
   if(id<7.5){vec3 a=angle(p);float f=vn(a.xy*13.);m.al=mix(vec3(.007,.005,.005),vec3(.022,.011,.008),f*f);m.n=normalize(n+.22*(vec3(vn(a.xy*15.),vn(a.yx*13.+4.),vn(a.xy*17.+9.))-.5));m.po=.42;return m;}
   {vec3 q=p-vec3(-.9,0,HZ+11.5);float an=atan(q.x,q.z);m.al=orr*.9;m.me=1.;m.po=.85;if(q.y<.7){m.al=vec3(.72,.67,.58);m.me=0.;m.po=.5;}else if(q.y<2.6){float gr=step(.80,abs(fract(an*1.91)-.5)*2.)+step(.86,abs(fract(q.y*1.05)-.5)*2.);m.al=mix(vec3(.10,.13,.10),orr*.9,sat(gr));m.me=sat(gr);}return m;}}
-float ombre(vec3 p,vec3 l){float r=1.,t=.15;for(int i=0;i<20;i++){float h=carte(p+l*t).x;r=min(r,11.*h/t);t+=clamp(h,.12,2.6);if(r<.01||t>32.)break;}return sat(r);}
+float ombre(vec3 p,vec3 l){float r=1.,t=.15;for(int i=ZERO;i<20;i++){float h=carte(p+l*t).x;r=min(r,11.*h/t);t+=clamp(h,.12,2.6);if(r<.01||t>32.)break;}return sat(r);}
 vec3 eclat(vec3 p,vec3 rd,vec3 n,Mat m,float om,float ao,vec3 refl){
   vec3 l=soleil();vec3 so=mix(vec3(1.,.64,.33)*3.9,vec3(.92,.94,.86)*.85,N);
   float df=sat(dot(m.n,l))*om;vec3 am=mix(mix(vec3(.22,.16,.11),vec3(.20,.27,.28),.5+.5*m.n.y),mix(vec3(.17,.14,.09),vec3(.05,.08,.08),.5+.5*m.n.y),N);
@@ -105,10 +105,10 @@ void main(){
   vec3 l=soleil(),col;float t=.4,tp=rd.y<0.?-ro.y/rd.y:1e4,id=0.;
   /* on saute directement au volume utile */
   {vec3 c=vec3(1.5,6.,3.);float b=dot(ro-c,rd),q=dot(ro-c,ro-c)-17.5*17.5,d=b*b-q;if(d<0.)t=1e5;else t=max(t,-b-sqrt(d));}
-  float mt=min(tp,75.);for(int i=0;i<84&&t<mt;i++){vec2 h=carte(ro+rd*t);if(h.x<.0009*t){id=h.y;break;}t+=h.x;}
+  float mt=min(tp,75.);for(int i=ZERO;i<84&&t<mt;i++){vec2 h=carte(ro+rd*t);if(h.x<.0009*t){id=h.y;break;}t+=h.x;}
   float px=2.4*min(t,tp)/(R.y*FO);bool touche=id>.5&&t<mt,sol=!touche&&tp<68.;
   vec3 p=ro,n=vec3(0,1,0),vers=rd;Mat m;m.al=vec3(0);m.po=0.;m.me=0.;m.n=n;
-  if(touche){p=ro+rd*t;float e=max(.003,.0009*t);n=vec3(0);for(int i=0;i<4;i++){vec3 k=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.);n+=k*carte(p+k*e).x;}n=normalize(n);
+  if(touche){p=ro+rd*t;float e=max(.003,.0009*t);n=vec3(0);for(int i=ZERO;i<4;i++){vec3 k=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.);n+=k*carte(p+k*e).x;}n=normalize(n);
     m=matiere(p,n,id,px);vers=reflect(rd,m.n);vers.y=abs(vers.y)*.9+.02;}
   else if(sol){t=tp;p=ro+rd*t;
     /* marbre blanc en anneaux autour de la Kaaba */
