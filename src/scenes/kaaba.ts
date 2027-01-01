@@ -9,7 +9,7 @@ export interface SceneKaaba extends Vue {
 
 export function kaaba(canvas: HTMLCanvasElement): SceneKaaba | null {
   let angle = -0.95, vise = -0.62, nuit = 0, nu = 0, proche = 0, t0 = -1e4, touche = -1e4, avant = performance.now()
-  const v = vue(canvas, KAABA, Math.min(devicePixelRatio || 1, 1.6) * 0.72, (gl, u, t) => {
+  const v = vue(canvas, KAABA, Math.min(devicePixelRatio || 1, 1.6) * 0.95, (gl, u, t) => {
     suivre()
     const dt = Math.min(0.1, (t - avant) / 1000)
     avant = t
@@ -18,7 +18,7 @@ export function kaaba(canvas: HTMLCanvasElement): SceneKaaba | null {
     angle = amorti(angle, vise, 0.07); nu = amorti(nu, nuit, 0.1)
     const e = calme() ? 1 : double((t - t0) / 2600), k = proche ? e : 1 - e
     const as = canvas.width / canvas.height, d = 33 * Math.max(1, 0.80 / as), a = angle + pointeur[0] * 0.05
-    const loin = [Math.sin(a) * d, 5.4 + pointeur[1] * 1.2, Math.cos(a) * d], but = [0, 5.4, 0]
+    const loin = [Math.sin(a) * d, 3.4 + pointeur[1] * 1.2, Math.cos(a) * d], but = [0, 6.1, 0]
     const b = -0.7 + Math.max(-0.7, Math.min(0.7, angle + 0.7)) * 0.5
     const pres = [-5.85 + Math.sin(b) * 2.9, 1.75 + pointeur[1] * 0.1, 5.05 + Math.cos(b) * 2.9], point = [-5.85, 1.56, 5.05]
     gl.uniform3fv(u('CO'), loin.map((n, i) => n + (pres[i]! - n) * k))

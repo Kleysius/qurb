@@ -21,34 +21,48 @@ export const double = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t < 0.5 ? 4 * t * 
 /** Inclinaison légère suivie au doigt ou à la souris. */
 export const pointeur = [0, 0] as [number, number]
 const visee = [0, 0]
-addEventListener('pointermove', (e) => { visee[0] = (e.clientX / innerWidth) * 2 - 1; visee[1] = 1 - (e.clientY / innerHeight) * 2 }, { passive: true })
+let geste = -1e4
+addEventListener('pointermove', (e) => { geste = performance.now(); visee[0] = (e.clientX / innerWidth) * 2 - 1; visee[1] = 1 - (e.clientY / innerHeight) * 2 }, { passive: true })
 export const suivre = () => { pointeur[0] = amorti(pointeur[0], visee[0]!, 0.05); pointeur[1] = amorti(pointeur[1], visee[1]!, 0.05) }
 
 let active: Vue | null = null
 
+/** Rend la scène tout de suite. Sa préparation peut prendre des secondes sur un petit appareil : elle se fait à côté,
+    puis le canvas émet « pret », ou « echec » si l'appareil renonce. */
 export function vue(canvas: HTMLCanvasElement, source: string, finesse: number, regler: Regler, surImage?: () => void): Vue | null {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
   if (!gl) return null
   let prog: WebGLProgram | null = null
   let places: Record<string, WebGLUniformLocation | null> = {}
+  const parallele = gl.getExtension('KHR_parallel_shader_compile')
+  let attente: { p: WebGLProgram; v: WebGLShader; f: WebGLShader } | null = null
+  const annoncer = (nom: 'pret' | 'echec') => canvas.dispatchEvent(new Event(nom))
   const preparer = () => {
     const compiler = (type: number, s: string) => { const o = gl.createShader(type)!; gl.shaderSource(o, s); gl.compileShader(o); return o }
     const p = gl.createProgram()!, v = compiler(gl.VERTEX_SHADER, VS), f = compiler(gl.FRAGMENT_SHADER, source)
     gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p)
+    attente = { p, v, f }; prog = null
+  }
+  /** Vrai quand on peut dessiner. Ne demande jamais un résultat qui n'est pas prêt : cela figerait la page. */
+  const prete = () => {
+    if (prog) return true
+    if (!attente || (parallele && !gl.getProgramParameter(attente.p, parallele.COMPLETION_STATUS_KHR))) return false
+    const { p, v, f } = attente
+    attente = null
     const bon = gl.getProgramParameter(p, gl.LINK_STATUS)
     if (!bon && !gl.isContextLost()) console.error(gl.getShaderInfoLog(f) || gl.getProgramInfoLog(p))
     gl.deleteShader(v); gl.deleteShader(f)
-    if (!bon) return false
+    if (!bon) { annoncer('echec'); return false }
     prog = p; places = {}; gl.useProgram(p)
     return true
   }
-  if (!preparer()) return null
+  preparer()
   const u: U = (n) => (n in places ? places[n]! : (places[n] = gl.getUniformLocation(prog!, n)))
 
-  let id = 0, dernier = 0, lent = 33, n = 0, perdu = false
+  let id = 0, dernier = 0, lent = 33, n = 0, perdu = false, montree = false
   const t0 = performance.now()
   const dessiner = (t: number) => {
-    if (perdu) return
+    if (perdu || !prete()) return
     const w = Math.max(2, Math.round(canvas.clientWidth * finesse)), h = Math.max(2, Math.round(canvas.clientHeight * finesse))
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
     gl.viewport(0, 0, w, h)
@@ -57,18 +71,21 @@ export function vue(canvas: HTMLCanvasElement, source: string, finesse: number, 
     regler(gl, u, t)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     surImage?.()
+    if (!montree) { montree = true; annoncer('pret') }
   }
   const tour = (t: number) => {
     id = requestAnimationFrame(tour)
-    if (document.hidden || t - dernier < 30) return
+    /* Animations réduites : l'image est presque fixe, on la redessine rarement, sauf sous le doigt. */
+    if (document.hidden || t - dernier < (calme() && t - geste > 1500 ? 400 : 30)) return
     const dt = t - dernier
     dernier = t
     /* Si l'appareil peine, on réduit la finesse plutôt que la fluidité. */
-    if (++n > 12 && dt < 400) { lent = lent * 0.9 + dt * 0.1; if (n % 24 === 0 && lent > 46 && finesse > 0.55) finesse *= 0.84 }
+    if (++n > 6 && dt < 1500 && !calme()) { lent = lent * 0.85 + dt * 0.15; if (n % 12 === 0 && lent > 46 && finesse > 0.45) finesse *= lent > 90 ? 0.65 : 0.84 }
     dessiner(t)
   }
-  const perte = (e: Event) => { e.preventDefault(); perdu = true }
-  const retour = () => { perdu = !preparer(); if (!perdu) dessiner(performance.now()) }
+  /* Perdue avant d'avoir rien montré : l'appareil ne peut pas la préparer, on garde le dessin fixe. */
+  const perte = (e: Event) => { e.preventDefault(); perdu = true; if (!montree) annoncer('echec') }
+  const retour = () => { perdu = false; preparer(); dessiner(performance.now()) }
   canvas.addEventListener('webglcontextlost', perte)
   canvas.addEventListener('webglcontextrestored', retour)
 

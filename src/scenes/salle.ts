@@ -10,11 +10,13 @@ export interface Salle extends Vue {
 }
 
 export function salle(canvas: HTMLCanvasElement): Salle | null {
-  const S = { faits: 0, jour: -1, nuit: 0, nu: 0, mode: 'repos' as 'repos' | 'entree' | 'fin', t: 0, cible: 0 }
+  const S = { faits: 0, jour: -1, nuit: 0, nu: 0, mode: 'repos' as 'repos' | 'entree' | 'fin', t: 0, cible: 0, vue: false }
   const L = new Float32Array(31)
   const centre = (i: number): [number, number] => (i === 30 ? [0, 8.47] : [(i % 5) - 2, Math.floor(i / 5) + 1.93])
   const v = vue(canvas, SALLE, Math.min(devicePixelRatio || 1, 1.5) * 0.78, (gl, u, t) => {
     suivre()
+    /* La mise en scène attend que la salle soit vraiment à l'écran. */
+    if (!S.vue) { S.vue = true; if (!calme()) S.t = t }
     const e = (t - S.t) / 1000
     S.nu = amorti(S.nu, S.nuit, 0.1)
     for (let i = 0; i < 31; i++) {

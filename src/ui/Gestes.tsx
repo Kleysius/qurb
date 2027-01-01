@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import { AVERTISSEMENT, POSITIONS } from '../../contenu/priere.ts'
+import type { Figure } from '../../contenu/types.ts'
+import { figure, POSES, type SceneFigure } from '../scenes/figure.ts'
+import { Scene } from '../scenes/Scene.tsx'
+import { useAppli } from './app.tsx'
+import { Etoile } from './ornements.tsx'
+import { Sources } from './Source.tsx'
+
+/** Silhouette fixe, tirée des mêmes points que la figure en 3D. */
+export function Silhouette({ f }: { f: Figure }) {
+  const p = POSES[f], q = (i: number) => `${(p[i * 3]! * 100).toFixed(1)} ${(-p[i * 3 + 1]! * 100).toFixed(1)}`
+  const [t, c, b] = [0, 1, 2]
+  const ligne = (w: number, ...k: number[]) => <path d={`M${k.map(q).join('L')}`} strokeWidth={w} />
+  return (
+    <svg className="silhouette" viewBox="-90 -185 190 200" aria-hidden="true">
+      <path className="sol" d="M-80 4H92" strokeWidth="2" />
+      {ligne(30, c, b)}{ligne(22, b, 4, 6)}{ligne(14, c, 8, 10, 12)}
+      <circle cx={(p[t * 3]! * 100).toFixed(1)} cy={(-p[1]! * 100).toFixed(1)} r="12" />
+    </svg>
+  )
+}
+
+export const Avertissement = () => <aside className="avis"><h3>{AVERTISSEMENT.titre}</h3><p>{AVERTISSEMENT.texte}</p></aside>
+
+export function Gestes({ positions, titre }: { positions: number[]; titre?: string }) {
+  const { sombre } = useAppli()
+  const [i, aller] = useState(0)
+  const [suite, enchainer] = useState(false)
+  const [scene, poser] = useState<SceneFigure | null>(null)
+  const p = POSITIONS[positions[i]!]!, n = positions.length
+  useEffect(() => { scene?.pose(p.figure) }, [scene, p])
+  useEffect(() => { scene?.regler({ nuit: sombre }) }, [scene, sombre])
+  useEffect(() => {
+    if (!suite) return
+    const m = setInterval(() => aller((k) => (k + 1) % n), 4200)
+    return () => clearInterval(m)
+  }, [suite, n])
+  const vers = (k: number) => { enchainer(false); aller((k + n) % n) }
+  return (
+    <>
+      <section className="scene">
+        <Scene className="toile" creer={figure} surScene={poser} description={`Figure sans visage : ${p.nom.toLowerCase()}`} repli={<Silhouette f={p.figure} />} />
+        {titre && <div className="t"><h2>{titre}</h2></div>}
+        {scene && <span className="aide">Glisse pour tourner autour</span>}
+      </section>
+      <div className="fil" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>{positions.map((k, j) => <button key={k} className={j < i ? 'vu' : ''} aria-current={j === i ? 'step' : undefined} aria-label={POSITIONS[k]!.nom} onClick={() => vers(j)}><Etoile /></button>)}</div>
+      <section className="pz" aria-live={suite ? 'off' : 'polite'} key={positions[i]}>
+        <h3>{p.nom}</h3>
+        <p className="do">{p.geste}</p>
+        {p.paroles.map((x) => <div key={x.ar}><p className="ar say" lang="ar">{x.ar}</p><p className="ph">{x.phon}</p><p>{x.fr}</p></div>)}
+        {p.note && <p className="note">{p.note}</p>}
+        <Sources intro="Gestes" refs={p.appuis} /><Sources intro="Paroles" refs={p.paroles.map((x) => x.source)} />
+      </section>
+      <div className="nav2"><button className="btn line" onClick={() => enchainer(!suite)}>{suite ? 'Pause' : 'Enchaîner'}</button><button className="btn" onClick={() => vers(i + 1)}>{i === n - 1 ? 'Revoir' : 'Position suivante'}</button></div>
+      <Avertissement />
+      <p className="note voyelles">Les voyelles des paroles sont notées pour t'aider à lire. La phonétique est approximative : h, s, d et dh y notent chacun deux lettres arabes.</p>
+    </>
+  )
+}

@@ -66,6 +66,10 @@ describe('progression', () => {
     expect(terminer(e, 1, '2027-01-03', 1).jours[1]?.courte).toBe(false)
     expect(terminer(faire(1, '2027-01-02'), 1, '2027-01-03', 1, true).jours[1]?.courte).toBe(false)
   })
+  it('relire une ancienne journée ne perd pas la séance en cours', () => {
+    const e = avancer(commencer(faire(1, '2027-01-02'), 2, '2027-01-03'), 3)
+    expect(terminer(e, 1, '2027-01-03', 1).enCours).toEqual({ jour: 2, etape: 3, debut: '2027-01-03' })
+  })
   it('ne modifie jamais l’état reçu', () => {
     const e = Object.freeze({ ...etatInitial(), jours: Object.freeze({}) })
     expect(() => faire(1, '2027-01-02', e)).not.toThrow()

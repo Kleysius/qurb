@@ -30,5 +30,5 @@ export function terminer(e: Etat, jour: number, auj: JourISO, contenu: number, c
   const debut = e.enCours?.jour === jour ? e.enCours.debut : auj
   /* Finie juste après minuit, la séance reste celle de la veille. */
   const fait = deja?.fait ?? (ecart(debut, auj) === 1 ? debut : auj)
-  return { ...e, enCours: null, jours: { ...e.jours, [jour]: { fait, courte: courte && (deja?.courte ?? true), contenu } } }
+  return { ...e, enCours: e.enCours?.jour === jour ? null : e.enCours, jours: { ...e.jours, [jour]: { fait, courte: courte && (deja?.courte ?? true), contenu } } }
 }

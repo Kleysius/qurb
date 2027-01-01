@@ -1,0 +1,196 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const suite = (p: Page) => p.locator('.foot .btn')
+const entrer = async (p: Page) => {
+  await p.goto('')
+  await p.getByRole('button', { name: 'Commencer' }).click()
+  await p.getByRole('button', { name: 'Continuer' }).click()
+  await p.getByRole('button', { name: /entrer/ }).click()
+  await expect(p.getByRole('heading', { name: 'Il est tout proche' })).toBeVisible()
+}
+const faireJour1 = async (p: Page) => {
+  await p.getByRole('button', { name: /10 minutes|Reprendre/ }).click()
+  while (!/Question/.test((await p.locator('.bar .n').textContent())!)) await suite(p).click()
+  await expect(suite(p)).toBeDisabled()
+  await p.getByRole('button', { name: 'Juge' }).click()
+  await expect(p.getByText('Pas tout à fait.')).toBeVisible()
+  await suite(p).click()
+  await p.getByRole('button', { name: /Ni l/ }).click()
+  await expect(p.getByText('Exact.')).toBeVisible()
+  await suite(p).click()
+  await expect(p.getByRole('heading', { name: 'Une lumière de plus' })).toBeVisible()
+  await p.getByRole('button', { name: /Revenir/ }).click()
+}
+/** Écrit directement l'état gardé par l'application. */
+const ecrire = (p: Page, etat: unknown) => p.evaluate((e) => new Promise<void>((ok, ko) => {
+  const r = indexedDB.open('qurb', 1)
+  r.onerror = ko
+  r.onsuccess = () => { const t = r.result.transaction('qurb', 'readwrite'); t.objectStore('qurb').put(e, 'etat'); t.oncomplete = () => { r.result.close(); ok() } }
+}), etat)
+const lire = (p: Page) => p.evaluate(() => new Promise<unknown>((ok) => {
+  const r = indexedDB.open('qurb', 1)
+  r.onsuccess = () => { const g = r.result.transaction('qurb').objectStore('qurb').get('etat'); g.onsuccess = () => { r.result.close(); ok(g.result) } }
+}))
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-04T10:00:00+01:00') })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+})
+
+test('première ouverture, séance entière, puis retour le lendemain', async ({ page }) => {
+  const erreurs: string[] = [], dehors: string[] = []
+  page.on('pageerror', (e) => erreurs.push(e.message))
+  page.on('request', (r) => { if (!/^(http:\/\/localhost:4199|data:|blob:)/.test(r.url())) dehors.push(r.url()) })
+  await entrer(page)
+  await faireJour1(page)
+  await expect(page.getByRole('heading', { name: 'À demain, si tu veux' })).toBeVisible()
+  await page.clock.setSystemTime(new Date('2027-01-05T08:00:00+01:00'))
+  await page.reload()
+  await expect(page.getByRole('heading', { name: "L'intention d'abord" })).toBeVisible()
+  await page.getByRole('link', { name: 'Moi' }).click()
+  await expect(page.getByRole('heading', { name: '1 lumière' })).toBeVisible()
+  expect(erreurs).toEqual([])
+  expect(dehors).toEqual([])
+})
+
+test('fermée en pleine séance, elle reprend à la même étape', async ({ page }) => {
+  await entrer(page)
+  await page.getByRole('button', { name: /10 minutes/ }).click()
+  await suite(page).click(); await suite(page).click()
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+  await page.goto('about:blank'); await page.goto('')
+  await page.getByRole('button', { name: /Reprendre/ }).click()
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+})
+
+test('le bouton retour ferme la séance, sans quitter l’application', async ({ page }) => {
+  await entrer(page)
+  await page.getByRole('button', { name: /10 minutes/ }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /10 minutes/ })).toBeVisible()
+})
+
+test('version courte, puis séance complète', async ({ page }) => {
+  await entrer(page)
+  await page.getByRole('button', { name: /2 minutes/ }).click()
+  await expect(page.locator('.bar .n')).toHaveText('Texte')
+  await suite(page).click()
+  await page.getByRole('button', { name: /Revenir/ }).click()
+  await page.getByRole('button', { name: 'Faire la séance complète' }).click()
+  await expect(page.locator('.bar .n')).toHaveText('Leçon')
+})
+
+test('une journée à venir ne s’ouvre pas par son adresse', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/seance/5')
+  await expect(page.getByRole('button', { name: /10 minutes/ })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('sauvegarde protégée, puis restauration sur un autre appareil', async ({ page, browser }, info) => {
+  await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'canShare', { value: undefined, configurable: true }) })
+  await entrer(page)
+  await faireJour1(page)
+  await page.getByRole('link', { name: 'Moi' }).click()
+  await page.getByRole('button', { name: /^Sauvegarder/ }).click()
+  await page.getByLabel(/Mot de passe/).fill('étoile du matin')
+  const [fichier] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Créer le fichier' }).click()])
+  const chemin = info.outputPath('qurb.json')
+  await fichier.saveAs(chemin)
+  await page.goto('about:blank')
+  const autre = await (await browser.newContext({ ...info.project.use, baseURL: info.project.use.baseURL })).newPage()
+  await autre.emulateMedia({ reducedMotion: 'reduce' })
+  await entrer(autre)
+  await autre.getByRole('link', { name: 'Moi' }).click()
+  await autre.locator('input[type=file]').setInputFiles(chemin)
+  await autre.getByLabel(/Mot de passe/).fill('faux'); await autre.getByRole('button', { name: 'Ouvrir' }).click()
+  await expect(autre.getByText("Ce mot de passe n'ouvre pas")).toBeVisible()
+  await autre.getByLabel(/Mot de passe/).fill('étoile du matin'); await autre.getByRole('button', { name: 'Ouvrir' }).click()
+  await autre.getByRole('button', { name: 'Remplacer ma progression' }).click()
+  await expect(autre.getByRole('heading', { name: '1 lumière' })).toBeVisible()
+  await autre.context().close()
+})
+
+test('un fichier étranger est refusé sans rien changer', async ({ page }) => {
+  await entrer(page)
+  const avant = await lire(page)
+  await page.getByRole('link', { name: 'Moi' }).click()
+  await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1') })
+  await expect(page.getByText(/n'est pas une sauvegarde de Qurb/)).toBeVisible()
+  expect(await lire(page)).toEqual(avant)
+})
+
+test('des données abîmées ne sont jamais effacées sans accord', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, { version: 1, jours: 'cassé' })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /ne s'ouvre pas/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Repartir de zéro' }).click()
+  expect(await lire(page)).toEqual({ version: 1, jours: 'cassé' })
+  await page.getByRole('button', { name: /tout effacer/ }).click()
+  await expect(page.getByText('Qurb, la proximité')).toBeVisible()
+})
+
+test('sans réseau, la récitation prévient au lieu de se taire', async ({ page }) => {
+  /* Le lecteur de WebKit contourne les routes de Playwright : on refuse la lecture à la source. */
+  await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('', 'NotSupportedError')) })
+  await page.route('https://everyayah.com/**', (r) => r.abort())
+  await entrer(page)
+  await page.getByRole('link', { name: 'Coran' }).click()
+  await page.getByRole('button', { name: 'Écouter la sourate' }).click()
+  await expect(page.getByText(/n’a pas pu démarrer/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Écouter la sourate' })).toBeVisible()
+})
+
+test('aucun écran ne déborde à 375 px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await entrer(page)
+  const jours = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [n, { fait: `2026-12-${20 + n}`, courte: false, contenu: 1 }]))
+  await ecrire(page, { version: 1, jours, enCours: null, prieres: {}, revisions: { 1: { palier: 0, prochaine: '2027-01-01' } }, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0 })
+  await page.reload()
+  for (const c of ['', 'priere', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `seance/${n}`)]) {
+    await page.goto(`#/${c}`)
+    for (let etape = 0; etape < (c.startsWith('seance') ? 4 : 1); etape++) {
+      if (etape) await suite(page).click()
+      const trop = await page.evaluate(() => [...document.querySelectorAll('.app *')].filter((e) => !e.closest('svg') && e.getBoundingClientRect().width > 0 && (e.getBoundingClientRect().right > 376 || e.getBoundingClientRect().left < -1)).map((e) => e.className || e.tagName).slice(0, 5))
+      expect(trop, `${c} étape ${etape}`).toEqual([])
+    }
+  }
+})
+
+test('hors ligne après une première visite', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright ne simule pas le mode hors ligne des service workers dans WebKit')
+  await entrer(page)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Il est tout proche' })).toBeVisible()
+  await page.getByRole('link', { name: 'Coran' }).click()
+  await expect(page.getByRole('heading', { name: 'Al-Fatiha' })).toBeVisible()
+})
+
+test('sans 3D, les dessins fixes prennent le relais', async ({ page }) => {
+  await page.addInitScript(() => {
+    const g = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t === 'webgl2' ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a) } as typeof g
+  })
+  await entrer(page)
+  await expect(page.locator('.repli-salle svg')).toBeVisible()
+  await page.getByRole('link', { name: 'Prière' }).click()
+  await expect(page.locator('.silhouette')).toBeVisible()
+  await page.getByRole('button', { name: 'Position suivante' }).click()
+  await expect(page.getByRole('heading', { name: 'La récitation' })).toBeVisible()
+  await expect(page.getByText('Glisse pour tourner')).toHaveCount(0)
+})
+
+test('la Kaaba s’affiche en 3D', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Le moteur WebKit de test prépare la 3D trop lentement hors d’un Mac')
+  await page.setViewportSize({ width: 360, height: 500 })
+  await entrer(page)
+  await page.getByRole('button', { name: /Kaaba/ }).click()
+  await expect(page.locator('.kaaba .toile.prete')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Approcher la Pierre noire' }).click()
+  await expect(page.getByRole('button', { name: 'Prendre du recul' })).toBeVisible()
+})

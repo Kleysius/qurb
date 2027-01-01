@@ -1,0 +1,44 @@
+name: Vérifier et publier
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit chromium
+      - run: npm run e2e
+      - uses: actions/upload-pages-artifact@v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+  publier:
+    # Ne publie que si le propriétaire l'a demandé : variable PUBLIER=oui dans les réglages du dépôt.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLIER == 'oui'
+    needs: verifier
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6.0.0
+      - id: publication
+        uses: actions/deploy-pages@v5.0.1
