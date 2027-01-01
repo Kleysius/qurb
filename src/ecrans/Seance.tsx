@@ -5,7 +5,7 @@ import { POSITIONS } from '../../contenu/priere.ts'
 import { sourate } from '../../contenu/sourates.ts'
 import { nomCourt } from '../../contenu/index.ts'
 import type { Lecon, Question } from '../../contenu/types.ts'
-import { avancer, conseil, entiere, nombreFaits, terminer } from '../coeur/progression.ts'
+import { avancer, conseil, entiere, nombreFaits, relire, terminer } from '../coeur/progression.ts'
 import { passerRappel, questionDe, rappelDu, repondreRappel } from '../coeur/rappel.ts'
 import { repondreRevision } from '../coeur/revision.ts'
 import { aller, useAppli, useEchap } from '../ui/app.tsx'
@@ -114,7 +114,8 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
     if (etape < DERNIERE) { poser(etape + 1); choisir(null); garder({ etape: etape + 1 }); return }
     /* La première leçon de la journée a sa grande animation ; les suivantes, une brève. */
     const breve = dejaFaite || Object.values(etat.lecons).some((l) => l.fait === auj)
-    const faite = relecture || await changer((e) => {
+    const faite = await changer((e) => {
+      if (relecture) return relire(e, n, lecon.version)
       const f = terminer(e, n, auj, lecon.version), id = apprise(lecon)
       return id && !f.revisions[id] ? repondreRevision(f, id, true, auj) : f
     })
@@ -181,7 +182,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
       </div>
       <div className={`body ${clair ? 'lecon' : ''} ${lecon.lieu ? 'avec-lieu' : ''} ${prier || (pratique && p.type === 'ordonner') ? 'prier' : ''}`} ref={corps} tabIndex={-1} key={ecran}>
         {clair && (lecon.lieu ? <SceneDuLieu de={KAABA} /> : <div className="dome"><Rosace /></div>)}
-        {corrigee && clair && <p className="corrige">Cette leçon a été corrigée depuis ta lecture.</p>}
+        {corrigee && clair && <p className="corrige">Cette leçon a été corrigée ou complétée depuis ta lecture.</p>}
         {clair && <Commentaire lecon={lecon} />}
         {etape === TEXTE && <><Texte de={lecon.source} mots /><Explication de={lecon.source} /><Signaler de={lecon.source} /></>}
         {posee ? <Questionner posee={posee} choix={choix} choisir={repondre} /> : pratique && <Pratique lecon={lecon} parcours={parcours} place={place} placer={placer} rang={rang} />}

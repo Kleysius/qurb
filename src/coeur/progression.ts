@@ -22,6 +22,9 @@ export function avancer(e: Etat, n: number, auj: JourISO, plus: Partial<Pick<EnC
   return { ...e, derniere: n, enCours: { ...e.enCours, [n]: { etape: 1, ...e.enCours[n], ...plus, vu: auj } } }
 }
 
+/** Relire une leçon finie retient seulement quelle version a été lue. */
+export const relire = (e: Etat, n: number, contenu: number): Etat => (e.lecons[n] ? { ...e, lecons: { ...e.lecons, [n]: { ...e.lecons[n], contenu } } } : e)
+
 /** Refaire une leçon garde sa première date. */
 export function terminer(e: Etat, n: number, auj: JourISO, contenu: number): Etat {
   const { [n]: _, ...enCours } = e.enCours

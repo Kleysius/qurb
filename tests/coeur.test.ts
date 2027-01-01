@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ajouter, ecart, jourLocal } from '../src/coeur/dates.ts'
 import { etatInitial, type Etat } from '../src/coeur/etat.ts'
-import { avancer, conseil, terminer } from '../src/coeur/progression.ts'
+import { avancer, conseil, relire, terminer } from '../src/coeur/progression.ts'
 import { repondreRevision, revisionsDues } from '../src/coeur/revision.ts'
 
 describe('dates', () => {
@@ -52,6 +52,11 @@ describe('progression', () => {
   })
   it('une leçon finie dans une autre fenêtre ne redevient pas commencée', () => { const e = faire(etatInitial(), 1); expect(avancer(e, 1, J, { etape: 3 })).toBe(e) })
   it('refaire une leçon garde sa date', () => expect(terminer(faire(etatInitial(), 1), 1, '2027-01-05', 2).lecons[1]).toEqual({ fait: J, contenu: 2 }))
+  it('relire ne retient que la version lue', () => {
+    const e = avancer(faire(etatInitial(), 1), 2, J, { etape: 3 })
+    expect(relire(e, 1, 2)).toEqual({ ...e, lecons: { 1: { fait: J, contenu: 2 } } })
+    expect(relire(e, 5, 2)).toBe(e)
+  })
   it('une ancienne version courte se complète, à sa date', () => {
     const e: Etat = { ...etatInitial(), lecons: { 1: { fait: J, contenu: 1, courte: true } } }
     const f = avancer(e, 1, '2027-01-05', { etape: 2 })

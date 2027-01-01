@@ -38,7 +38,7 @@ export function Moi() {
       <section className="block"><h2>Tes leçons terminées</h2>
         {n === 0 && <p className="note">Chaque leçon terminée se retrouve ici, pour la relire quand tu veux.</p>}
         {LECONS.filter((l) => etat.lecons[l.n]).map((l) => { const f = etat.lecons[l.n]!; return (
-          <button className="row" key={l.n} onClick={() => aller(`seance/${l.n}`)}><span><b>{l.titre}</b><small>{f.contenu < l.version ? 'Corrigée depuis ta lecture' : date.format(new Date(`${f.fait}T12:00:00`))}</small></span><span className="go">Relire</span></button>
+          <button className="row" key={l.n} onClick={() => aller(`seance/${l.n}`)}><span><b>{l.titre}</b><small>{f.contenu < l.version ? 'Corrigée ou complétée depuis' : date.format(new Date(`${f.fait}T12:00:00`))}</small></span><span className="go">Relire</span></button>
         ) })}
       </section>
       {SOURATES.some((s) => etat.revisions[s.n]) && <section className="block"><h2>Ce que tu retiens</h2>

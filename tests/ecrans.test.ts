@@ -65,7 +65,7 @@ describe('révisions proposées à l’accueil', () => {
 })
 
 describe('leçon corrigée depuis la lecture', () => {
-  const mention = 'Cette leçon a été corrigée depuis ta lecture.'
+  const mention = 'Cette leçon a été corrigée ou complétée depuis ta lecture.'
   const version = LECONS[0]!.version
   afterEach(() => { LECONS[0]!.version = version })
   it('ne dit rien si le contenu n’a pas changé', () => expect(ouvrir(1, { lecons: faits(1) })).not.toContain(mention))

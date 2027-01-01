@@ -69,7 +69,7 @@ export const LECONS: Lecon[] = [
   {
     n: 5, version: 1, titre: 'Le plus près du sol', resume: 'Pourquoi la prosternation compte autant.',
     commentaire: [
-      { texte: "On se demande parfois quand on est proche d'Allah. Ce hadith répond : dans la prosternation.", appui: { hadith: '5382' } },
+      { texte: "On se demande parfois quand on est le plus proche d'Allah. Ce hadith répond : dans la prosternation.", appui: { hadith: '5382' } },
       { texte: 'On l’appelle le sujûd. C’est, dans ce texte, le moment où le serviteur est le plus proche de son Seigneur.', appui: { hadith: '5382' } },
       { texte: "L'explication en donne la raison : on pose au sol la partie la plus haute et la plus noble de son corps. C'est un geste d'humilité.", appui: { hadith: '5382' } },
       { texte: "Le texte ajoute une consigne simple : multiplier les invocations à ce moment-là. L'humilité est alors à la fois dans le geste et dans la parole.", appui: { hadith: '5382' } },
@@ -126,7 +126,7 @@ export const LECONS: Lecon[] = [
       { texte: 'Puis il donne l’esprit de tout cela : Allah ne veut imposer aucune gêne, mais purifier et combler de Ses bienfaits. Si tu apprends lentement, garde cette phrase en tête.', appui: { coran: [5, 6] } },
     ],
     source: { coran: [5, 6] },
-    pratique: { type: 'ablutions', titre: 'Les quatre gestes du verset', consigne: 'La partie concernée est éclairée. Le nombre de fois vient d’un hadith, cité dans les précisions.', etapes: [2, 3, 4, 5] },
+    pratique: { type: 'ablutions', titre: 'Les quatre gestes du verset', consigne: 'La partie concernée est éclairée. Le nombre de fois vient d’un hadith et de son explication, cités dans les précisions.', etapes: [2, 3, 4, 5] },
     questions: [
       { q: 'Que demande le verset pour la tête ?', choix: ['La laver sous l’eau', 'Y passer ses mains mouillées', 'La couvrir'], bonne: 1, correction: 'Pour la tête, il s’agit de passer ses mains mouillées. Le visage, les bras et les pieds, eux, se lavent.', source: { coran: [5, 6] } },
       { q: 'D’après ce verset, que veut Allah ?', choix: ['Purifier et combler de bienfaits', 'Imposer une gêne', 'Rendre la prière rare'], bonne: 0, correction: 'Il ne veut imposer aucune gêne, mais purifier et combler de Ses bienfaits.', source: { coran: [5, 6] } },
@@ -226,21 +226,21 @@ export const LECONS: Lecon[] = [
     action: 'Fais tes ablutions sans regarder l’application. Une fois prêt, remercie Allah en disant : al-hamdou lillâh.',
   },
   {
-    n: 14, version: 1, titre: 'Purifier aussi l’intérieur', resume: 'Deux versets très courts, et un moment au calme.',
+    n: 14, version: 2, titre: 'Purifier aussi l’intérieur', resume: 'Deux versets très courts, et un moment au calme.',
     commentaire: [
-      { texte: 'On se lave avant de prier. Ces deux versets, très courts, parlent de purifier aussi le dedans.', appui: { coran: [87, 14, 15] } },
-      { texte: 'Ils décrivent quelqu’un de bienheureux. Il purifie son âme, invoque le nom de son Seigneur et accomplit la prière.', appui: { coran: [87, 14, 15] } },
-      { texte: 'De quoi se purifie-t-il ? Du polythéisme et des péchés, dit l’explication abrégée. La note du traducteur ajoute ses biens, par l’aumône légale.', appui: { coran: [87, 14, 15] } },
+      { texte: 'On se lave avant de prier : un autre verset le demande.', appui: { coran: [5, 6] } },
+      { texte: 'Ces deux-là, très courts, parlent de purifier aussi le dedans. Ils décrivent quelqu’un de bienheureux. Il purifie son âme, invoque le nom de son Seigneur et accomplit la prière.', appui: { coran: [87, 14, 15] } },
+      { texte: 'De quoi se purifie-t-il ? Du polythéisme et des péchés, dit l’explication abrégée. La note du traducteur ajoute qu’il purifie aussi ses biens, par l’aumône légale.', appui: { coran: [87, 14, 15] } },
       { texte: 'Invoquer, précise encore l’explication, c’est évoquer son Seigneur avec les formules prescrites. Puis vient la prière, accomplie comme il se doit.', appui: { coran: [87, 14, 15] } },
       { texte: 'Avant ta prochaine prière, prends un instant pour revenir à Lui et L’invoquer.', appui: { coran: [87, 14, 15] } },
     ],
     source: { coran: [87, 14, 15] },
     pratique: {
-      type: 'moment', titre: 'Un moment au calme', consigne: 'Trois temps, aussi longs que tu veux. Touche le bouton pour passer au suivant.',
+      type: 'moment', titre: 'Un moment au calme', consigne: 'Un exercice proposé par Qurb, pas un rite à suivre. Trois temps, aussi longs que tu veux. Touche le bouton pour passer au suivant.',
       temps: [
         { titre: 'Purifier', texte: 'Pense à une faute que tu veux laisser derrière toi. Demande pardon à Allah, avec tes mots.', appui: { coran: [39, 53] } },
-        { titre: 'Invoquer', texte: 'Dis lentement, plusieurs fois : al-hamdou lillâh, louange à Allah.', appui: { hadith: '66526' } },
-        { titre: 'Prier', texte: 'Si c’est l’heure d’une prière, va la faire : cette leçon t’attend. Sinon, choisis ce que tu demanderas à Allah dans la prochaine.', appui: { coran: [87, 15] } },
+        { titre: 'Invoquer', texte: 'Dis : al-hamdou lillâh, louange à Allah. Autant de fois que tu veux.', appui: { hadith: '66526' } },
+        { titre: 'Prier', texte: 'Si c’est l’heure d’une prière, fais tes ablutions s’il le faut, puis va la faire : cette leçon t’attend. Sinon, garde ce calme pour la prochaine.', appui: { coran: [87, 15] } },
       ],
     },
     questions: [
