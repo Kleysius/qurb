@@ -161,7 +161,7 @@ h1{font-size:38px}
 /* Longues ou à deux, elles se resserrent pour tenir au-dessus des boutons. */
 .serrees .ar.say{font-size:31px;line-height:1.65}.serrees .ph{font-size:18px}
 .liens{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin-top:4px}
-.liens .lien,:root[data-look=dark] .liens .lien{font-size:14px;font-weight:400;color:var(--soft)}
+.liens>.lien,:root[data-look=dark] .liens>.lien{font-size:14px;font-weight:400;color:var(--soft)}
 .nav2{display:flex;flex-wrap:wrap;gap:10px}.nav2 .btn{flex:1 1 9em;width:auto;min-height:52px;padding:8px 14px;font-size:16px}.nav2 .line{flex:0 1 auto}
 
 /* Coran */
