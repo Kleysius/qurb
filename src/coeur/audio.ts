@@ -31,14 +31,15 @@ export function reciter(urls: string[], sur: { verset(i: number): void; fin(): v
   arreterPrecedent?.()
   const a = (lecteur ??= new Audio())
   let i = 0, actif = true, garde: ReturnType<typeof setTimeout> | undefined
-  const arreter = () => { if (!actif) return; actif = false; clearTimeout(garde); a.onended = a.onerror = a.onplaying = null; a.pause(); arreterPrecedent = undefined; sur.fin() }
+  const arreter = () => { if (!actif) return; actif = false; clearTimeout(garde); a.onended = a.onerror = a.onplaying = a.onwaiting = a.onpause = null; a.pause(); arreterPrecedent = undefined; sur.fin() }
   const echec = () => { if (actif) { arreter(); sur.erreur() } }
+  const veiller = () => { clearTimeout(garde); garde = setTimeout(echec, 12_000) }
   const jouer = () => {
     const u = urls[i]!
     if (!prets.has(u) && !navigator.onLine) return echec()
     sur.verset(i)
     /* Certains téléphones attendent sans rien dire quand le réseau manque. */
-    clearTimeout(garde); garde = setTimeout(echec, 12_000)
+    veiller()
     a.src = prets.get(u) ?? u
     a.play().catch((e: unknown) => { if (!(e instanceof DOMException && e.name === 'AbortError')) echec() })
     garder(u)
@@ -46,6 +47,9 @@ export function reciter(urls: string[], sur: { verset(i: number): void; fin(): v
   a.onended = () => { if (++i < urls.length) jouer(); else arreter() }
   a.onerror = echec
   a.onplaying = () => clearTimeout(garde)
+  a.onwaiting = veiller
+  /* Un appel ou un casque débranché met en pause sans nous demander. La fin d'un verset aussi, mais elle a sa suite. */
+  a.onpause = () => { if (!a.ended) arreter() }
   arreterPrecedent = arreter
   jouer()
   return arreter

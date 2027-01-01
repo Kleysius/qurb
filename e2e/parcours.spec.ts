@@ -58,6 +58,7 @@ test('fermée en pleine séance, elle reprend à la même étape', async ({ page
   await page.getByRole('button', { name: /10 minutes/ }).click()
   await suite(page).click(); await suite(page).click()
   await expect(page.locator('.bar .n')).toHaveText('Pratique')
+  await expect.poll(async () => ((await lire(page)) as { enCours: { etape: number } }).enCours?.etape).toBe(2)
   await page.goto('about:blank'); await page.goto('')
   await page.getByRole('button', { name: /Reprendre/ }).click()
   await expect(page.locator('.bar .n')).toHaveText('Pratique')
@@ -193,4 +194,151 @@ test('la Kaaba s’affiche en 3D', async ({ page, browserName }) => {
   await expect(page.locator('.kaaba .toile.prete')).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Approcher la Pierre noire' }).click()
   await expect(page.getByRole('button', { name: 'Prendre du recul' })).toBeVisible()
+})
+
+const fait = (jour: number, courte = false) => ({ fait: `2026-12-${20 + jour}`, courte, contenu: 1 })
+const garde = (jours: number[], plus: object = {}) => ({ version: 1, jours: Object.fromEntries(jours.map((n) => [n, fait(n)])), enCours: null, prieres: {}, revisions: {}, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0, ...plus })
+/** Va au bout d'une séance déjà ouverte, quelle que soit sa forme. */
+const auBout = async (p: Page) => {
+  const fin = p.getByRole('dialog', { name: 'Séance terminée' })
+  await expect(p.locator('.sess')).toBeVisible()
+  for (let dernier = false; !dernier; ) {
+    if (await suite(p).isDisabled()) await p.locator('.opts button').first().click()
+    dernier = (await suite(p).textContent()) === 'Terminer'
+    await suite(p).click()
+  }
+  await expect(fin).toBeVisible()
+}
+
+test('relire une journée faite ne touche ni sa date ni la séance en cours', async ({ page }) => {
+  await entrer(page)
+  const avant = garde([1], { enCours: { jour: 2, etape: 3, debut: '2027-01-03' } })
+  await ecrire(page, avant)
+  await page.reload()
+  await page.goto('#/seance/1')
+  await suite(page).click()
+  await expect(page.locator('.bar .n')).toHaveText('Texte')
+  expect(await lire(page)).toEqual(avant)
+  await auBout(page)
+  await expect(page.getByRole('heading', { name: 'Relue, en entier' })).toBeVisible()
+  expect(await lire(page)).toEqual(avant)
+})
+
+test('seule une sourate apprise en entier, en séance complète, entre en révision', async ({ page }) => {
+  await entrer(page)
+  await faireJour1(page) // un verset sur quatre
+  expect(await lire(page)).toHaveProperty('revisions', {})
+  await ecrire(page, garde([1, 2, 3]))
+  await page.reload()
+  await page.getByRole('button', { name: /2 minutes/ }).click()
+  await auBout(page)
+  expect(await lire(page)).toMatchObject({ jours: { 4: { courte: true } } })
+  expect(await lire(page)).toHaveProperty('revisions', {})
+  await page.getByRole('button', { name: /Revenir/ }).click()
+  await page.getByRole('button', { name: 'Faire la séance complète' }).click()
+  await auBout(page)
+  expect(await lire(page)).toMatchObject({ jours: { 4: { courte: false } }, revisions: { 112: { palier: 0, prochaine: '2027-01-05' } } })
+})
+
+test('la copie faite, elle n’est plus proposée', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'canShare', { value: undefined, configurable: true }) })
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 3, 4, 5, 6, 7]))
+  await page.reload()
+  await page.getByRole('button', { name: /Garder une copie/ }).click()
+  await page.getByRole('button', { name: /^Sauvegarder/ }).click()
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Créer le fichier' }).click()])
+  await expect(page.getByText('Sauvegarde créée.')).toBeVisible()
+  await page.getByRole('link', { name: "Aujourd'hui" }).click()
+  await expect(page.getByRole('heading', { name: 'Les sept premières lumières' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Garder une copie/ })).toHaveCount(0)
+})
+
+/** Une seconde fenêtre sur les mêmes données ; la première garde son écran d'avant. */
+const secondeFenetre = async (p: Page) => {
+  const autre = await p.context().newPage()
+  await autre.clock.install({ time: new Date('2027-01-04T10:00:00+01:00') })
+  await autre.emulateMedia({ reducedMotion: 'reduce' })
+  await autre.goto('')
+  await expect(autre.getByRole('heading', { name: 'Il est tout proche' })).toBeVisible()
+  return autre
+}
+
+test('deux fenêtres : cocher une prière dans l’ancienne garde la séance faite dans l’autre', async ({ page }) => {
+  await entrer(page)
+  await faireJour1(await secondeFenetre(page))
+  await page.locator('.pray5 button').first().click()
+  await expect(page.getByRole('heading', { name: 'À demain, si tu veux' })).toBeVisible()
+  expect(await lire(page)).toMatchObject({ jours: { 1: { fait: '2027-01-04' } }, prieres: { '2027-01-04': [true, false, false, false, false] } })
+})
+
+test('deux fenêtres : en revenant sur l’ancienne, elle montre où on en est', async ({ page }) => {
+  await entrer(page)
+  await faireJour1(await secondeFenetre(page))
+  await expect(page.getByRole('heading', { name: 'Il est tout proche' })).toBeVisible()
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByRole('heading', { name: 'À demain, si tu veux' })).toBeVisible()
+})
+
+test('quitter le Coran coupe la récitation', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { pauses: number }
+    w.pauses = 0
+    HTMLMediaElement.prototype.play = () => Promise.resolve()
+    HTMLMediaElement.prototype.pause = () => { w.pauses++ }
+    /* Aucun son chargé : le lecteur ne sort pas du téléphone et ne signale rien de lui-même. */
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', { set() {}, get: () => '', configurable: true })
+  })
+  await page.route('https://everyayah.com/**', (r) => r.abort())
+  await entrer(page)
+  await page.getByRole('link', { name: 'Coran' }).click()
+  await page.getByRole('button', { name: 'Écouter la sourate' }).click()
+  await expect(page.getByRole('button', { name: 'Arrêter' })).toBeVisible()
+  expect(await page.evaluate(() => (window as unknown as { pauses: number }).pauses)).toBe(0)
+  await page.getByRole('link', { name: 'Moi' }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { pauses: number }).pauses)).toBe(1)
+})
+
+test('deux fenêtres : toucher une prière déjà cochée ailleurs ne la décoche pas', async ({ page }) => {
+  await entrer(page)
+  const autre = await secondeFenetre(page)
+  await autre.locator('.pray5 button').first().click()
+  await expect(autre.locator('.pray5 button').first()).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('.pray5 button').first().click()
+  await expect(page.locator('.pray5 button').first()).toHaveAttribute('aria-pressed', 'true')
+})
+
+const completerApresLaCourte = async (p: Page) => {
+  await entrer(p)
+  await p.getByRole('button', { name: /2 minutes/ }).click()
+  await auBout(p)
+  await p.getByRole('button', { name: /Revenir/ }).click()
+  await p.getByRole('button', { name: 'Faire la séance complète' }).click()
+}
+
+test('compléter une journée courte : fermée en route, elle reprend à la même étape', async ({ page }) => {
+  await completerApresLaCourte(page)
+  await suite(page).click(); await suite(page).click()
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+  await expect.poll(async () => ((await lire(page)) as { enCours: { etape: number } }).enCours?.etape).toBe(2)
+  await page.goto('about:blank'); await page.goto('')
+  await page.getByRole('button', { name: 'Faire la séance complète' }).click()
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+})
+
+test('compléter une ancienne journée garde l’étape de la séance en cours', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, { version: 1, jours: { 1: { fait: '2027-01-02', courte: true, contenu: 1 } }, enCours: { jour: 2, etape: 2, debut: '2027-01-04' }, prieres: {}, revisions: {}, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0 })
+  await page.reload()
+  await page.goto('#/seance/1')
+  await suite(page).click()
+  await page.getByRole('button', { name: 'Fermer la séance' }).click()
+  await page.getByRole('button', { name: /Reprendre/ }).click()
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+})
+
+test('compléter une journée courte n’annonce pas une lumière de plus', async ({ page }) => {
+  await completerApresLaCourte(page)
+  await auBout(page)
+  await expect(page.getByRole('heading', { name: 'Une lumière de plus' })).toHaveCount(0)
 })

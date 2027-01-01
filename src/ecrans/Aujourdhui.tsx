@@ -20,7 +20,7 @@ export function Aujourdhui() {
   const absence = s.type === 'seance' && derniere ? ecart(derniere, auj) : 0
   const dues = revisionsDues(etat, auj).filter((id) => sourate(+id)).slice(0, 2)
   const prieres = etat.prieres[auj] ?? [false, false, false, false, false]
-  const cocher = (i: number) => changer((e) => ({ ...e, prieres: { ...e.prieres, [auj]: (e.prieres[auj] ?? [false, false, false, false, false]).map((b, k) => (k === i ? !b : b)) } }))
+  const cocher = (i: number) => changer((e) => ({ ...e, prieres: { ...e.prieres, [auj]: (e.prieres[auj] ?? [false, false, false, false, false]).map((b, k) => (k === i ? !prieres[i] : b)) } }))
   return (
     <>
       <section className="hero">

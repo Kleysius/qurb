@@ -55,7 +55,9 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
   /* Relire une journée déjà faite ne touche pas à la séance en cours. */
   const [relecture] = useState(() => !!etat.jours[n] && !etat.jours[n].courte)
   const [corrigee] = useState(() => !!etat.jours[n] && etat.jours[n].contenu < jour.version)
-  const suivie = !etat.jours[n] && !courte
+  const [aCompleter] = useState(() => !courte && !!etat.jours[n]?.courte)
+  /* Compléter une ancienne journée n'efface pas l'étape d'une autre séance commencée. */
+  const [suivie] = useState(() => !courte && !relecture && (!etat.enCours || etat.enCours.jour === n || !etat.jours[n]))
   const [etape, poser] = useState(() => (courte ? TEXTE : suivie && etat.enCours?.jour === n ? Math.min(etat.enCours.etape, ETAPES.length - 1) : 0))
   const [choix, choisir] = useState<number | null>(null)
   const [fini, finir] = useState(false)
@@ -84,8 +86,8 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
 
   if (fini) return (
     <div className="fin" role="dialog" aria-label="Séance terminée">
-      <h1>{relecture ? 'Relue, en entier' : 'Une lumière de plus'}</h1>
-      <p>{relecture ? `Le jour ${n} reste allumé.` : `Ta journée ${n} est terminée.`}</p>
+      <h1>{relecture ? 'Relue, en entier' : aCompleter ? 'Séance complète' : 'Une lumière de plus'}</h1>
+      <p>{relecture ? `Le jour ${n} reste allumé.` : aCompleter ? `Ta journée ${n} est faite en entier.` : `Ta journée ${n} est terminée.`}</p>
       <p className="act"><b>À vivre aujourd'hui</b>{jour.action}</p>
       <button className="btn or" autoFocus onClick={() => aller('', true)}>Revenir à l'accueil</button>
     </div>
