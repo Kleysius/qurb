@@ -155,13 +155,13 @@ h1{font-size:38px}
 :root[data-look=dark] .verse .ph{color:var(--gold)}
 .pz .do{color:var(--soft);font-size:15px;line-height:1.45;text-wrap:balance}
 /* Ce qu'on dit : le seul bloc plein de l'écran. */
-.paroles{width:100%;margin-top:14px;padding:10px 16px 16px;border-radius:20px;background:radial-gradient(90% 120% at 50% 0,#126a52,#0a4636 70%);color:var(--on-deep)}
+.paroles{width:100%;margin-top:12px;padding:8px 16px 14px;border-radius:20px;background:radial-gradient(90% 120% at 50% 0,#126a52,#0a4636 70%);color:var(--on-deep)}
 .paroles>div+div{margin-top:12px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 .paroles .ph{font-size:21px;line-height:1.3;font-weight:500;margin:2px 0 5px}.paroles p:last-child{margin-top:0;font-size:15px;line-height:1.45;text-wrap:balance}
 /* Longues ou à deux, elles se resserrent pour tenir au-dessus des boutons. */
 .serrees .ar.say{font-size:31px;line-height:1.65}.serrees .ph{font-size:18px}
 .liens{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin-top:4px}
-.pz .lien.precisions,:root[data-look=dark] .pz .lien.precisions{font-size:14px;font-weight:400;color:var(--soft)}
+.liens .lien,:root[data-look=dark] .liens .lien{font-size:14px;font-weight:400;color:var(--soft)}
 .nav2{display:flex;flex-wrap:wrap;gap:10px}.nav2 .btn{flex:1 1 9em;width:auto;min-height:52px;padding:8px 14px;font-size:16px}.nav2 .line{flex:0 1 auto}
 
 /* Coran */
@@ -219,7 +219,7 @@ h1{font-size:38px}
 .memo .ar.grand{font-size:36px;line-height:1.8}.memo .ph{font-size:19px;font-weight:500;margin:6px 0;line-height:1.35;text-align:center}.memo .geste{font-size:15px;text-align:center;margin:10px 0;color:var(--on-deep-soft)}.memo .seg{margin:12px 0 0}.memo h3{font-size:22px;margin-top:26px}
 .pages{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;font-size:14px}.pages .btn{min-height:48px;padding:0 10px;font-size:15px}
 .ecouter{margin-top:12px;gap:10px}.btn svg{width:18px;height:18px;fill:currentColor}
-.body .scene{margin:0 -24px;height:clamp(130px,100dvh - 622px,360px)}.body .scene .aide{top:10px}.body .pz{padding:0}.body .fil{padding:2px 0 0}.prier>h1{font-size:24px;margin:2px 0 6px}.prier .consigne{margin-bottom:12px;font-size:14px}
+.body .scene{margin:0 -24px;height:clamp(104px,100dvh - 642px,360px)}.body .scene .aide{top:10px}.body .pz{padding:0}.body .fil{padding:2px 0 0}.prier>h1{font-size:24px;margin:2px 0 6px}.prier .consigne{margin-bottom:12px;font-size:14px}
 .silhouette{position:absolute;inset:auto 0 0;width:100%;height:82%;fill:#e9ddc3;stroke:#e9ddc3;stroke-linecap:round;stroke-linejoin:round}.silhouette path{fill:none}.silhouette .sol{stroke:var(--gold)}
 .avis{margin:16px 22px 26px;padding:14px 18px;border-radius:18px;background:var(--wall2);font-size:14px;line-height:1.5}.avis h3{font-size:17px;margin-bottom:5px}.block .avis,.body .avis{margin-left:0;margin-right:0}
 

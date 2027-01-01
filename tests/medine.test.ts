@@ -76,8 +76,6 @@ describe('caméra de Médine : rotation bornée', () => {
     }
     expect(fin(s.images(100)).angle).toBeCloseTo(0, 4)
   })
-
-  /* DÉFAUT : vise part sans limite et angle le suit avant que le rappel n'agisse. Repasser en `it` après correction. */
   it('un long glissement (960 px en moins d’une seconde) ne fait pas passer le minaret devant la coupole', () => {
     const s = ouvrir()
     s.images(300)
@@ -139,8 +137,6 @@ describe('caméra de Médine : approcher et reculer', () => {
     expect(recul.ct).toEqual([5.5, 19, -10])
     expect(distance(recul.co, recul.ct)).toBeGreaterThan(120)
   })
-
-  /* DÉFAUT : la transition repart toujours d'un bout. Repasser en `it` après correction. */
   it('« Prendre du recul » touché en cours d’approche ne fait pas sauter la caméra', () => {
     const s = ouvrir()
     s.images(300)

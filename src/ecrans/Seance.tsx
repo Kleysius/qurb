@@ -104,6 +104,7 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
   const prier = !courte && etape === 2 && gestes > 0, encore = prier && !parcours.tout
   const avance = () => {
     if (encore) { parcours.vers(parcours.i + 1); corps.current?.scrollTo(0, 0); return }
+    if (prier && parcours.arrive()) return
     parcours.enchainer(false)
     void suite()
   }

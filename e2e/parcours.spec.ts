@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const suite = (p: Page) => p.locator('.foot .btn')
 /** Passe à l'étape suivante : pendant la pratique de la prière, le même bouton fait d'abord défiler les positions. */
-const etapeSuivante = async (p: Page) => { for (let encore = true; encore; ) { encore = (await suite(p).textContent()) === 'Position suivante'; await suite(p).click() } }
+const etapeSuivante = async (p: Page) => { const n = await p.locator('.bar .n').textContent(); await expect(async () => { await suite(p).click({ timeout: 2000 }); expect(await p.locator('.bar .n').textContent()).not.toBe(n) }).toPass({ intervals: [50], timeout: 15_000 }) }
 const entrer = async (p: Page) => {
   await p.goto('')
   await p.getByRole('button', { name: 'Commencer' }).click()
@@ -484,6 +484,8 @@ const LIEUX = [
 
 for (const { lieu, bouton, geste } of LIEUX) {
   test(`${lieu} : le texte et le bouton suivent l’état de la 3D, et l’approche fait l’aller-retour`, async ({ page, browserName }) => {
+    /* Deux préparations de la 3D, lentes sans carte graphique. */
+    test.setTimeout(100_000)
     test.skip(browserName === 'webkit', 'Le moteur WebKit de test prépare la 3D trop lentement hors d’un Mac')
     await piloter3D(page)
     await entrer(page)
@@ -609,6 +611,50 @@ test('en séance, un seul bouton mène de position en position, puis à la suite
   /* Revenir voir une position ne reprend pas la main sur la suite. */
   await page.getByRole('button', { name: "L'inclinaison" }).click()
   await expect(suite(page)).toHaveText('Continuer')
-  await suite(page).click()
-  await expect(page.locator('.bar .n')).toHaveText('Question 1')
+  await expect(async () => { await suite(page).click({ timeout: 2000 }); await expect(page.locator('.bar .n')).toHaveText('Question 1', { timeout: 300 }) }).toPass()
+})
+
+for (const [largeur, hauteur] of [[360, 757], [390, 844], [430, 932]] as const) {
+  test(`jour 7 en ${largeur}x${hauteur} : chaque parole se lit sans défiler`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur })
+    await entrer(page)
+    await ecrire(page, garde([1, 2, 3, 4, 5, 6], { enCours: { jour: 7, etape: 2, debut: '2026-12-27' } }))
+    await page.reload()
+    await page.goto('#/seance/7')
+    for (let i = 1; i <= 7; i++) {
+      await expect(page.locator('.fil button').nth(i - 1)).toHaveAttribute('aria-current', 'step')
+      const paroles = (await page.locator('.paroles').boundingBox())!, pied = (await page.locator('.foot').boundingBox())!
+      expect(paroles.y + paroles.height, `position ${i}`).toBeLessThanOrEqual(pied.y + 1)
+      if (i < 7) await suite(page).click()
+    }
+  })
+}
+
+test('un double appui ne saute pas la dernière position', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 3, 4], { enCours: { jour: 5, etape: 2, debut: '2026-12-25' } }))
+  await page.reload()
+  await page.goto('#/seance/5')
+  await page.getByRole('button', { name: 'La prosternation' }).click()
+  await suite(page).evaluate((b: HTMLButtonElement) => { b.click(); setTimeout(() => b.click(), 120) })
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('heading', { name: "L'assise" })).toBeVisible()
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+})
+
+test('lire les précisions arrête l’enchaînement, et la pause garde le clavier', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 3, 4], { enCours: { jour: 5, etape: 2, debut: '2026-12-25' } }))
+  await page.clock.install()
+  await page.reload()
+  await page.goto('#/seance/5')
+  await page.getByRole('button', { name: 'Enchaîner' }).press('Enter')
+  const pause = page.getByRole('button', { name: 'Pause' })
+  await page.clock.runFor(4300)
+  await expect(page.getByRole('heading', { name: 'Le redressement' })).toBeVisible()
+  await expect(pause).toBeFocused()
+  await page.getByRole('button', { name: 'Précisions et sources' }).click()
+  await page.clock.runFor(9000)
+  await expect(page.getByRole('dialog', { name: 'Le redressement' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Enchaîner' })).toHaveCount(1)
 })
