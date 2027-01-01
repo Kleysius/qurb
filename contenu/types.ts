@@ -1,9 +1,19 @@
-export type Ref = { coran: [sourate: number, verset: number] } | { hadith: string }
+/** Un verset, une courte suite de versets (`fin`), ou un hadith. */
+export type Ref = { coran: [sourate: number, verset: number, fin?: number] } | { hadith: string }
 export interface Question { q: string; choix: string[]; bonne: number; correction: string; source: Ref }
-export type Pratique =
-  | { type: 'memoriser'; titre: string; consigne: string; sourate: number; versets: number[] }
-  | { type: 'reviser'; titre: string; consigne: string; sourate: number; versets: number[] }
-  | { type: 'prier'; titre: string; consigne: string; positions: number[] }
+interface Exercice { titre: string; consigne: string }
+export type Pratique = (Exercice & (
+  | { type: 'memoriser' | 'reviser'; sourate: number; versets: number[] }
+  | { type: 'prier'; positions: number[] }
+  /** `deTete` : chaque geste est à retrouver avant d'être montré. */
+  | { type: 'ablutions'; etapes: number[]; deTete?: true }
+  /** Les étapes sont écrites dans le bon ordre ; l'écran les mélange. */
+  | { type: 'ordonner'; etapes: string[]; source: Ref }
+))
+  /** Une suite de questions. Le titre précède leur numéro. */
+  | { type: 'situations'; titre: string; questions: Question[] }
+  /** Une question sur chacun de ces jours. */
+  | { type: 'halte'; titre: string; jours: number[] }
 export interface Jour {
   n: number
   titre: string
@@ -18,6 +28,10 @@ export interface Jour {
   questions: [Question, Question]
   action: string
 }
-export type Figure = 'takbir' | 'debout' | 'ruku' | 'droit' | 'sujud' | 'assis'
+export type FigurePriere = 'takbir' | 'debout' | 'ruku' | 'droit' | 'sujud' | 'assis'
+export type FigureAblution = 'repos' | 'mains' | 'bouche' | 'visage' | 'bras' | 'tete' | 'pieds'
 export interface Parole { ar: string; phon: string; fr: string; source: Ref }
-export interface Position { nom: string; figure: Figure; geste: string; appuis: Ref[]; paroles: Parole[]; note?: string }
+interface Pas { nom: string; geste: string; appuis: Ref[]; note?: string }
+export interface Position extends Pas { figure: FigurePriere; paroles: Parole[] }
+/** `fois` : combien de fois, quand le texte le dit. */
+export interface Ablution extends Pas { figure: FigureAblution; fois?: number }

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { JOURS } from '../../contenu/jours.ts'
-import { nomCourt, texteDe } from '../../contenu/index.ts'
+import { nomCourt, RESERVES, texteDe } from '../../contenu/index.ts'
 import type { Ref } from '../../contenu/types.ts'
 import { ICONES } from './ornements.tsx'
 
@@ -26,26 +26,32 @@ export function Reference({ de }: { de: Ref }) {
   return <p className="cite">{t.genre === 'Coran' ? `Coran, ${t.reference}. Traduction de ${t.version}.` : `${t.provenance} ${t.version}.`}</p>
 }
 
-/** La phonétique ne se coupe jamais après un trait d'union : « r-rahîm » reste entier. */
-export const Phon = ({ texte }: { texte: string }) => <p className="ph">{texte.replace(/-/g, '-\u2060')}</p>
+/** Jamais de coupure après un trait d'union (« r-rahîm », « passe-t-on ») ni avant un signe double : il ouvrirait la ligne suivante. */
+export const lier = (t: string) => t.replace(/-/g, '-\u2060').replace(/ (?=[?!:;])/g, '\u00A0')
+export const Phon = ({ texte }: { texte: string }) => <p className="ph">{lier(texte)}</p>
 
 /** Les notes du traducteur, à portée de doigt sans couper la lecture. */
 export const Notes = ({ texte }: { texte: string }) => <details className="explication notes"><summary>Note du traducteur</summary><p className="note">{texte}</p></details>
 
 /** Un long verset s'écrit plus petit, pour que sa traduction commence sur le même écran. */
 const LONG = 110
+/** Un verset de plusieurs écrans s'ouvre sur sa traduction, sinon le sens n'arrive qu'après un long défilement. */
+const TRES_LONG = 320
 
 /** Le texte d'origine, jamais séparé de sa référence. */
 export function Texte({ de, mots }: { de: Ref; mots?: boolean }) {
   const t = texteDe(de)
   /* Un hadith se lit d'abord en français ; un verset s'ouvre sur l'arabe. */
   if (t.genre === 'Hadith') return <><p className="trad">{t.fr}</p><Reference de={de} /><div className="enlu suite"><p className="ar hadith" lang="ar">{t.ar}</p></div></>
+  const loin = t.ar.length > TRES_LONG
+  const arabe = <div className={`enlu ${loin ? 'suite' : ''}`}><p className={`ar ${mots && !loin ? 'mots' : ''} ${t.ar.length > LONG ? 'long' : ''}`} lang="ar">{t.ar}</p></div>
   return (
     <>
-      <div className="enlu"><p className={`ar ${mots ? 'mots' : ''} ${t.ar.length > LONG ? 'long' : ''}`} lang="ar">{t.ar}</p></div>
+      {!loin && arabe}
       <p className="trad">{t.fr}</p>
       {t.notes && <Notes texte={t.notes} />}
       <Reference de={de} />
+      {loin && arabe}
     </>
   )
 }
@@ -55,7 +61,9 @@ export function Explication({ de }: { de: Ref }) {
   if (!t.explication) return null
   return (
     <details className="explication"><summary>Lire l'explication d'origine</summary>
+      {RESERVES[t.cle] && <p className="reserve">{RESERVES[t.cle]}</p>}
       {t.explication.split('\n').filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}
+      {t.enseignements.length > 0 && <><h3>Enseignements joints au hadith</h3><ul className="limites">{t.enseignements.map((e) => <li key={e}>{e}</li>)}</ul></>}
       <p className="cite">{`${t.explicationVersion}.`}</p>
     </details>
   )
@@ -81,7 +89,7 @@ export function LienSource({ de }: { de: Ref }) {
       {ouvert && (
         <Feuille titre={nom} fermer={() => ouvrir(false)}>
           <Texte de={de} />
-          {t.genre === 'Hadith' || EXPLIQUES.has(t.cle) ? <Explication de={de} /> : <p className="note">L'explication abrégée de ce verset n'est pas affichée dans cet essai. Elle se lit sur QuranEnc.com.</p>}
+          {t.genre === 'Hadith' || EXPLIQUES.has(t.cle) ? <Explication de={de} /> : <p className="note">L'explication abrégée de ce verset n'est pas affichée ici. Elle se lit sur QuranEnc.com.</p>}
           <Signaler de={de} />
         </Feuille>
       )}

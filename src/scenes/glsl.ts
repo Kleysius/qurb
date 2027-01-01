@@ -110,26 +110,56 @@ void main(){
   col*=EX;col=aces(col);col=pow(col,vec3(1./2.2));col+=(h1(gl_FragCoord.xy*1.3+T)-.5)/110.;O=vec4(col,1);}
 `
 
-export const FIGURE = COMMUN + `
+/* La même figure sert à la prière et aux ablutions. Avec EAU : manches et bas de tunique relevés, bassin, eau, zone lavée. */
+const ACTEUR = `
 uniform vec3 P[14];uniform vec4 G;uniform float A;
+#ifdef EAU
+/* C : point regardé et focale  Z : zone lavée, deux bouts et leurs rayons  V : elle vaut des deux côtés  E : d'où l'eau tombe  B : où elle s'arrête, et sa force */
+uniform vec4 C,Z[2];uniform vec3 E;uniform float V;uniform vec2 B;
+#endif
 /* P : 0 tête 1 cou 2 bassin 3,4 genoux 5,6 chevilles 7,8 épaules 9,10 coudes 11,12 mains 13 pointes  G : largeurs de tunique */
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float cone(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 ba=b-a;float l2=max(dot(ba,ba),1e-5),rr=r1-r2,a2=l2-rr*rr,il=1./l2;vec3 pa=p-a;float y=dot(pa,ba),z=y-l2;vec3 c=pa*l2-ba*y;float x2=dot(c,c),y2=y*y*l2,z2=z*z*l2,k=sign(rr)*rr*rr*x2;
   if(sign(z)*a2*z2>k)return sqrt(x2+z2)*il-r2;if(sign(y)*a2*y2<k)return sqrt(x2+y2)*il-r1;return (sqrt(x2*a2*il)+y*rr)*il-r1;}
+#ifdef EAU
+const vec3 BA=vec3(.60,.62,0.);
+/* 2 laiton, 3 eau, 4 marbre */
+vec2 meuble(vec3 p){
+  vec3 q=p-BA;float e=length(q*vec3(1.,1.45,1.))-.215;float an=atan(q.z,q.x);
+  float bol=max(abs(e+.004*sin(an*16.)*smoothstep(-.14,0.,q.y))-.009,q.y);bol=min(bol,length(vec2(length(q.xz)-.215,q.y))-.013);
+  vec2 d=vec2(bol*.8,2.);float ea=max(e+.01,q.y+.035);if(ea<d.x)d=vec2(ea,3.);
+  float h=p.y/.48;float fu=max(star(q.xz,mix(.105,.052,smoothstep(0.,.55,h))+.045*smoothstep(.72,1.,h)),p.y-.48);
+  float ta=max(star(p.xz-vec2(-.19,0.),.165+.012*smoothstep(.30,.36,p.y)),abs(p.y-.19)-.19);fu=min(fu,ta)-.006;
+  return fu*.9<d.x?vec2(fu*.9,4.):d;}
+float caps(vec3 p,vec4 a,vec4 b){vec3 ba=b.xyz-a.xyz,pa=p-a.xyz;float h=sat(dot(pa,ba)/max(dot(ba,ba),1e-5));return length(pa-ba*h)-mix(a.w,b.w,h);}
+#endif
 vec2 corps(vec3 p){
   vec3 g=(P[3]+P[4])*.5,c=(P[5]+P[6])*.5;vec3 q=p;
   float jb=min(cone(q,P[2]+vec3(0,0,-.07),P[3],.105,.082),cone(q,P[2]+vec3(0,0,.07),P[4],.105,.082));
-  jb=smin(jb,min(cone(q,P[3],P[5],.082,.06),cone(q,P[4],P[6],.082,.06)),.05);
+  float ti=min(cone(q,P[3],P[5],.082,.06),cone(q,P[4],P[6],.082,.06));
+#ifdef EAU
+  ti=min(cone(q,P[3],P[5],.066,.043),cone(q,P[4],P[6],.066,.043));c=mix(g,c,.42);
+#else
+  jb=smin(jb,ti,.05);
+#endif
   float an=atan(p.z,p.x-g.x);float pli=sin(an*9.+p.y*2.)*.006*G.w*sat((.95-p.y)*2.);
   float ro=cone(q,P[2],g,G.x,G.y);ro=smin(ro,cone(q,g,c+vec3(0,.03,0),G.y,G.z),.09)-pli;
   vec3 ep=(P[7]+P[8])*.5;
   float to=cone(q,P[2],ep-vec3(0,.02,0)+normalize(P[2]-ep)*.06,.150,.135);to=smin(to,cone(q,P[7]*.82+ep*.18,P[8]*.82+ep*.18,.088,.088),.11);
   float d=smin(smin(jb,ro,.10),to,.12);
-  float br=min(cone(q,P[7],P[9],.072,.062),cone(q,P[8],P[10],.072,.062));br=smin(br,min(cone(q,P[9],P[11],.064,.060),cone(q,P[10],P[12],.064,.060)),.03);
+  float br=min(cone(q,P[7],P[9],.072,.062),cone(q,P[8],P[10],.072,.062));float av=min(cone(q,P[9],P[11],.064,.060),cone(q,P[10],P[12],.064,.060));
+#ifdef EAU
+  av=min(cone(q,P[9],P[11],.047,.034),cone(q,P[10],P[12],.047,.034));
+#else
+  br=smin(br,av,.03);
+#endif
   d=smin(d,br,.045);
   float pe=cone(q,P[1],P[0],.052,.055);pe=smin(pe,length((q-P[0])*vec3(1.02,.90,1.10))-.108,.05);
   vec3 dl=normalize(P[11]-P[9]),dr=normalize(P[12]-P[10]);pe=min(pe,min(cone(q,P[11]+dl*.03,P[11]+dl*.12,.036,.024),cone(q,P[12]+dr*.03,P[12]+dr*.12,.036,.024)));
   pe=min(pe,min(cone(q,P[5],P[5]+P[13],.045,.032),cone(q,P[6],P[6]+P[13],.045,.032)));
+#ifdef EAU
+  pe=min(pe,min(av,ti));vec2 m=meuble(p);if(m.x<min(pe,d))return m;
+#endif
   return pe<d?vec2(pe,1.):vec2(d,0.);}
 float ld(vec3 p){return corps(p).x;}
 vec3 ls(){return normalize(vec3(-.52,.78,-.62));}
@@ -137,9 +167,16 @@ float motif(vec3 p,float flou){vec3 l=ls();vec2 q=(p.xy-l.xy/l.z*(p.z+1.7));q=q*
 float ombre(vec3 p,vec3 l){float r=1.,t=.03;for(int i=ZERO;i<18;i++){float h=ld(p+l*t);r=min(r,9.*h/t);t+=clamp(h,.02,.13);if(r<.01||t>2.2)break;}return sat(r);}
 void main(){
   vec2 uv=(gl_FragCoord.xy*2.-R)/R.y;float a=A+W.x*.5+.05*sin(T*.3);
-  vec3 ct=vec3(.05,1.01,0),ro=ct+vec3(sin(a)*3.9,.62+W.y*.25,cos(a)*3.9);vec3 f=normalize(ct-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec3 rd=normalize(f*3.05+uv.x*r+uv.y*u);
+  vec3 ct=vec3(.05,1.01,0);float fo=3.05;
+#ifdef EAU
+  ct=C.xyz;fo=C.w;
+#endif
+  vec3 ro=ct+vec3(sin(a)*3.9,.62+W.y*.25,cos(a)*3.9);vec3 f=normalize(ct-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec3 rd=normalize(f*fo+uv.x*r+uv.y*u);
   vec3 l=ls(),chaud=vec3(1.,.72,.38);vec3 col;
   float g=exp(-dot(uv-vec2(-.42,.5),uv-vec2(-.42,.5))*1.1);vec2 w=uv*2.7+vec2(.5+a*1.2,.2);vec2 z0=zellige(w);float gr=.75+.5*fbm(w*3.);vec3 fond=mix(vec3(.43,.335,.215),vec3(.012,.034,.026),N)*gr;fond=mix(fond,mix(vec3(.012,.135,.10),vec3(.006,.05,.038),N)*(.8+.4*vn(floor(w)*5.1)),smoothstep(0.,-.03,z0.y));fond=mix(fond,vec3(.66,.44,.16),smoothstep(.028,.010,abs(z0.y))*.75);fond*=.55+.75*g;fond+=vec3(.30,.19,.07)*g*.45;
+#ifdef EAU
+  fond*=mix(.40,.85,N)*(1.-.35*sat(dot(uv,uv)*.5));
+#endif
   /* corps */
   float t=2.3;bool hit=false;vec2 m;for(int i=ZERO;i<64;i++){m=corps(ro+rd*t);if(m.x<.0015){hit=true;break;}t+=m.x*.9;if(t>6.2)break;}
   float ty=rd.y<0.?-ro.y/rd.y:1e4;
@@ -155,9 +192,20 @@ void main(){
     float ri=pow(1.-sat(dot(-rd,n)),3.);
     col=al*(chaud*df*sh*mo*2.7+mix(vec3(.30,.34,.30),vec3(.12,.20,.18),N)*ci*ao+vec3(.42,.36,.28)*con*ao*mix(.75,.5,N)+vec3(.10,.30,.22)*sat(-n.y)*.5*ao);
     col+=chaud*ri*sat(dot(n,vec3(-.4,.5,-.75))+.5)*.75*ao;
+#ifdef EAU
+    vec3 re=reflect(rd,n);float br=pow(sat(dot(re,l)),24.);
+    if(m.y>3.5){float ve=fbm(p.xy*7.+fbm(p.zy*9.)*1.5);col*=mix(vec3(1.25,1.45,1.55),vec3(.55,.95,.95),N)*(.7+.6*ve);}
+    else if(m.y>2.5){vec2 w=p.xz-E.xz;float on=sin(length(w)*95.-T*7.)*exp(-length(w)*7.)*B.y+.5*(vn(w*26.+vec2(T*.5,-T*.35))-.5);
+      vec3 nn=normalize(n+vec3(w.x,0.,w.y)*on*2.2);float f0=.12+.7*pow(1.-sat(dot(-rd,nn)),3.);
+      col=mix(vec3(.01,.16,.155),vec3(.45,.82,.78)*(.35+.65*sat(reflect(rd,nn).y)),f0)*(.55+.6*sh)+chaud*pow(sat(dot(reflect(rd,nn),l)),40.)*2.+vec3(.10,.30,.30)*sat(on)*.5;}
+    else if(m.y>1.5){float ma=.85+.3*vn(p.xy*70.)*vn(p.zy*70.);col=vec3(.86,.56,.19)*ma*(.16+.75*df*sh+.35*sat(re.y)*ao+.3*con)+vec3(1.,.84,.5)*(br*1.5*sh+ri*.5*ao);}
+    else{vec3 pz=p;if(V>.5)pz.z=abs(pz.z);float zo=smoothstep(.012,-.022,caps(pz,Z[0],Z[1]));float on=.72+.28*sin(p.y*46.+p.x*21.-T*3.2);
+      col=mix(col,col*vec3(.42,.80,.86)+vec3(.02,.40,.43)*on*(.45+.55*ci)+vec3(.55,.95,.95)*(ri*.8+pow(sat(dot(n,normalize(l-rd))),30.)*.8),zo*.92);}
+#endif
   }else if(sol){t=ty;
     float ve=fbm(p.xz*3.+fbm(p.xz*5.)*1.4);vec2 z=zellige(p.xz*.95+vec2(.5));
     vec3 b=mix(vec3(.60,.50,.36),vec3(.035,.066,.055),N)*(.7+.5*ve);b=mix(b,mix(vec3(.06,.22,.165),vec3(.016,.09,.068),N),smoothstep(0.,-.03,z.y)*.9);b=mix(b,vec3(.78,.54,.22),smoothstep(.03,.012,abs(z.y))*.8);
+#ifndef EAU
     /* tapis */
     vec2 q=p.xz-vec2(.08,0);vec2 dd=abs(q)-vec2(.80,.43);float ta=max(dd.x,dd.y);
     if(ta<0.){vec3 em=vec3(.012,.155,.11),go=vec3(.72,.47,.16),iv=vec3(.66,.58,.44);b=em;
@@ -167,11 +215,21 @@ void main(){
       float ro2=star(q-vec2(.20,0),.085);if(ar<0.){b=mix(b,go,step(abs(ro2),.006)+step(abs(star(q-vec2(.20,0),.045)),.005));}
       b*=.86+.26*step(.5,fract(q.x*95.))*vn(q*130.);if(ta>-.008)b=go*.8;}
     float fr=step(.0,dd.x)*step(dd.x,.045)*step(dd.y,0.)*step(.35,fract(q.y*46.));b=mix(b,vec3(.70,.60,.44),fr);
+#else
+    float mo=.5+.5*sin(length(p.xz-E.xz)*34.-T*5.);b*=mix(1.,.62+.25*mo*step(B.x,.1)*B.y,smoothstep(.34,.10,length((p.xz-vec2(.42,0.))*vec2(.8,1.))));
+#endif
     float ao=sat(.28+av*5.);
     col=b*(chaud*sh*(0.18+1.35*motif(p,.05))*1.9+mix(vec3(.40),vec3(.17,.2,.19),N)*ao);
     col=mix(fond,col,smoothstep(7.3,4.9,t));
   }else{col=fond;t=6.2;}
   float v=0.;float j=h1(gl_FragCoord.xy+fract(T)*37.);for(int i=ZERO;i<14;i++){vec3 p=ro+rd*mix(2.,min(t,6.),(float(i)+j)/14.);if(p.y>0.)v+=motif(p,.20);}
   col+=chaud*v/14.*mix(.20,.24,N);
+#ifdef EAU
+  /* gouttes : trois filets verticaux, devant ce qui est plus loin qu'eux */
+  for(int k=ZERO;k<3;k++){float fk=float(k);vec2 ax=E.xz+vec2(.022*(fk-1.),.030*sin(fk*2.4)),o=ro.xz-ax;float tt=-dot(o,rd.xz)/dot(rd.xz,rd.xz);vec3 q=ro+rd*tt;float dy=E.y-q.y;
+    if(tt<t&&dy>0.&&q.y>B.x){float c=abs(fract(sqrt(dy)*2.6-T*1.5+fk*.37)-.5);col+=vec3(.62,1.,.98)*smoothstep(.0085,.0015,length(q.xz-ax))*(.16+1.1*smoothstep(.20,.02,c))*smoothstep(0.,.05,dy)*smoothstep(0.,.06,q.y-B.x)*B.y;}}
+#endif
   col=aces(col*1.08);col=pow(col,vec3(1./2.2));col+=(h1(gl_FragCoord.xy+T)-.5)/120.;O=vec4(col,1);}
 `
+export const FIGURE = COMMUN + ACTEUR
+export const ABLUTIONS = COMMUN + '#define EAU\n' + ACTEUR

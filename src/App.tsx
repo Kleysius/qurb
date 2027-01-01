@@ -71,6 +71,9 @@ export function App() {
   const etaitDessus = useRef(false)
   useEffect(() => { if (etaitDessus.current && !dessus) revenirAuDepart(vue.current); etaitDessus.current = dessus }, [dessus])
   useEffect(() => { vue.current?.scrollTo(0, 0); monter(true); if (fond.current) fond.current.style.transform = '' }, [onglet])
+  /* D'une page de la prière à l'autre, l'onglet choisi garde le clavier. */
+  const laver = onglet === 'priere' && a1 === 'ablutions', lavait = useRef(laver)
+  useEffect(() => { if (lavait.current === laver) return; lavait.current = laver; if (onglet !== 'priere') return; vue.current?.scrollTo(0, 0); vue.current?.querySelector<HTMLElement>('.choix [aria-current]')?.focus({ preventScroll: true }) }, [laver])
   useEffect(() => { if (!message) return; const m = setTimeout(() => dire(''), 5000); return () => clearTimeout(m) }, [message])
   const faits = etat ? nombreFaits(etat) : 0, prochain = s?.type === 'seance' ? s.jour - 1 : -1
   useEffect(() => { hall?.regler({ faits, jour: prochain, nuit: sombre }) }, [hall, faits, prochain, sombre])
@@ -89,7 +92,7 @@ export function App() {
         {!etat.accueilVu ? <Bienvenue /> : <>
           <main className="view" ref={vue} tabIndex={-1} inert={dessus} onScroll={(e) => { if (onglet) return; const y = e.currentTarget.scrollTop; if (fond.current) fond.current.style.transform = `translateY(${-y * 0.45}px)`; monter(y < e.currentTarget.clientHeight) }}>
             {onglet === '' && <Aujourdhui />}
-            {onglet === 'priere' && !dessus && <Priere />}
+            {onglet === 'priere' && !dessus && <Priere key={a1} laver={a1 === 'ablutions'} />}
             {onglet === 'coran' && <Coran n={Number(a1 ?? 1)} memoire={a2 === 'memoriser'} />}
             {onglet === 'moi' && <Moi />}
           </main>

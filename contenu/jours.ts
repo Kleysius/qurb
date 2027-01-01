@@ -1,3 +1,4 @@
+import { ABLUTIONS } from './ablutions.ts'
 import type { Jour } from './types.ts'
 
 export const JOURS: Jour[] = [
@@ -114,5 +115,127 @@ export const JOURS: Jour[] = [
       { q: 'Vers quelle direction se tourne-t-on pour prier ?', choix: ['Vers La Mecque', 'Vers le soleil', 'Vers la porte'], bonne: 0, correction: 'Le Coran demande de tourner son visage vers la Mosquée Sacrée, à La Mecque.', source: { coran: [2, 144] } },
     ],
     action: "Répète les sept positions au calme, lentement, pour que ton corps les retienne. Note ce qui te manque encore pour prier seul, et demande-le à un imam.",
+  },
+  {
+    n: 8, version: 1, titre: 'Avant de te présenter', resume: 'Quatre gestes, nommés dans un seul verset.',
+    lecon: [
+      { texte: 'Avant un rendez-vous qui compte, on se prépare. La prière a aussi sa préparation, et elle commence par de l’eau.', appui: { coran: [5, 6] } },
+      { texte: 'Le verset nomme quatre gestes : se laver le visage, se laver les mains jusqu’aux coudes, passer ses mains mouillées sur la tête, se laver les pieds jusqu’aux chevilles. Une note du traducteur leur donne un nom : les petites ablutions.', appui: { coran: [5, 6] } },
+      { texte: 'Il parle aussi du manque d’eau, et du bain rituel. Après des rapports conjugaux, c’est ce bain qu’il faut avant de prier : les petites ablutions ne suffisent pas. Le jour 12 le détaille.', appui: { coran: [5, 6] } },
+      { texte: 'Puis il donne l’esprit de tout cela : Allah ne veut imposer aucune gêne, mais purifier et combler de Ses bienfaits. Si tu apprends lentement, garde cette phrase en tête.', appui: { coran: [5, 6] } },
+    ],
+    source: { coran: [5, 6] },
+    pratique: { type: 'ablutions', titre: 'Les quatre gestes du verset', consigne: 'La partie concernée est éclairée. Le nombre de fois vient du hadith de demain.', etapes: [2, 3, 4, 5] },
+    questions: [
+      { q: 'Que demande le verset pour la tête ?', choix: ['La laver sous l’eau', 'Y passer ses mains mouillées', 'La couvrir'], bonne: 1, correction: 'Pour la tête, il s’agit de passer ses mains mouillées. Le visage, les bras et les pieds, eux, se lavent.', source: { coran: [5, 6] } },
+      { q: 'D’après ce verset, que veut Allah ?', choix: ['Purifier et combler de bienfaits', 'Imposer une gêne', 'Rendre la prière rare'], bonne: 0, correction: 'Il ne veut imposer aucune gêne, mais purifier et combler de Ses bienfaits.', source: { coran: [5, 6] } },
+    ],
+    action: 'La prochaine fois que tu te laves les mains, nomme les quatre gestes du verset, dans l’ordre.',
+  },
+  {
+    n: 9, version: 1, titre: 'Regarde comment il faisait', resume: 'Un compagnon demande de l’eau, et montre.',
+    lecon: [
+      { texte: 'Uthman, un compagnon du Prophète ﷺ, demande un récipient d’eau. Il aurait pu tout expliquer avec des mots. Il préfère montrer, pour que ce soit plus clair.', appui: { hadith: '3313' } },
+      { texte: 'Il lave ses mains trois fois, puis se rince la bouche et le nez. Il lave son visage trois fois, puis ses bras jusqu’aux coudes, trois fois. Il passe ses mains sur sa tête, une seule fois, précise l’explication. Il finit par les pieds, trois fois.', appui: { hadith: '3313' } },
+      { texte: 'Il explique ensuite d’où il tient cela : il a vu le Prophète ﷺ faire ses ablutions de cette manière.', appui: { hadith: '3313' } },
+      { texte: 'Le Prophète ﷺ y joint une promesse. À celui qui fait ces ablutions, puis prie deux unités de prière sans se laisser distraire, Allah pardonne ses péchés précédents.', appui: { hadith: '3313' } },
+    ],
+    source: { hadith: '3313' },
+    pratique: { type: 'ablutions', titre: 'Tes ablutions, pas à pas', consigne: 'Six étapes. À vide, ou ton téléphone posé près du lavabo.', etapes: [0, 1, 2, 3, 4, 5] },
+    questions: [
+      { q: 'Comment Uthman enseigne-t-il les ablutions ?', choix: ['En les montrant', 'En écrivant une lettre', 'En récitant une sourate'], bonne: 0, correction: 'Il demande de l’eau et les fait devant Humran, qui raconte la scène.', source: { hadith: '3313' } },
+      { q: 'D’après l’explication, combien de fois passe-t-il ses mains sur sa tête ?', choix: ['Trois fois', 'Sept fois', 'Une seule fois'], bonne: 2, correction: 'Une seule fois. Le visage, les bras et les pieds sont lavés trois fois.', source: { hadith: '3313' } },
+    ],
+    action: 'Avant ta prochaine prière, fais tes ablutions avec les six étapes, sans te presser.',
+  },
+  {
+    n: 10, version: 1, titre: 'Quand recommencer', resume: 'Des situations où l’on se lave de nouveau.',
+    lecon: [
+      { texte: 'Faut-il refaire ses ablutions avant chaque prière ? Non, tant que rien ne les a annulées. Une note du verset du jour 8 le précise : il s’adresse à celui qui est en état d’impureté mineure.', appui: { coran: [5, 6] } },
+      { texte: 'Après un besoin naturel, on refait les petites ablutions. Après des rapports conjugaux, on prend un bain rituel : c’est ainsi que la note comprend les mots du verset sur la femme.', appui: { coran: [4, 43] } },
+      { texte: 'Et si tu as cherché de l’eau sans en trouver, ou si tu es malade et que l’eau te ferait du mal ? De la terre pure la remplace, passée sur le visage et les mains.', appui: { coran: [4, 43] } },
+      { texte: 'Le verset s’ouvre sur un autre sujet : ne pas prier en état d’ivresse. Le vin a ensuite été entièrement interdit, rappelle l’explication.', appui: { coran: [4, 43] } },
+      { texte: 'Cette liste n’est pas complète. Pour le sommeil, un saignement ou un doute, demande à un imam. Et retiens la fin : Allah est Très Indulgent et Très Clément.', appui: { coran: [4, 43] } },
+    ],
+    source: { coran: [4, 43] },
+    pratique: {
+      type: 'situations', titre: 'Situation',
+      questions: [
+        { q: 'Tu avais fait tes ablutions, puis tu es allé aux toilettes. Que fais-tu avant de prier ?', choix: ['Je refais les petites ablutions', 'Je prie ainsi', 'Je prends un bain rituel'], bonne: 0, correction: 'Un besoin naturel oblige à refaire les petites ablutions avant de prier.', source: { coran: [4, 43] } },
+        { q: 'Après des rapports conjugaux, que fais-tu avant de prier ?', choix: ['Je me lave les mains', 'Je refais les petites ablutions', 'Je prends un bain rituel'], bonne: 2, correction: 'Il faut alors les grandes ablutions, c’est-à-dire le bain rituel. Tu en verras les étapes au jour 12.', source: { coran: [4, 43] } },
+        { q: 'En voyage, tu as cherché de l’eau sans en trouver. Le temps de la prière va finir. Que fais-tu ?', choix: ['Je laisse passer la prière', 'Je me sers de terre pure', 'Je prie sans me purifier'], bonne: 1, correction: 'Le verset prévoit ce cas : de la terre pure, passée sur le visage et les mains. L’explication précise : après avoir cherché de l’eau.', source: { coran: [5, 6] } },
+        { q: 'Tu es malade, et te laver à l’eau aggraverait ton état. Que fais-tu ?', choix: ['Je me sers de terre pure', 'Je laisse passer la prière', 'Je prie sans me purifier'], bonne: 0, correction: 'La note du traducteur le permet quand l’eau porte préjudice. Pour une plaie à un seul endroit, la règle peut être différente : demande à un imam.', source: { coran: [4, 43] } },
+      ],
+    },
+    questions: [
+      { q: 'Sur quoi passe-t-on la terre pure ?', choix: ['Tout le corps', 'Le visage et les mains', 'La tête et les pieds'], bonne: 1, correction: 'Le verset nomme le visage et les mains. Jusqu’où aller sur les mains ? Les écoles diffèrent.', source: { coran: [4, 43] } },
+      { q: 'Comment Allah est-Il nommé à la fin de ce verset ?', choix: ['Le Premier et le Dernier', 'Le Roi', 'Très Indulgent et Très Clément'], bonne: 2, correction: 'Le verset se termine par l’indulgence et la clémence, juste après la facilité accordée quand l’eau manque.', source: { coran: [4, 43] } },
+    ],
+    action: 'Avant ta prochaine prière, pose-toi une question : depuis mes dernières ablutions, suis-je dans une situation qui oblige à les refaire ? Si tu hésites, refais-les.',
+  },
+  {
+    n: 11, version: 1, titre: 'Grand comme un ongle', resume: 'Un oubli minuscule, corrigé en une phrase.',
+    lecon: [
+      { texte: 'Un homme vient de finir ses ablutions. Sur son pied, un endroit grand comme un ongle est resté sec. C’est minuscule, mais le Prophète ﷺ le voit.', appui: { hadith: '8386' } },
+      { texte: 'La réponse tient en une phrase : repars, et refais bien tes ablutions. L’homme repart, recommence, puis il prie. Le récit s’arrête là.', appui: { hadith: '8386' } },
+      { texte: 'L’explication en tire une règle simple : donner à chaque partie à laver l’eau qui lui revient. S’il en manque, même très peu, les ablutions ne sont pas valables, précisent les enseignements joints au hadith.', appui: { hadith: '8386' } },
+      { texte: 'Tu oublieras sans doute quelque chose, toi aussi. Cet homme ne savait pas, d’après ces mêmes enseignements. Il a simplement recommencé. Fais comme lui. Si tu as déjà prié, demande à un imam.', appui: { hadith: '8386' } },
+    ],
+    source: { hadith: '8386' },
+    pratique: { type: 'ordonner', titre: 'Remets-les dans l’ordre', consigne: 'Touche les six gestes, du premier au dernier.', etapes: ABLUTIONS.map((a) => a.nom), source: { hadith: '3313' } },
+    questions: [
+      { q: 'Qu’est-ce que l’eau n’avait pas touché ?', choix: ['Son visage', 'Un coude', 'Un petit endroit du pied'], bonne: 2, correction: 'Un endroit grand comme un ongle était resté sec. C’est le sens de l’arabe, que la traduction rend par un bout d’ongle.', source: { hadith: '8386' } },
+      { q: 'Que fait l’homme après cette remarque ?', choix: ['Il prie tout de suite', 'Il refait ses ablutions, puis il prie', 'Il rentre chez lui'], bonne: 1, correction: 'Il repart, refait ses ablutions, puis fait sa prière.', source: { hadith: '8386' } },
+    ],
+    action: 'Pendant tes prochaines ablutions, ralentis au moment des pieds. Vérifie que l’eau touche chaque orteil, jusqu’à l’ongle.',
+  },
+  {
+    n: 12, version: 1, titre: 'Le grand lavage', resume: 'Ses étapes, et quand il est nécessaire.',
+    lecon: [
+      { texte: 'Il existe un lavage plus complet : le bain rituel, ou grandes ablutions. Aïcha, l’épouse du Prophète ﷺ, décrit comment il le faisait.', appui: { hadith: '3316' } },
+      { texte: 'Il commençait par ses mains. Il faisait ses ablutions, comme pour la prière. Il frottait ses cheveux à deux mains, jusqu’à la racine. Il versait de l’eau sur sa tête, trois fois. Enfin, il lavait le reste de son corps.', appui: { hadith: '3316' } },
+      { texte: 'Quand est-ce nécessaire ? Notamment après un rapport sexuel, même sans éjaculation, ou après une éjaculation, précisent les enseignements joints au hadith.', appui: { hadith: '3316' } },
+      { texte: 'Ils décrivent aussi une forme plus courte, qui suffit : avoir l’intention de se purifier, puis verser de l’eau sur tout le corps, en se rinçant bien la bouche et le nez.', appui: { hadith: '3316' } },
+      { texte: 'Pour une situation particulière, demande à un imam.', appui: { hadith: '3316' } },
+    ],
+    source: { hadith: '3316' },
+    pratique: { type: 'ordonner', titre: 'Les étapes du grand lavage', consigne: 'Touche les cinq étapes, de la première à la dernière.', etapes: ['Se laver les mains', 'Faire ses ablutions', 'Frotter ses cheveux, jusqu’à la racine', 'Verser de l’eau trois fois sur la tête', 'Laver le reste du corps'], source: { hadith: '3316' } },
+    questions: [
+      { q: 'Par quoi commence ce lavage ?', choix: ['Les cheveux', 'Les mains', 'Les pieds'], bonne: 1, correction: 'Il commençait par se laver les mains, puis faisait ses ablutions comme pour la prière.', source: { hadith: '3316' } },
+      { q: 'Jusqu’où faisait-il aller l’eau, dans ses cheveux ?', choix: ['Jusqu’à la racine', 'Sur le dessus seulement', 'Elle ne les touchait pas'], bonne: 0, correction: 'Il frottait ses cheveux jusqu’à être sûr que le cuir chevelu soit bien trempé.', source: { hadith: '3316' } },
+    ],
+    action: 'Sous ta prochaine douche, repasse les cinq étapes dans l’ordre. Si tu en as besoin aujourd’hui, fais-les avec l’intention de te purifier.',
+  },
+  {
+    n: 13, version: 1, titre: 'Une moitié de la foi', resume: 'Une courte liste, pleine de lumière.',
+    lecon: [
+      { texte: 'Cette semaine, tu as appris à te laver. Ce hadith donne à ce geste toute sa valeur : la purification est la moitié de la foi.', appui: { hadith: '66526' } },
+      { texte: 'Puis une liste s’ouvre. Al-hamdou lillâh, louange à Allah, remplit la balance. La prière est lumière. L’aumône est preuve. La patience est clarté.', appui: { hadith: '66526' } },
+      { texte: 'L’explication compare cette clarté à celle du soleil, qui éclaire et qui brûle à la fois. Patienter coûte, car il faut se retenir.', appui: { hadith: '66526' } },
+      { texte: 'Le Coran, lui, est un argument pour toi ou contre toi : pour toi si tu le récites et le mets en pratique, contre toi si tu le délaisses.', appui: { hadith: '66526' } },
+      { texte: 'La fin est grave : chaque matin, les uns affranchissent leur âme, les autres la conduisent à sa perte. L’affranchir, dit l’explication, c’est se tenir droit dans l’obéissance à Allah.', appui: { hadith: '66526' } },
+    ],
+    source: { hadith: '66526' },
+    pratique: { type: 'ablutions', titre: 'Cette fois, de mémoire', consigne: 'Fais le geste qui vient, puis touche le bouton pour vérifier.', etapes: [0, 1, 2, 3, 4, 5], deTete: true },
+    questions: [
+      { q: 'À quoi ce hadith compare-t-il la prière ?', choix: ['À une lumière', 'À un rempart', 'À une porte'], bonne: 0, correction: 'La prière est lumière, l’aumône est preuve, la patience est clarté.', source: { hadith: '66526' } },
+      { q: 'D’après l’explication, quand le Coran est-il un argument pour toi ?', choix: ['Quand tu en possèdes un bel exemplaire', 'Quand tu le récites et le mets en pratique', 'Quand tu le gardes en hauteur'], bonne: 1, correction: 'C’est sa récitation et sa mise en pratique qui comptent.', source: { hadith: '66526' } },
+    ],
+    action: 'Fais tes ablutions sans regarder l’application. Une fois prêt, remercie Allah en disant : al-hamdou lillâh.',
+  },
+  {
+    n: 14, version: 1, titre: 'Halte : purifier aussi l’intérieur', resume: 'Deux versets très courts, et la semaine en six questions.',
+    lecon: [
+      { texte: 'Rien de nouveau à apprendre aujourd’hui. Deux versets, puis on revoit la semaine.', appui: { coran: [87, 14, 15] } },
+      { texte: 'Ils parlent de quelqu’un de bienheureux. Il purifie son âme, invoque le nom de son Seigneur et accomplit la prière.', appui: { coran: [87, 14, 15] } },
+      { texte: 'L’explication précise de quoi il se purifie : du polythéisme et des péchés. Cette semaine, l’eau lavait le corps. Ces versets parlent de l’intérieur.', appui: { coran: [87, 14, 15] } },
+    ],
+    source: { coran: [87, 14, 15] },
+    pratique: { type: 'halte', titre: 'Ta semaine', jours: [8, 9, 10, 11, 12, 13] },
+    questions: [
+      { q: 'Que fait celui que ces versets disent bienheureux ?', choix: ['Il part loin de chez lui', 'Il purifie son âme, puis invoque et prie', 'Il garde le silence'], bonne: 1, correction: 'Purifier son âme, invoquer le nom de son Seigneur, accomplir la prière : les trois se suivent.', source: { coran: [87, 14, 15] } },
+      { q: 'De quoi se purifie-t-il, d’après l’explication ?', choix: ['De la poussière', 'De la fatigue', 'Du polythéisme et des péchés'], bonne: 2, correction: 'L’explication parle d’une purification intérieure : du polythéisme et des péchés.', source: { coran: [87, 14, 15] } },
+    ],
+    action: 'Fais tes ablutions avant ta prochaine prière. Pendant que l’eau coule, demande à Allah de purifier aussi ton cœur.',
   },
 ]

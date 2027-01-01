@@ -3,7 +3,7 @@ import type { Parole, Position } from './types.ts'
 /** Affiché sur la page, pas seulement ici. */
 export const AVERTISSEMENT = {
   titre: 'Pour t’exercer, pas pour remplacer une prière',
-  texte: 'Cette page montre une rak’a, selon une façon reconnue parmi d’autres, d’après les hadiths cités. Il y manque les ablutions, les rak’at suivantes, l’assise finale et le salut. Ils viendront avec la suite de Qurb. En attendant, demande à un imam.',
+  texte: 'Cette page montre une rak’a, selon une façon reconnue parmi d’autres, d’après les hadiths cités. Les ablutions sont montrées à part. Il y manque les rak’at suivantes, l’assise finale et le salut, qui viendront avec la suite de Qurb. En attendant, demande à un imam.',
 }
 
 const akbar: Parole = { ar: 'اللَّهُ أَكْبَرُ', phon: 'Allâhou akbar', fr: 'Allah est plus grand que tout', source: { hadith: '10902' } }

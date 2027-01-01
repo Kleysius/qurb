@@ -1,5 +1,7 @@
 # Qurb : conception
 
+> **Mis à jour le 1er janvier 2027.** Le parcours de 365 jours est abandonné. Là où ce document en dépend, c'est `docs/superpowers/specs/2027-01-01-qurb-nouvelle-formule.md` qui fait foi, et l'avancement est dans `docs/superpowers/plans/2027-01-01-feuille-de-route.md`.
+
 Statut : validée le 1er janvier 2027. Cahier des charges d'origine conservé hors du dépôt, car il contient des éléments personnels ; en cas d'écart, cette conception prime. Les choix de sauvegarde locale, de silhouettes sans visage et de rubriques prioritaires ont été confirmés.
 
 ## 1. Intention
