@@ -42,13 +42,13 @@ Les sept leçons déjà construites (8 à 14), leurs gestes en 3D, la correction
 - [x] Conception et feuille de route ajoutées au dépôt
 
 ### PR 2. Tout s'ouvre
-- [ ] Plus de verrou ni de « une leçon par jour » ; plusieurs leçons en cours, chacune reprend où elle en était
-- [ ] Progression : journées faites converties en leçons terminées, avec leur date, sans perte ; limite de 365 retirée ; version courte retirée, celles déjà faites comptées comme terminées
-- [ ] Toutes les phrases liées à un jour ou à un ordre reprises : leçons, prière, fin de séance, accueil, bienvenue, Moi, réserves, description de l'application
-- [ ] Pratiques qui se suivent (Al-Ikhlas, ablutions de mémoire) utilisables dans n'importe quel ordre
-- [ ] La halte devient une leçon du cœur avec une nouvelle pratique ; la question de révision porte sur ce qu'il a réellement fait, et peut se passer ; une question manquée plusieurs fois ne bloque pas les autres
-- [ ] Une question manquée revient même si la leçon a été fermée avant la fin
-- [ ] Fin de leçon : la suivante proposée, s'arrêter aussi simple ; animation brève dès la deuxième leçon de la journée
+- [x] Plus de verrou ni de « une leçon par jour » ; plusieurs leçons en cours, chacune reprend où elle en était
+- [x] Progression : journées faites converties en leçons terminées, avec leur date, sans perte ; limite de 365 retirée ; version courte retirée, celles déjà faites comptées comme terminées
+- [x] Toutes les phrases liées à un jour ou à un ordre reprises : leçons, prière, fin de séance, accueil, bienvenue, Moi, réserves, description de l'application
+- [x] Pratiques qui se suivent (Al-Ikhlas, ablutions de mémoire) utilisables dans n'importe quel ordre
+- [x] La halte devient une leçon du cœur avec une nouvelle pratique ; la question de révision porte sur ce qu'il a réellement fait, et peut se passer ; une question manquée plusieurs fois ne bloque pas les autres
+- [x] Une question manquée revient même si la leçon a été fermée avant la fin
+- [x] Fin de leçon : la suivante proposée, s'arrêter aussi simple ; animation brève dès la deuxième leçon de la journée
 - **Risque** : les données du téléphone. Essai avec de vraies données de la version en ligne avant toute fusion.
 
 ### PR 3. Accueil et Apprendre

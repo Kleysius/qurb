@@ -39,34 +39,34 @@ Conversion : `jours` devient `lecons` avec sa date ; `courte` n'est gardé que s
 
 ### 1. État, conversion, sauvegarde
 Fichiers : `src/coeur/etat.ts`, `stockage.ts`, `tests/conversion.test.ts`, `tests/etats-v1.json`.
-- [ ] Tests : chaque état de la fixture s'ouvre ; dates, prières, révisions et réglages identiques ; fichiers avec et sans mot de passe ; v1 abîmée refusée ; v2 relue à l'identique ; version 3 refusée
-- [ ] `verifier(d: unknown): Etat` accepte 1 et 2 ; l'original est gardé sous `etat-v1` à la première écriture
+- [x] Tests : chaque état de la fixture s'ouvre ; dates, prières, révisions et réglages identiques ; fichiers avec et sans mot de passe ; v1 abîmée refusée ; v2 relue à l'identique ; version 3 refusée
+- [x] `verifier(d: unknown): Etat` accepte 1 et 2 ; l'original est gardé sous `etat-v1` à la première écriture
 
 ### 2. Progression et rappels
 Fichiers : `src/coeur/progression.ts`, `rappel.ts`, leurs tests.
-- [ ] `conseil(e, total): { lecon: number; reprise: boolean } | null` : la leçon commencée la plus récente, sinon la première non faite à partir de `derniere`, puis depuis le début ; `null` quand tout est fait
-- [ ] `avancer(e, n, auj, { etape?, fautes? })` crée ou complète une entrée, sans effet sur une leçon finie ; `terminer(e, n, auj, contenu)` garde la première date et efface l'entrée
-- [ ] `rappelDu` : une question par journée au plus ; manquée une fois, elle passe devant ; manquée deux fois de suite ou passée, elle reprend sa place par date. `passerRappel(e, n, auj)`
+- [x] `conseil(e, total): { lecon: number; reprise: boolean } | null` : la leçon commencée la plus récente, sinon la première non faite à partir de `derniere`, puis depuis le début ; `null` quand tout est fait
+- [x] `avancer(e, n, auj, { etape?, fautes? })` crée ou complète une entrée, sans effet sur une leçon finie ; `terminer(e, n, auj, contenu)` garde la première date et efface l'entrée
+- [x] `rappelDu` : une question par journée au plus ; manquée une fois, elle passe devant ; manquée deux fois de suite ou passée, elle reprend sa place par date. `passerRappel(e, n, auj)`
 
 ### 3. Leçons
 Fichiers : `contenu/lecons.ts` (ex `jours.ts`), `types.ts`, `ablutions.ts`, `tests/contenu.test.ts`.
-- [ ] Test : aucune phrase ne dit « jour 12 », « demain », « cette semaine », « aujourd'hui »
-- [ ] Phrases reprises dans 1 à 5, 7, 8, 10, 13, et l'avertissement des ablutions
-- [ ] `avant?: number` : 6 renvoie à 4, 13 renvoie à 9, en une ligne, seulement si l'autre n'est pas faite
-- [ ] 14 : leçon complète (80 à 150 mots) et pratique `moment`, trois temps au calme ; le type `halte` disparaît
+- [x] Test : aucune phrase ne dit « jour 12 », « demain », « cette semaine », « aujourd'hui »
+- [x] Phrases reprises dans 1 à 5, 7, 8, 10, 13, et l'avertissement des ablutions
+- [x] `avant?: number` : 6 renvoie à 4, 13 renvoie à 9, en une ligne, seulement si l'autre n'est pas faite
+- [x] 14 : leçon complète (80 à 150 mots) et pratique `moment`, trois temps au calme ; le type `halte` disparaît
 
 ### 4. Écran de leçon
 Fichier : `src/ecrans/Seance.tsx`.
-- [ ] Questions manquées gardées dans `fautes`, retrouvées après fermeture ; la reprise elle-même se reprend
-- [ ] Question de révision à partir de sept leçons terminées, avec « Passer cette question »
-- [ ] Fin : la suivante proposée à côté de « M'arrêter là » ; animation brève dès la deuxième leçon de la journée et pour une relecture
+- [x] Questions manquées gardées dans `fautes`, retrouvées après fermeture ; la reprise elle-même se reprend
+- [x] Question de révision à partir de sept leçons terminées, avec « Passer cette question »
+- [x] Fin : la suivante proposée à côté de « M'arrêter là » ; animation brève dès la deuxième leçon de la journée et pour une relecture
 
 ### 5. Accueil, Moi, bienvenue, descriptions
-- [ ] Accueil : la leçon conseillée, un lien vers « Toutes les leçons », la liste avec Ouvrir, Reprendre ou Relire
-- [ ] Moi : leçons terminées, une seule arche ; étapes de 365 jours retirées
-- [ ] Bienvenue, `index.html`, manifeste, README, PRODUCT.md
+- [x] Accueil : la leçon conseillée, un lien vers « Toutes les leçons », la liste avec Ouvrir, Reprendre ou Relire
+- [x] Moi : leçons terminées, une seule arche ; étapes de 365 jours retirées
+- [x] Bienvenue, `index.html`, manifeste, README, PRODUCT.md
 
 ### 6. Vérifications
-- [ ] Contour doré en passant des ablutions à « Une rak'a » au toucher, sur les deux moteurs
-- [ ] Mise à jour sur place : ancienne version servie, utilisée, puis remplacée par la nouvelle à la même adresse
-- [ ] Parcours automatiques android puis iphone, chaîne de relecture, contrôle des phrases par un agent distinct
+- [x] Contour doré en passant des ablutions à « Une rak'a » au toucher, sur les deux moteurs
+- [x] Mise à jour sur place : ancienne version servie, utilisée, puis remplacée par la nouvelle à la même adresse
+- [x] Parcours automatiques android puis iphone, chaîne de relecture, contrôle des phrases par un agent distinct

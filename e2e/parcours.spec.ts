@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 /** États et fichiers écrits par la version d'avant, quand une leçon valait une journée. */
-const V1: Record<'enCours' | 'courte' | 'complet', { jours: Record<string, { fait: string }> }> & { fichierProtege: string } = JSON.parse(readFileSync(new URL('../tests/etats-v1.json', import.meta.url), 'utf8'))
+const V1: Record<'enCours' | 'courte' | 'complet', { jours: Record<string, { fait: string; courte: boolean }> }> & { fichierProtege: string } = JSON.parse(readFileSync(new URL('../tests/etats-v1.json', import.meta.url), 'utf8'))
 
 const suite = (p: Page) => p.locator('.foot .btn')
 /** Au rythme d'un doigt : un appui moins de 300 ms après l'arrivée d'un écran est ignoré. */
@@ -186,7 +186,9 @@ for (const nom of ['enCours', 'courte', 'complet'] as const) test(`les données 
   await page.getByRole('link', { name: 'Moi' }).click()
   const n = Object.keys(avant.jours).length
   await expect(page.getByRole('heading', { name: `${n} lumière${n > 1 ? 's' : ''}` })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Relire$/ })).toHaveCount(n)
+  const courtes = Object.values(avant.jours).filter((j) => j.courte).length
+  await expect(page.getByRole('button', { name: /Compléter$/ })).toHaveCount(courtes)
+  await expect(page.getByRole('button', { name: /Relire$/ })).toHaveCount(n - courtes)
 })
 
 test('une sauvegarde de la version d’avant se restaure', async ({ page }) => {
