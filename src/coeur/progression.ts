@@ -1,34 +1,29 @@
-import { ecart, type JourISO } from './dates.ts'
-import type { Etat } from './etat.ts'
+import type { JourISO } from './dates.ts'
+import type { EnCours, Etat } from './etat.ts'
 
-export interface Situation { type: 'seance' | 'demain' | 'fini'; jour: number }
+export const nombreFaits = (e: Etat) => Object.keys(e.lecons).length
 
-export const nombreFaits = (e: Etat) => Object.keys(e.jours).length
+/** Terminée en entier. Une version courte d'autrefois compte, mais peut encore être complétée. */
+export const entiere = (e: Etat, n: number) => !!e.lecons[n] && !e.lecons[n].courte
 
-/** Une nouvelle séance par jour au plus, sans jamais compter de retard. */
-export function situation(e: Etat, auj: JourISO, total: number): Situation {
-  let jour = 1
-  while (e.jours[jour]) jour++
-  if (jour > total) return { type: 'fini', jour: total }
-  const hier = e.jours[jour - 1]
-  /* Au-delà d'un jour dans le futur, c'est l'horloge du téléphone qui s'est trompée. */
-  const avance = hier ? ecart(auj, hier.fait) : -1
-  return { type: avance === 0 || avance === 1 ? 'demain' : 'seance', jour }
+/** La seule chose à proposer : la leçon commencée la plus récente, sinon la suivante qui n'est pas faite. Rien quand tout est fait. */
+export function conseil(e: Etat, total: number): { lecon: number; reprise: boolean } | null {
+  const commencees = Object.keys(e.enCours).map(Number).filter((n) => n <= total)
+  commencees.sort((a, b) => Number(b === e.derniere) - Number(a === e.derniere) || e.enCours[b]!.vu.localeCompare(e.enCours[a]!.vu) || a - b)
+  if (commencees[0]) return { lecon: commencees[0], reprise: true }
+  const depart = e.derniere ?? 1
+  for (let i = 0; i < total; i++) { const n = ((depart - 1 + i) % total) + 1; if (!e.lecons[n]) return { lecon: n, reprise: false } }
+  return null
 }
 
-export function commencer(e: Etat, jour: number, auj: JourISO): Etat {
-  const etape = e.enCours?.jour === jour ? e.enCours.etape : 0
-  return { ...e, enCours: { jour, etape, debut: auj } }
+/** Garde la place dans une leçon. Sans effet si une autre fenêtre vient de la terminer. */
+export function avancer(e: Etat, n: number, auj: JourISO, plus: Partial<Pick<EnCours, 'etape' | 'fautes'>>): Etat {
+  if (entiere(e, n)) return e
+  return { ...e, derniere: n, enCours: { ...e.enCours, [n]: { etape: 1, ...e.enCours[n], ...plus, vu: auj } } }
 }
 
-export const avancer = (e: Etat, etape: number): Etat => (e.enCours ? { ...e, enCours: { ...e.enCours, etape } } : e)
-/** Fermer la séance garde l'étape : elle reprendra là. */
-export const quitter = (e: Etat): Etat => e
-
-export function terminer(e: Etat, jour: number, auj: JourISO, contenu: number, courte = false): Etat {
-  const deja = e.jours[jour]
-  const debut = !courte && e.enCours?.jour === jour ? e.enCours.debut : auj
-  /* Finie juste après minuit, la séance reste celle de la veille. */
-  const fait = deja?.fait ?? (ecart(debut, auj) === 1 ? debut : auj)
-  return { ...e, enCours: e.enCours?.jour === jour ? null : e.enCours, jours: { ...e.jours, [jour]: { fait, courte: courte && (deja?.courte ?? true), contenu } } }
+/** Refaire une leçon garde sa première date. */
+export function terminer(e: Etat, n: number, auj: JourISO, contenu: number): Etat {
+  const { [n]: _, ...enCours } = e.enCours
+  return { ...e, derniere: n, enCours, lecons: { ...e.lecons, [n]: { fait: e.lecons[n]?.fait ?? auj, contenu } } }
 }

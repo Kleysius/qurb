@@ -7,7 +7,7 @@ import { remplacer } from '../coeur/stockage.ts'
 import { useAppli } from './app.tsx'
 import { Feuille } from './Source.tsx'
 
-const pluriel = (n: number) => `${n} journée${n > 1 ? 's' : ''}`
+const pluriel = (n: number) => `${n} leçon${n > 1 ? 's' : ''} terminée${n > 1 ? 's' : ''}`
 const MESSAGES = {
   illisible: "Ce fichier n'est pas une sauvegarde de Qurb, ou il est abîmé. Rien n'a été modifié.",
   motdepasse: "Ce mot de passe n'ouvre pas la sauvegarde.",
@@ -42,7 +42,7 @@ export function Sauvegarder({ fermer }: { fermer(): void }) {
   }
   return (
     <Feuille titre="Sauvegarder" fermer={fermer}>
-      <p>Un fichier avec tes journées, tes prières cochées et tes révisions. Envoie-le-toi, ou range-le dans Fichiers ou Drive.</p>
+      <p>Un fichier avec tes leçons, tes prières cochées et tes révisions. Envoie-le-toi, ou range-le dans Fichiers ou Drive.</p>
       <form onSubmit={(e) => { e.preventDefault(); void envoyer() }}>
         <label>Mot de passe, si tu veux le protéger<input type="password" autoComplete="new-password" value={mdp} onChange={(e) => poser(e.target.value)} /></label>
         <p className="note">Personne ne peut retrouver ce mot de passe à ta place.</p>

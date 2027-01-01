@@ -7,11 +7,11 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      /* La nouvelle version attend l'accord de l'utilisateur : jamais en pleine séance. */
+      /* La nouvelle version attend l'accord de l'utilisateur : jamais en pleine leçon. */
       registerType: 'prompt',
       includeAssets: ['icone.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Qurb, la proximité', short_name: 'Qurb', description: "Dix minutes par jour pour se rapprocher d'Allah.",
+        name: 'Qurb, la proximité', short_name: 'Qurb', description: "Pour se rapprocher d'Allah, à son rythme.",
         lang: 'fr', start_url: '/qurb/', scope: '/qurb/', display: 'standalone', orientation: 'portrait', theme_color: '#0a4636', background_color: '#06281f',
         icons: [
           { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
