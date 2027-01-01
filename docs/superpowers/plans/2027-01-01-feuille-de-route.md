@@ -6,7 +6,7 @@ Conception : `docs/superpowers/specs/2027-01-01-qurb-nouvelle-formule.md`. Ce fi
 
 1. Une PR à la fois, sur sa propre branche. Chacune laisse l'application complète et utilisable.
 2. Claude construit, vérifie et ouvre la PR.
-3. **Fusionner publie l'application.** L'utilisateur a autorisé le 1er janvier 2027 à fusionner directement quand toute la CI locale est verte (tests, compilation, navigateur iPhone et Android) et que la chaîne de relecture est passée. Au moindre doute sur les données du téléphone ou sur un texte religieux, on s'arrête et on lui demande.
+3. **Fusionner publie l'application.** L'utilisateur a autorisé le 1er janvier 2027 à fusionner directement quand toute la CI locale est verte (tests, compilation, navigateur iPhone et Android) et que la chaîne de relecture est passée. On attend aussi les contrôles de GitHub sur la PR : sa machine est plus lente et révèle des tests trop justes en temps. Au moindre doute sur les données du téléphone ou sur un texte religieux, on s'arrête et on lui demande.
 4. Claude vérifie la version en ligne, coche la PR ici, et propose la suivante.
 
 **Une PR est prête quand :**

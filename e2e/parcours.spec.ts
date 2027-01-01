@@ -6,8 +6,9 @@ const continuer = async (p: Page, options?: { timeout: number }) => { await p.wa
 const TOUS = Array.from({ length: 14 }, (_, i) => i + 1)
 /** Répond à une question ou montre l'ordre, quand l'écran l'attend pour continuer. */
 const debloquer = async (p: Page) => { if (await suite(p).isDisabled()) await p.locator('.opts:not(.ranger) button').first().or(p.getByRole('button', { name: "Voir l'ordre" })).first().click() }
-/** Passe à l'étape suivante : pendant la pratique de la prière, le même bouton fait d'abord défiler les positions. */
-const etapeSuivante = async (p: Page) => { const n = await p.locator('.bar .n').textContent(); await expect(async () => { await debloquer(p); await continuer(p, { timeout: 2000 }); expect(await p.locator('.bar .n').textContent()).not.toBe(n) }).toPass({ intervals: [50], timeout: 15_000 }) }
+/** Une pratique demande jusqu'à douze appuis, et une machine sans carte graphique calcule la 3D lentement : le délai est large.
+ *  Passe à l'étape suivante : pendant la pratique de la prière, le même bouton fait d'abord défiler les positions. */
+const etapeSuivante = async (p: Page) => { const n = await p.locator('.bar .n').textContent(); await expect(async () => { await debloquer(p); await continuer(p, { timeout: 2000 }); expect(await p.locator('.bar .n').textContent()).not.toBe(n) }).toPass({ intervals: [50], timeout: 45_000 }) }
 const entrer = async (p: Page) => {
   await p.goto('')
   await p.getByRole('button', { name: 'Commencer' }).click()
@@ -156,14 +157,18 @@ test('sans réseau, la récitation prévient au lieu de se taire', async ({ page
   await expect(page.getByRole('button', { name: 'Écouter la sourate' })).toBeVisible()
 })
 
-test('aucun écran ne déborde à 375 px', async ({ page }) => {
-  test.setTimeout(90_000)
+for (const [nom, chemins] of [
+  ['les pages', ['', 'priere', 'priere/ablutions', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine']],
+  ['les jours 1 à 7', TOUS.slice(0, 7).map((n) => `seance/${n}`)],
+  ['les jours 8 à 14', TOUS.slice(7).map((n) => `seance/${n}`)],
+] as const) test(`rien ne déborde à 375 px : ${nom}`, async ({ page }) => {
+  test.setTimeout(240_000)
   await page.setViewportSize({ width: 375, height: 667 })
   await entrer(page)
   const jours = Object.fromEntries(TOUS.map((n) => [n, { fait: `2026-12-${10 + n}`, courte: false, contenu: 1 }]))
   await ecrire(page, { version: 1, jours, enCours: null, prieres: {}, revisions: { 1: { palier: 0, prochaine: '2027-01-01' } }, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0 })
   await page.reload()
-  for (const c of ['', 'priere', 'priere/ablutions', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine', ...TOUS.map((n) => `seance/${n}`)]) {
+  for (const c of chemins) {
     await page.goto(`#/${c}`)
     for (let etape = 0; etape < (c.startsWith('seance') ? 4 : 1); etape++) {
       if (etape) await etapeSuivante(page)
