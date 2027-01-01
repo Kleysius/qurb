@@ -26,7 +26,7 @@ Usage personnel, sans rappel, alarme ni horaire. Le contenu est public, les donn
 - Fonctionne hors ligne, sauf l'audio non encore écouté.
 - Textes sources affichés sans modification, avec source et version.
 - Aucun relecteur religieux humain : cette limite est dite dans l'application.
-- Ouvert : sauvegarde locale ou compte en ligne, représentation humaine pour la prière, trois rubriques prioritaires. Des choix par défaut sont posés dans la conception.
+- Décidé : données sur le téléphone, sans compte ; figure sans visage pour la prière ; parcours, prière et Coran d'abord.
 
 ## Brand Commitments
 - Nom : Qurb.

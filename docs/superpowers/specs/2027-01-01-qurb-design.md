@@ -1,6 +1,6 @@
 # Qurb : conception
 
-Statut : proposition, à valider. Cahier des charges d'origine conservé hors du dépôt, car il contient des éléments personnels ; en cas d'écart, cette conception prime. Les choix de sauvegarde locale, de silhouettes sans visage et de rubriques prioritaires ont été confirmés.
+Statut : validée le 1er janvier 2027. Cahier des charges d'origine conservé hors du dépôt, car il contient des éléments personnels ; en cas d'écart, cette conception prime. Les choix de sauvegarde locale, de silhouettes sans visage et de rubriques prioritaires ont été confirmés.
 
 ## 1. Intention
 
