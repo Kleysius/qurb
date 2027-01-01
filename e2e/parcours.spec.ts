@@ -342,3 +342,52 @@ test('compléter une journée courte n’annonce pas une lumière de plus', asyn
   await auBout(page)
   await expect(page.getByRole('heading', { name: 'Une lumière de plus' })).toHaveCount(0)
 })
+
+test('le partage refusé par le navigateur, la sauvegarde se télécharge', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(Navigator.prototype, { canShare: () => true, share: () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError')) })
+  })
+  await entrer(page)
+  await page.goto('#/moi')
+  await page.getByRole('button', { name: /^Sauvegarder/ }).click()
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Créer le fichier' }).click()])
+  await expect(page.getByText('Sauvegarde créée.')).toBeVisible()
+})
+
+test('le partage annulé ne compte pas comme une sauvegarde', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(Navigator.prototype, { canShare: () => true, share: () => Promise.reject(new DOMException('annulé', 'AbortError')) })
+  })
+  await entrer(page)
+  await page.goto('#/moi')
+  await page.getByRole('button', { name: /^Sauvegarder/ }).click()
+  await page.getByRole('button', { name: 'Créer le fichier' }).click()
+  await expect(page.getByRole('button', { name: 'Créer le fichier' })).toBeEnabled()
+  await expect(page.getByText('Sauvegarde créée.')).toHaveCount(0)
+})
+
+test('une écriture refusée n’annonce pas une journée terminée', async ({ page }) => {
+  await entrer(page)
+  await page.getByRole('button', { name: /2 minutes/ }).click()
+  await page.evaluate(() => {
+    const vrai = IDBObjectStore.prototype.put
+    Object.assign(window, { rendre: () => { IDBObjectStore.prototype.put = vrai } })
+    IDBObjectStore.prototype.put = () => { throw new DOMException('plein', 'QuotaExceededError') }
+  })
+  await suite(page).click()
+  await expect(page.getByText(/refusé l’enregistrement/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Une lumière de plus' })).toHaveCount(0)
+  await page.evaluate(() => (window as never as { rendre(): void }).rendre())
+  await suite(page).click()
+  await expect(page.getByRole('heading', { name: 'Une lumière de plus' })).toBeVisible()
+})
+
+test('une feuille fermée par son bouton rend le clavier à son lien', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari ne donne pas le clavier à un bouton touché')
+  await entrer(page)
+  await page.goto('#/moi')
+  const lien = page.getByRole('button', { name: /^Sauvegarder/ })
+  await lien.click()
+  await page.getByRole('button', { name: 'Fermer' }).click()
+  await expect(lien).toBeFocused()
+})

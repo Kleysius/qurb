@@ -57,7 +57,7 @@ h1{font-size:38px}
 .btn:active{transform:scale(.975)}
 .btn.or{background:linear-gradient(180deg,#f6d48a,#dba53f 62%,#c88f2c);color:#1d1503;box-shadow:inset 0 1px 0 #fff0c8,0 10px 26px -10px rgb(224 173 74/.75)}
 .btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px var(--contour)}
-.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.4;cursor:default}
 
 /* Aujourd'hui */
 .hero{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;color:#fdf6e4}

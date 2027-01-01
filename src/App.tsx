@@ -22,6 +22,8 @@ const ONGLETS = [['', "Aujourd'hui", ICONES.jour], ['priere', 'Prière', ICONES.
 /** Données illisibles : on ne les efface jamais sans que ce soit choisi. */
 function Panne({ code, surFait }: { code: string; surFait(e: Etat): void }) {
   const [sur, confirmer] = useState(false)
+  const [refus, refuser] = useState(false)
+  const effacer = async () => { refuser(false); try { surFait(await remplacer(etatInitial())) } catch { refuser(true) } }
   return (
     <main className="panne">
       <h1>Ta progression ne s'ouvre pas</h1>
@@ -29,8 +31,9 @@ function Panne({ code, surFait }: { code: string; surFait(e: Etat): void }) {
       <button className="btn" onClick={() => location.reload()}>Réessayer</button>
       <Restaurer actuels={null} surFait={surFait}>Restaurer une sauvegarde</Restaurer>
       {code !== 'version' && (sur
-        ? <button className="btn line" onClick={async () => surFait(await remplacer(etatInitial()))}>Oui, tout effacer et repartir de zéro</button>
+        ? <button className="btn line" onClick={() => void effacer()}>Oui, tout effacer et repartir de zéro</button>
         : <button className="lien" onClick={() => confirmer(true)}>Repartir de zéro</button>)}
+      <p role="alert" className="erreur">{refus && 'Ton téléphone a refusé. Rien n’a été modifié. Réessaie dans un instant.'}</p>
     </main>
   )
 }
@@ -44,7 +47,11 @@ export function App() {
   const [enHaut, monter] = useState(true)
   const vue = useRef<HTMLDivElement>(null), fond = useRef<HTMLDivElement>(null)
   const chemin = useChemin()
-  const charger = useCallback(() => { lire().then((e) => { poser(e); signaler('') }, (e) => signaler(e instanceof ErreurSauvegarde ? e.code : 'illisible')) }, [])
+  const charge = useRef(false)
+  const charger = useCallback(() => { lire().then((e) => { charge.current = true; poser(e); signaler('') }, (e) => {
+    /* Au retour dans l'application, une base indisponible un instant ne chasse pas l'écran ouvert. */
+    if (e instanceof ErreurSauvegarde) signaler(e.code); else if (!charge.current) signaler('illisible')
+  }) }, [])
   useEffect(charger, [])
   const auj = useAujourdhui(charger)
   const sombre = useSombre(etat?.reglages.theme ?? 'auto')
@@ -69,10 +76,10 @@ export function App() {
   useEffect(() => { if (hall && salleVisible && etat) hall.entree() }, [hall, salleVisible && !!etat, onglet])
   useEffect(() => { if (cine) hall?.fin(cine - 1) }, [cine, hall])
 
-  if (panne) return <div className="app"><Panne code={panne} surFait={(e) => { poser(e); signaler('') }} /></div>
+  if (panne) return <div className="app"><Panne code={panne} surFait={(e) => { charge.current = true; poser(e); signaler('') }} /></div>
   if (!etat) return <div className="app" />
 
-  const appli: Appli = { etat, auj, sombre, dire, poser, changer: async (f) => { try { poser(await modifier(f)) } catch { dire('Ton téléphone a refusé l’enregistrement. Réessaie dans un instant.') } } }
+  const appli: Appli = { etat, auj, sombre, dire, poser, changer: async (f) => { try { poser(await modifier(f)); return true } catch { dire('Ton téléphone a refusé l’enregistrement. Réessaie dans un instant.'); return false } } }
   return (
     <FournirAppli value={appli}>
       <Degrades />

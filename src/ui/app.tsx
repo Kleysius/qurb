@@ -4,7 +4,8 @@ import type { Etat } from '../coeur/etat.ts'
 
 export interface Appli {
   etat: Etat
-  changer(f: (e: Etat) => Etat): Promise<void>
+  /** Vrai si c'est enregistré. Sinon le refus est déjà dit à l'écran. */
+  changer(f: (e: Etat) => Etat): Promise<boolean>
   /** Après une restauration : l'état écrit devient l'état affiché. */
   poser(e: Etat): void
   auj: JourISO
@@ -28,7 +29,7 @@ export function useChemin() {
 }
 let origine: HTMLElement | null = null
 /** À la fermeture d'un écran posé au-dessus, le clavier revient là d'où il était parti. */
-export const revenirAuDepart = (sinon: HTMLElement | null) => { (origine?.isConnected ? origine : sinon)?.focus({ preventScroll: true }); origine = null }
+export const revenirAuDepart = (sinon: HTMLElement | null) => { (origine?.isConnected && origine !== document.body ? origine : sinon)?.focus({ preventScroll: true }); origine = null }
 /** `remplacer` évite d'empiler des écrans déjà quittés derrière le bouton retour. */
 export const aller = (c: string, remplacer = false) => { if (!remplacer) origine = document.activeElement as HTMLElement | null; if (remplacer) location.replace(`#/${c}`); else location.hash = `/${c}` }
 

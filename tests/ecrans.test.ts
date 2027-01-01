@@ -12,7 +12,7 @@ vi.hoisted(() => { vi.stubGlobal('addEventListener', () => {}) })
 
 /* Premier rendu d'un écran, sans navigateur : ce qui s'affiche pour un état et une date donnés. */
 const rendre = (ecran: ReactElement, etat: Partial<Etat>, auj: string) =>
-  renderToStaticMarkup(createElement(FournirAppli, { value: { etat: { ...etatInitial(), ...etat }, auj, sombre: false, changer: async () => {}, poser: () => {}, dire: () => {} } }, ecran))
+  renderToStaticMarkup(createElement(FournirAppli, { value: { etat: { ...etatInitial(), ...etat }, auj, sombre: false, changer: async () => true, poser: () => {}, dire: () => {} } }, ecran))
     .replace(/&#x27;/g, "'")
 const accueil = (etat: Partial<Etat>, auj: string) => rendre(createElement(Aujourdhui), etat, auj)
 const faits = (n: number, courte = false) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, { fait: `2027-01-0${i + 1}`, courte, contenu: 1 }]))

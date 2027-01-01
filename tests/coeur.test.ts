@@ -94,11 +94,15 @@ describe('révision espacée', () => {
     expect(e.revisions['112']).toEqual({ palier: 0, prochaine: '2027-01-02' })
   })
   it('liste ce qui est dû, le plus ancien d’abord', () => {
-    let e = repondreRevision(etatInitial(), '1', true, '2027-01-03')
+    let e = repondreRevision(etatInitial(), '1', true, '2027-01-02')
     e = repondreRevision(e, '112', true, '2027-01-01')
     expect(revisionsDues(e, '2027-01-01')).toEqual([])
     expect(revisionsDues(e, '2027-01-02')).toEqual(['112'])
     expect(revisionsDues(e, '2027-02-01')).toEqual(['112', '1'])
+  })
+  it('une échéance plus lointaine que son palier vient d’une horloge avancée : elle est due', () => {
+    const e = { ...etatInitial(), revisions: { '112': { palier: 0, prochaine: '2027-02-21' } } }
+    expect(revisionsDues(e, '2027-01-02')).toEqual(['112'])
   })
   it('une échéance absurde (horloge déréglée) est ramenée à aujourd’hui', () => {
     const e = repondreRevision(etatInitial(), '112', true, '2031-01-01')

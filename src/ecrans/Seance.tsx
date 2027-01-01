@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { JOURS } from '../../contenu/jours.ts'
 import { sourate } from '../../contenu/sourates.ts'
 import type { Jour, Question } from '../../contenu/types.ts'
+import { ecart } from '../coeur/dates.ts'
 import { avancer, commencer, terminer } from '../coeur/progression.ts'
 import { repondreRevision } from '../coeur/revision.ts'
 import { aller, useAppli, useEchap } from '../ui/app.tsx'
@@ -58,6 +59,8 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
   const [aCompleter] = useState(() => !courte && !!etat.jours[n]?.courte)
   /* Compléter une ancienne journée n'efface pas l'étape d'une autre séance commencée. */
   const [suivie] = useState(() => !courte && !relecture && (!etat.enCours || etat.enCours.jour === n || !etat.jours[n]))
+  /* La version courte n'a pas d'étape gardée, mais finie après minuit elle reste celle de la veille. */
+  const [debut] = useState(auj)
   const [etape, poser] = useState(() => (courte ? TEXTE : suivie && etat.enCours?.jour === n ? Math.min(etat.enCours.etape, ETAPES.length - 1) : 0))
   const [choix, choisir] = useState<number | null>(null)
   const [fini, finir] = useState(false)
@@ -73,11 +76,11 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
       if (suivie) await changer((e) => avancer(e, etape + 1))
       return
     }
-    await changer((e) => {
-      const f = terminer(e, n, auj, jour.version, courte), id = apprise(jour)
+    const faite = await changer((e) => {
+      const f = terminer(e, n, courte && ecart(debut, auj) === 1 ? debut : auj, jour.version, courte), id = apprise(jour)
       return id && !courte && !f.revisions[id] ? repondreRevision(f, id, true, auj) : f
     })
-    finir(true); surFin(n)
+    if (faite) { finir(true); surFin(n) }
   }
 
   if (fini) return (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { JOURS } from '../../contenu/jours.ts'
 import { nomCourt, texteDe } from '../../contenu/index.ts'
 import type { Ref } from '../../contenu/types.ts'
@@ -8,7 +8,8 @@ const EXPLIQUES = new Set(JOURS.map((j) => texteDe(j.source).cle))
 
 export function Feuille({ titre, fermer, children }: { titre: string; fermer(): void; children: ReactNode }) {
   const d = useRef<HTMLDialogElement>(null)
-  useEffect(() => { const x = d.current!; x.showModal(); x.querySelector<HTMLElement>('[data-focus]')?.focus(); return () => x.close() }, [])
+  /* Fermée avant d'être retirée, la feuille rend le clavier au bouton qui l'a ouverte. */
+  useLayoutEffect(() => { const x = d.current!; x.showModal(); x.querySelector<HTMLElement>('[data-focus]')?.focus(); return () => x.close() }, [])
   return (
     <dialog ref={d} className="feuille" aria-label={titre} onClose={fermer} onClick={(e) => { if (e.target === d.current) fermer() }}>
       <div className="contenu-feuille">

@@ -54,12 +54,15 @@ const empreintes = Object.fromEntries([
 ])
 
 const dossier = new URL('../sources/', import.meta.url)
+const local = JSON.parse(await readFile(new URL('empreintes.json', dossier), 'utf8'))
 if (process.argv.includes('--verifier')) {
-  const local = JSON.parse(await readFile(new URL('empreintes.json', dossier), 'utf8'))
   const ecarts = [...new Set([...Object.keys(local), ...Object.keys(empreintes)])].filter((k) => local[k] !== empreintes[k])
   if (ecarts.length) { console.error('Textes différents de la source :', ecarts.join(', ')); process.exit(1) }
   console.log(`${Object.keys(local).length} textes identiques à leur source.`)
 } else {
+  /* Un texte changé à la source veut une nouvelle version affichée : jamais l'un sans l'autre. */
+  const changes = Object.keys(local).filter((k) => empreintes[k] && local[k] !== empreintes[k])
+  if (changes.length && !process.argv.includes('--accepter')) { console.error('Textes changés à la source :', changes.join(', '), '\nRelis-les, corrige les versions dans ce script, puis relance avec --accepter.'); process.exit(1) }
   const ecrire = (nom: string, d: unknown) => writeFile(new URL(nom, dossier), JSON.stringify(d, null, 1) + '\n')
   await Promise.all([ecrire('coran.json', coran), ecrire('hadiths.json', hadiths), ecrire('empreintes.json', empreintes)])
   console.log(`${Object.keys(empreintes).length} textes écrits.`)

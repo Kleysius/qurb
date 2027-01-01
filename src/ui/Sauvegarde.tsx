@@ -18,13 +18,18 @@ export function Sauvegarder({ fermer }: { fermer(): void }) {
   const { etat, changer, dire } = useAppli()
   const [mdp, poser] = useState('')
   const [attente, attendre] = useState(false)
+  const [rate, rater] = useState(false)
   const envoyer = async () => {
-    attendre(true)
+    attendre(true); rater(false)
     try {
       const faits = nombreFaits(etat)
       const f = new File([await exporter({ ...etat, seancesSauvees: faits }, mdp || undefined)], `qurb-${jourLocal()}.json`, { type: 'application/json' })
-      if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] })
-      else {
+      let partage = false
+      /* Chrome dit pouvoir partager un .json, puis refuse : on télécharge alors. */
+      if (navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f] }); partage = true } catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') { attendre(false); return }
+      }
+      if (!partage) {
         const a = document.createElement('a')
         a.href = URL.createObjectURL(f); a.download = f.name; a.click()
         setTimeout(() => URL.revokeObjectURL(a.href), 60_000)
@@ -32,9 +37,7 @@ export function Sauvegarder({ fermer }: { fermer(): void }) {
       await changer((e) => ({ ...e, seancesSauvees: faits }))
       dire('Sauvegarde créée. Range ce fichier hors de ton téléphone.')
       fermer()
-    } catch (e) {
-      attendre(false)
-      if (!(e instanceof DOMException && e.name === 'AbortError')) dire('La sauvegarde a échoué. Réessaie.')
+    } catch { attendre(false); rater(true)
     }
   }
   return (
@@ -44,6 +47,7 @@ export function Sauvegarder({ fermer }: { fermer(): void }) {
         <label>Mot de passe, si tu veux le protéger<input type="password" autoComplete="new-password" value={mdp} onChange={(e) => poser(e.target.value)} /></label>
         <p className="note">Personne ne peut retrouver ce mot de passe à ta place.</p>
         <button className="btn" disabled={attente}>{attente ? 'Un instant' : 'Créer le fichier'}</button>
+        <p role="alert" className="erreur">{rate && 'La sauvegarde a échoué. Réessaie.'}</p>
       </form>
     </Feuille>
   )

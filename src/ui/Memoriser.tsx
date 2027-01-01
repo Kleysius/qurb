@@ -52,7 +52,7 @@ export function Autoevaluation({ s }: { s: number }) {
   const { etat, auj, changer } = useAppli()
   const [repondu, poser] = useState(false)
   const r = etat.revisions[s]
-  const repondre = async (su: boolean) => { await changer((e) => repondreRevision(e, String(s), su, auj)); poser(true) }
+  const repondre = async (su: boolean) => { if (await changer((e) => repondreRevision(e, String(s), su, auj))) poser(true) }
   if (repondu && r) {
     const d = Math.max(1, ecart(auj, r.prochaine))
     return <p className="why" role="status">C'est noté. Qurb te la reproposera {d === 1 ? 'demain' : `dans ${d} jours`}, si tu ouvres l'application.</p>
@@ -74,9 +74,9 @@ export function Memoriser({ s, versets, cacher, evaluer }: { s: number; versets:
       </div>
       {plusieurs && (
         <div className="pages">
-          <button className="btn line" disabled={i === 0} onClick={() => aller(i - 1)}>Précédent</button>
+          <button className="btn line" aria-disabled={i === 0} onClick={() => aller(Math.max(0, i - 1))}>Précédent</button>
           <span aria-live="polite">Verset {i + 1} sur {versets.length}</span>
-          <button className="btn line" disabled={i === versets.length - 1} onClick={() => aller(i + 1)}>Suivant</button>
+          <button className="btn line" aria-disabled={i === versets.length - 1} onClick={() => aller(Math.min(versets.length - 1, i + 1))}>Suivant</button>
         </div>
       )}
       <div className="seg" role="group" aria-label="Mots cachés">{VOILES.map((t, k) => <button key={t} aria-pressed={voile === k} onClick={() => voiler(k as Voile)}>{t}</button>)}</div>
