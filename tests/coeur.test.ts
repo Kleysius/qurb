@@ -76,6 +76,11 @@ describe('progression', () => {
   })
 })
 
+it('une version courte faite le lendemain d’une séance entamée compte pour le jour même', () => {
+  const e = terminer(commencer(etatInitial(), 1, '2027-01-02'), 1, '2027-01-03', 1, true)
+  expect(e.jours[1]?.fait).toBe('2027-01-03')
+})
+
 describe('révision espacée', () => {
   it('suit 1, 3, 7, 14, 30, 60 puis reste à 60', () => {
     let e = etatInitial(), auj = '2027-01-01'

@@ -68,7 +68,7 @@ const transaction = (f?: (e: Etat) => Etat) => surBase((b) => new Promise<Etat>(
     } catch (x) { erreur = x; t.abort() }
   }
   t.oncomplete = () => ok(e)
-  t.onabort = t.onerror = () => ko(erreur ?? t.error)
+  t.onabort = () => ko(erreur ?? t.error)
 }), () => (memoire = f ? f(memoire) : memoire))
 
 export const lire = () => transaction()
@@ -78,7 +78,7 @@ export const remplacer = (e: Etat) => surBase((b) => new Promise<Etat>((ok, ko) 
   const t = b.transaction(MAGASIN, 'readwrite')
   t.objectStore(MAGASIN).put(e, CLE)
   t.oncomplete = () => ok(e)
-  t.onabort = t.onerror = () => ko(t.error)
+  t.onabort = () => ko(t.error)
 }), () => (memoire = e))
 /** Demande au système de ne pas effacer les données de lui-même. */
 export const demanderPersistance = async () => { try { return (await navigator.storage?.persist?.()) ?? false } catch { return false } }

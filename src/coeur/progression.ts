@@ -27,7 +27,7 @@ export const quitter = (e: Etat): Etat => e
 
 export function terminer(e: Etat, jour: number, auj: JourISO, contenu: number, courte = false): Etat {
   const deja = e.jours[jour]
-  const debut = e.enCours?.jour === jour ? e.enCours.debut : auj
+  const debut = !courte && e.enCours?.jour === jour ? e.enCours.debut : auj
   /* Finie juste après minuit, la séance reste celle de la veille. */
   const fait = deja?.fait ?? (ecart(debut, auj) === 1 ? debut : auj)
   return { ...e, enCours: e.enCours?.jour === jour ? null : e.enCours, jours: { ...e.jours, [jour]: { fait, courte: courte && (deja?.courte ?? true), contenu } } }

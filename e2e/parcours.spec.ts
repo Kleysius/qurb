@@ -391,3 +391,19 @@ test('une feuille fermée par son bouton rend le clavier à son lien', async ({ 
   await page.getByRole('button', { name: 'Fermer' }).click()
   await expect(lien).toBeFocused()
 })
+
+test('séance fermée pendant l’enregistrement : l’accueil reste utilisable', async ({ page }) => {
+  await entrer(page)
+  await page.getByRole('button', { name: /2 minutes/ }).click()
+  await page.evaluate(() => {
+    /* L'écriture n'aboutit qu'une fois la séance fermée. */
+    const vrai = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, 'oncomplete')!
+    Object.defineProperty(IDBTransaction.prototype, 'oncomplete', { ...vrai, set(f) { vrai.set!.call(this, () => setTimeout(f, 1500)) } })
+  })
+  await suite(page).click()
+  await page.getByRole('button', { name: 'Fermer la séance' }).click()
+  await expect(page.getByText('Une lumière allumée').or(page.getByRole('button', { name: 'Faire la séance complète' })).first()).toBeVisible()
+  await expect(page.locator('.app')).not.toHaveClass(/cine/)
+  await page.getByRole('link', { name: 'Coran' }).click()
+  await expect(page.getByRole('link', { name: 'Coran' })).toHaveAttribute('aria-current', 'page')
+})

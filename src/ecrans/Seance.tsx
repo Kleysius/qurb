@@ -65,6 +65,8 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
   const [choix, choisir] = useState<number | null>(null)
   const [fini, finir] = useState(false)
   const corps = useRef<HTMLDivElement>(null)
+  const monte = useRef(true)
+  useEffect(() => { monte.current = true; return () => { monte.current = false } }, [])
 
   useEffect(() => { if (suivie) void changer((e) => commencer(e, n, auj)) }, [])
   useEffect(() => { corps.current?.scrollTo(0, 0); corps.current?.focus({ preventScroll: true }) }, [etape])
@@ -80,7 +82,8 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
       const f = terminer(e, n, courte && ecart(debut, auj) === 1 ? debut : auj, jour.version, courte), id = apprise(jour)
       return id && !courte && !f.revisions[id] ? repondreRevision(f, id, true, auj) : f
     })
-    if (faite) { finir(true); surFin(n) }
+    /* Fermée pendant l'écriture, la séance ne lance plus sa fin par-dessus l'accueil. */
+    if (faite && monte.current) { finir(true); surFin(n) }
   }
 
   if (fini) return (
