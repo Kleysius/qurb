@@ -22,7 +22,7 @@ Une académie personnelle de 365 jours où chaque affirmation religieuse mène �
 Usage personnel, sans rappel, alarme ni horaire. Le contenu est public, les données personnelles restent sur le téléphone.
 
 ## Capabilities and Constraints
-- Interface en français, arabe de droite à gauche, toujours avec phonétique et traduction.
+- Interface en français, arabe de droite à gauche, toujours avec traduction. Phonétique pour tout texte à réciter, à partir d'une liste vérifiée.
 - Fonctionne hors ligne, sauf l'audio non encore écouté.
 - Textes sources affichés sans modification, avec source et version.
 - Aucun relecteur religieux humain : cette limite est dite dans l'application.
