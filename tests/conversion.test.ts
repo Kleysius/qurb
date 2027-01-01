@@ -45,7 +45,7 @@ describe('conversion', () => {
     ['séance en cours', { enCours: { jour: 1, etape: -1, debut: '2027-01-02' } }], ['rappels', { rappels: { 1: { palier: 9, prochaine: '2027-01-02' } } }], ['rappels vides', { rappels: null }], ['prières', { prieres: [] }],
   ])('refuse une ancienne donnée abîmée : %s', (_n, plus) => expect(() => verifier({ ...copie(etats.vierge), ...plus })).toThrow('illisible'))
   it.each([
-    ['étape 0', { enCours: { 1: { etape: 0, vu: '2027-01-02' } } }], ['étape 6', { enCours: { 1: { etape: 6, vu: '2027-01-02' } } }], ['fautes', { enCours: { 1: { etape: 3, vu: '2027-01-02', fautes: ['a'] } } }],
+    ['étape 0', { enCours: { 1: { etape: 0, vu: '2027-01-02' } } }], ['rang', { enCours: { 1: { etape: 2, vu: '2027-01-02', rang: -1 } } }], ['étape 6', { enCours: { 1: { etape: 6, vu: '2027-01-02' } } }], ['fautes', { enCours: { 1: { etape: 3, vu: '2027-01-02', fautes: ['a'] } } }],
     ['leçon', { lecons: { 1: { fait: '2027-01-02' } } }], ['courte', { lecons: { 1: { fait: '2027-01-02', contenu: 1, courte: false } } }], ['rappels absents', { rappels: undefined }], ['derniere', { derniere: 0 }], ['rappelLe', { rappelLe: 'hier' }], ['manques', { rappels: { 1: { palier: 0, prochaine: '2027-01-02', manques: 0 } } }],
   ])('refuse une donnée abîmée : %s', (_n, plus) => expect(() => verifier({ ...verifier(copie(etats.vierge)), ...plus })).toThrow('illisible'))
   it('refuse une version plus récente', () => expect(() => verifier({ version: 3 })).toThrow('version'))
@@ -75,6 +75,10 @@ describe('sur le téléphone', () => {
     await s.modifier((e) => ({ ...e, accueilVu: true }))
     await s.modifier((e) => ({ ...e, seancesSauvees: 3 }))
     expect(await brut()).toMatchObject({ version: 2, seancesSauvees: 3 })
+    expect(await brut(undefined, 'etat-v1')).toEqual(etats.complet)
+    /* Une fenêtre restée à l'ancienne version restaure un vieux fichier : l'original du téléphone n'est pas écrasé. */
+    await brut(etats.courte)
+    await s.modifier((e) => e)
     expect(await brut(undefined, 'etat-v1')).toEqual(etats.complet)
   })
   it('un calcul qui échoue laisse l’ancienne donnée en place', async () => {

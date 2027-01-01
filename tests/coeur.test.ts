@@ -50,6 +50,11 @@ describe('progression', () => {
     const e = avancer(avancer(etatInitial(), 1, J, { etape: 3 }), 1, J, { fautes: [0] })
     expect(avancer(e, 1, J, { etape: 4 }).enCours[1]).toEqual({ etape: 4, vu: J, fautes: [0] })
   })
+  it('la place dans une pratique en plusieurs temps est gardée, puis oubliée à l’étape suivante', () => {
+    const e = avancer(avancer(etatInitial(), 14, J, { etape: 2 }), 14, J, { rang: 2 })
+    expect(avancer(e, 14, J, { fautes: [1] }).enCours[14]).toEqual({ etape: 2, rang: 2, fautes: [1], vu: J })
+    expect(avancer(e, 14, J, { etape: 3 }).enCours[14]).toStrictEqual({ etape: 3, vu: J })
+  })
   it('une leçon finie dans une autre fenêtre ne redevient pas commencée', () => { const e = faire(etatInitial(), 1); expect(avancer(e, 1, J, { etape: 3 })).toBe(e) })
   it('refaire une leçon garde sa date', () => expect(terminer(faire(etatInitial(), 1), 1, '2027-01-05', 2).lecons[1]).toEqual({ fait: J, contenu: 2 }))
   it('relire ne retient que la version lue', () => {

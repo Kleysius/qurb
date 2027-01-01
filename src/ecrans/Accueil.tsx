@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { LECONS } from '../../contenu/lecons.ts'
 import { sourate } from '../../contenu/sourates.ts'
-import { conseil, nombreFaits } from '../coeur/progression.ts'
+import { conseil, entiere, nombreFaits } from '../coeur/progression.ts'
 import { revisionsDues } from '../coeur/revision.ts'
 import { aller, useAppli } from '../ui/app.tsx'
 import { Heure, PRIERES } from '../ui/ornements.tsx'
@@ -40,7 +40,7 @@ export function Accueil() {
         </section>
         <section className="block toutes"><h2 ref={liste} tabIndex={-1}>Toutes les leçons</h2>
           <p className="note">Elles s'ouvrent dans l'ordre que tu veux.</p>
-          {LECONS.map((l) => <Ligne key={l.n} titre={l.titre} sous={l.resume} duree={etat.enCours[l.n] ? 'Reprendre' : etat.lecons[l.n] ? 'Relire' : 'Ouvrir'} vers={`seance/${l.n}`} />)}
+          {LECONS.map((l) => <Ligne key={l.n} titre={l.titre} sous={l.resume} duree={etat.enCours[l.n] ? 'Reprendre' : entiere(etat, l.n) ? 'Relire' : etat.lecons[l.n] ? 'Compléter' : 'Ouvrir'} vers={`seance/${l.n}`} />)}
         </section>
         <section className="block"><h2>Si tu as encore un moment</h2>
           {dues.map((id) => <Ligne key={id} titre={`Réviser ${sourate(+id).nom}`} sous="Cache les mots et récite" duree="2 min" vers={`coran/${id}/memoriser`} />)}

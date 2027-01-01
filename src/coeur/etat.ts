@@ -2,8 +2,8 @@ import { estJour, type JourISO } from './dates.ts'
 
 /** `courte` : terminée autrefois en version courte, sans avoir vu ses questions. */
 export interface LeconFaite { fait: JourISO; contenu: number; courte?: true }
-/** Une leçon commencée. `etape` va de 1 à 5 ; à 5, les questions manquées (`fautes`) reviennent. */
-export interface EnCours { etape: number; vu: JourISO; fautes?: number[] }
+/** Une leçon commencée. `etape` va de 1 à 5 ; à 5, les questions manquées (`fautes`) reviennent. `rang` : la place dans une pratique en plusieurs temps. */
+export interface EnCours { etape: number; vu: JourISO; fautes?: number[]; rang?: number }
 export interface Revision { palier: number; prochaine: JourISO }
 /** `manques` : combien de fois de suite la question a été manquée. */
 export interface Rappel extends Revision { manques?: number }
@@ -63,7 +63,7 @@ const estV1 = (d: Record<string, unknown>) => communs(d) &&
   (d.rappels === undefined || rappelsBons(d.rappels))
 const estV2 = (d: Record<string, unknown>) => communs(d) && rappelsBons(d.rappels) &&
   tous(d.lecons, (k, l) => numero(k) && estJour(l.fait) && entier(l.contenu, 1, 1e6) && (l.courte === undefined || l.courte === true)) &&
-  tous(d.enCours, (k, c) => numero(k) && entier(c.etape, 1, 5) && estJour(c.vu) && (c.fautes === undefined || (Array.isArray(c.fautes) && c.fautes.every((i) => entier(i, 0, 99))))) &&
+  tous(d.enCours, (k, c) => numero(k) && entier(c.etape, 1, 5) && estJour(c.vu) && (c.rang === undefined || entier(c.rang, 0, 99)) && (c.fautes === undefined || (Array.isArray(c.fautes) && c.fautes.every((i) => entier(i, 0, 99))))) &&
   (d.derniere === undefined || entier(d.derniere, 1, MAX)) && (d.rappelLe === undefined || estJour(d.rappelLe))
 
 const parLecon = <A, B>(o: Record<string, A>, f: (x: A) => B) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, f(x)]))

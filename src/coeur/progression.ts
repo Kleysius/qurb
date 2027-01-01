@@ -16,10 +16,11 @@ export function conseil(e: Etat, total: number): { lecon: number; reprise: boole
   return null
 }
 
-/** Garde la place dans une leçon. Sans effet si une autre fenêtre vient de la terminer. */
-export function avancer(e: Etat, n: number, auj: JourISO, plus: Partial<Pick<EnCours, 'etape' | 'fautes'>>): Etat {
+/** Garde la place dans une leçon ; changer d'étape oublie le rang. Sans effet si une autre fenêtre vient de la terminer. */
+export function avancer(e: Etat, n: number, auj: JourISO, plus: Partial<Pick<EnCours, 'etape' | 'fautes' | 'rang'>>): Etat {
   if (entiere(e, n)) return e
-  return { ...e, derniere: n, enCours: { ...e.enCours, [n]: { etape: 1, ...e.enCours[n], ...plus, vu: auj } } }
+  const { rang, ...place } = { etape: 1, ...e.enCours[n] }
+  return { ...e, derniere: n, enCours: { ...e.enCours, [n]: { ...place, ...(rang !== undefined && !plus.etape && { rang }), ...plus, vu: auj } } }
 }
 
 /** Relire une leçon finie retient seulement quelle version a été lue. */

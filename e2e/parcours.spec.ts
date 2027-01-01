@@ -7,6 +7,8 @@ const V1: Record<'enCours' | 'courte' | 'complet', { jours: Record<string, { fai
 const suite = (p: Page) => p.locator('.foot .btn')
 /** Au rythme d'un doigt : un appui moins de 300 ms après l'arrivée d'un écran est ignoré. */
 const continuer = async (p: Page, options?: { timeout: number }) => { await p.waitForTimeout(400); await suite(p).click(options) }
+/** Les boutons de la fin suivent la même règle. */
+const quitter = async (p: Page, nom: string) => { const b = p.locator('.fin').getByRole('button', { name: nom, exact: true }); await b.waitFor(); await p.waitForTimeout(400); await b.click() }
 const TOUS = Array.from({ length: 14 }, (_, i) => i + 1)
 /** Répond à une question ou montre l'ordre, quand l'écran l'attend pour continuer. */
 const debloquer = async (p: Page) => { if (await suite(p).isDisabled()) await p.locator('.opts:not(.ranger) button').first().or(p.getByRole('button', { name: "Voir l'ordre" })).first().click() }
@@ -35,7 +37,7 @@ const faireLecon1 = async (p: Page) => {
   await p.getByRole('button', { name: 'Tout proche', exact: true }).click()
   await continuer(p)
   await expect(p.getByRole('heading', { name: 'Une lumière de plus' })).toBeVisible()
-  await p.getByRole('button', { name: "M'arrêter là" }).click()
+  await quitter(p, "M'arrêter là")
 }
 const garde = (lecons: number[], plus: object = {}) => ({ version: 2, lecons: Object.fromEntries(lecons.map((n) => [n, { fait: `2026-12-${10 + n}`, contenu: 1 }])), enCours: {}, prieres: {}, revisions: {}, rappels: {}, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0, ...plus })
 /** Écrit directement l'état gardé par l'application. */
@@ -131,14 +133,14 @@ test('à la fin, la suivante s’enchaîne, et le retour ramène à l’accueil'
   const fin = page.getByRole('dialog', { name: 'Leçon terminée' })
   await expect(fin).toContainText("Ensuite, si tu veuxL'intention d'abord")
   await expect(page.locator('.app')).toHaveClass(/cine longue/)
-  await fin.getByRole('button', { name: 'Continuer' }).click()
+  await quitter(page, 'Continuer')
   await expect(page.getByRole('dialog', { name: "Leçon : L'intention d'abord" })).toBeVisible()
   await expect(page.locator('.bar .n')).toHaveText('Leçon')
   await expect(page.locator('.app')).not.toHaveClass(/cine/)
   await auBout(page)
   /* Deuxième leçon de la journée : la fin est brève. */
   await expect(page.locator('.app')).toHaveClass(/cine breve/)
-  await page.getByRole('button', { name: "M'arrêter là" }).click()
+  await quitter(page, "M'arrêter là")
   await expect(page.getByRole('heading', { name: 'Ce que tu récites déjà' })).toBeVisible()
   expect(Object.keys((await lire(page) as { lecons: object }).lecons)).toEqual(['1', '2'])
 })
@@ -796,7 +798,14 @@ test('la question de révision se passe d’un toucher, et ne revient pas de la 
 
 test('un moment au calme : trois temps, puis les questions', async ({ page }) => {
   await reprendreA(page, 14)
-  for (const t of ['Purifier', 'Invoquer', 'Prier']) { await expect(page.locator('.temps h2')).toHaveText(t); await continuer(page) }
+  for (const t of ['Purifier', 'Invoquer']) { await expect(page.locator('.temps h2')).toHaveText(t); await continuer(page) }
+  /* Le téléphone ferme l'application pendant la prière : elle rouvre au même temps. */
+  await expect(page.locator('.temps h2')).toHaveText('Prier')
+  await expect.poll(async () => ((await lire(page)) as { enCours: Record<number, { rang?: number }> }).enCours[14]?.rang).toBe(2)
+  await page.goto('about:blank'); await page.goto('')
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  await expect(page.locator('.temps h2')).toHaveText('Prier')
+  await continuer(page)
   await expect(page.locator('.bar .n')).toHaveText('Question 1')
 })
 
@@ -806,7 +815,7 @@ test('la pratique renvoie à la leçon d’avant, et on y revient ensuite', asyn
   await expect(page.getByRole('dialog', { name: 'Leçon : Un pas vers Lui' })).toBeVisible()
   await auBout(page)
   await expect(page.getByText('Déjà commencée')).toBeVisible()
-  await page.getByRole('button', { name: 'Reprendre', exact: true }).click()
+  await quitter(page, 'Reprendre')
   await expect(page.getByRole('dialog', { name: 'Leçon : Toujours revenir' })).toBeVisible()
   await expect(page.locator('.bar .n')).toHaveText('Pratique')
   await expect(page.getByText('si besoin')).toHaveCount(0)

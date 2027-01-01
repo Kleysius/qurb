@@ -90,7 +90,6 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
     const r = !dejaFaite && !gardee && nombreFaits(etat) >= SANS_RAPPEL ? rappelDu(etat, auj) : null, l = r && LECONS[r - 1]
     return r && l ? { q: l.questions[questionDe(etat, r)]!, tour: 1 + (etat.rappels[r]?.palier ?? 0) % 2, intro: `Te souviens-tu ? ${nomCourt(l.source)}`, lecon: r } : null
   })
-  const [rang, avancerSerie] = useState(0)
   /* Une erreur est expliquée, puis la question revient une fois, à la fin, même si la leçon a été fermée entre-temps. */
   const [fautes, noter] = useState<number[]>(() => gardee?.fautes?.filter((i) => questions[i]) ?? [])
   /* Combien de questions reviennent, une fois la reprise commencée. */
@@ -98,6 +97,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   const [place, placer] = useState(0)
   const p = lecon.pratique
   const serie = p.type === 'situations' ? p.questions.length : p.type === 'moment' ? p.temps.length : 1
+  const [rang, avancerSerie] = useState(() => (gardee?.etape === PRATIQUE ? Math.min(gardee.rang ?? 0, serie - 1) : 0))
   const gestes = p.type === 'prier' ? p.positions.length : p.type === 'ablutions' ? p.etapes.length : 0
   const parcours = useParcours(gestes || 1, p.type === 'ablutions' && p.deTete)
   const ecran = rappel ? 'rappel' : aRevoir ? `reprise-${fautes.length}` : etape === PRATIQUE ? `${PRATIQUE}-${rang}` : String(etape)
@@ -116,7 +116,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
 
   const garder = (plus: Parameters<typeof avancer>[3]) => { if (!relecture) void changer((e) => avancer(e, n, auj, plus)) }
   const suite = async () => {
-    if (etape < DERNIERE) { poser(etape + 1); choisir(null); garder({ etape: etape + 1 }); return }
+    if (etape < DERNIERE) { poser(etape + 1); avancerSerie(0); choisir(null); garder({ etape: etape + 1 }); return }
     /* La première leçon de la journée a sa grande animation ; les suivantes, une brève. */
     const breve = dejaFaite || Object.values(etat.lecons).some((l) => l.fait === auj)
     const faite = await changer((e) => {
@@ -168,7 +168,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   const avance = () => {
     if (tropTot.current) return
     if (rappel) { if (choix === null) void changer((e) => passerRappel(e, rappel.lecon, auj)); rappeler(null); choisir(null); return }
-    if (pratique && rang < serie - 1) { avancerSerie(rang + 1); choisir(null); return }
+    if (pratique && rang < serie - 1) { avancerSerie(rang + 1); choisir(null); garder({ rang: rang + 1 }); return }
     if (!aRevoir && etape === DERNIERE && fautes.length) { reprendre(fautes.length); choisir(null); garder({ etape: REPRISE }); return }
     if (aRevoir && fautes.length > 1) { const f = fautes.slice(1); noter(f); choisir(null); garder({ fautes: f }); return }
     if (encore) { if (parcours.cachee) parcours.montrer(); else parcours.vers(parcours.i + 1); corps.current?.scrollTo(0, 0); return }
