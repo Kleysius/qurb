@@ -6,8 +6,10 @@ import { degreAdmis, empreinte, recueilAdmis } from '../sources/regles.ts'
 import type { Coran, Hadith, Verset } from '../sources/types.ts'
 
 const SOURATES = [1, 112, 113]
-const VERSETS: [number, number][] = [[2, 144], [2, 186], [5, 97], [39, 53]]
-const HADITHS = ['66511', '10112', '6461', '5382', '65000', '10902', '10901', '3095', '3105', '3727', '65104']
+const VERSETS: [number, number][] = [[2, 144], [2, 186], [4, 43], [5, 6], [5, 97], [39, 53], [87, 14], [87, 15]]
+const HADITHS = ['66511', '10112', '6461', '5382', '65000', '10902', '10901', '3095', '3105', '3727', '65104', '3313', '8386', '3316', '66526']
+/** Leurs enseignements, publiés avec l'explication, sont gardés aussi : des leçons s'appuient dessus. */
+const ENSEIGNEMENTS = ['3313', '8386', '3316']
 
 const json = async (url: string) => {
   for (let essai = 1; ; essai++) {
@@ -39,7 +41,7 @@ const unVerset = async ([s, v]: [number, number]) => {
 const hadith = async (id: string): Promise<Hadith> => {
   const h = await json(`${H}/hadeeths/one/?language=fr&id=${id}`)
   if (!recueilAdmis(h.attribution) || !degreAdmis(h.grade)) throw new Error(`Hadith ${id} hors filtre : ${h.attribution}, ${h.grade}`)
-  return { id, titre: h.title, ar: h.hadeeth_ar, fr: h.hadeeth, attribution: h.attribution, degre: h.grade, explication: h.explanation }
+  return { id, titre: h.title, ar: h.hadeeth_ar, fr: h.hadeeth, attribution: h.attribution, degre: h.grade, explication: h.explanation, ...(ENSEIGNEMENTS.includes(id) && { enseignements: h.hints }) }
 }
 
 const versets = (await Promise.all([...SOURATES.map(sourate), ...VERSETS.map(unVerset)])).flat()

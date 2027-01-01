@@ -31,8 +31,8 @@ export function Aujourdhui() {
           <button className="lien clair" onClick={() => aller(`seance/${jour.n}/courte`)}>Peu de temps ? Version de 2 minutes</button>
         </>}
         {s.type !== 'seance' && <>
-          <h1>{s.type === 'demain' ? 'À demain, si tu veux' : 'Les sept premières lumières'}</h1>
-          <p className="meta">{s.type === 'demain' ? `La séance du jour ${precedent} est terminée.` : "L'essai est terminé. La suite de Qurb arrivera ici même."}</p>
+          <h1>{s.type === 'demain' ? 'À demain, si tu veux' : `Les ${JOURS.length} premières lumières`}</h1>
+          <p className="meta">{s.type === 'demain' ? `La séance du jour ${precedent} est terminée.` : 'Tu es à jour. La suite de Qurb arrivera ici même.'}</p>
           <button className="btn or" onClick={() => aller(s.type === 'fini' ? 'moi' : `seance/${precedent}`)}>{s.type === 'fini' ? 'Retrouver tes journées' : courte ? 'Faire la séance complète' : 'Revoir la séance'}</button>
         </>}
       </div></section>
@@ -46,6 +46,7 @@ export function Aujourdhui() {
           {dues.map((id) => <Ligne key={id} titre={`Réviser ${sourate(+id).nom}`} sous="Cache les mots et récite" duree="2 min" vers={`coran/${id}/memoriser`} />)}
           <Ligne titre="Tourner autour de la Kaaba" sous="En trois dimensions, jusqu'à la Pierre noire" duree="3D" vers="kaaba" />
           <Ligne titre="Découvrir Médine" sous="La mosquée du Prophète ﷺ" duree="3D" vers="medine" />
+          {etat.jours[9] && <Ligne titre="Revoir les ablutions" sous="Six gestes, avec un bassin et de l'eau" duree="2 min" vers="priere/ablutions" />}
           <Ligne titre="Revoir les gestes d'une rak'a" sous="Sept positions, en mouvement" duree="3 min" vers="priere" />
           {faits - etat.seancesSauvees >= 7 && <Ligne titre="Garder une copie de ta progression" sous="Un fichier, en cas de changement de téléphone" duree="1 min" vers="moi" />}
         </section>

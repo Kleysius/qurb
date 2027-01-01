@@ -1,8 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const suite = (p: Page) => p.locator('.foot .btn')
+/** Au rythme d'un doigt : un appui moins de 300 ms après l'arrivée d'un écran est ignoré. */
+const continuer = async (p: Page, options?: { timeout: number }) => { await p.waitForTimeout(400); await suite(p).click(options) }
+const TOUS = Array.from({ length: 14 }, (_, i) => i + 1)
+/** Répond à une question ou montre l'ordre, quand l'écran l'attend pour continuer. */
+const debloquer = async (p: Page) => { if (await suite(p).isDisabled()) await p.locator('.opts:not(.ranger) button').first().or(p.getByRole('button', { name: "Voir l'ordre" })).first().click() }
 /** Passe à l'étape suivante : pendant la pratique de la prière, le même bouton fait d'abord défiler les positions. */
-const etapeSuivante = async (p: Page) => { const n = await p.locator('.bar .n').textContent(); await expect(async () => { await suite(p).click({ timeout: 2000 }); expect(await p.locator('.bar .n').textContent()).not.toBe(n) }).toPass({ intervals: [50], timeout: 15_000 }) }
+const etapeSuivante = async (p: Page) => { const n = await p.locator('.bar .n').textContent(); await expect(async () => { await debloquer(p); await continuer(p, { timeout: 2000 }); expect(await p.locator('.bar .n').textContent()).not.toBe(n) }).toPass({ intervals: [50], timeout: 15_000 }) }
 const entrer = async (p: Page) => {
   await p.goto('')
   await p.getByRole('button', { name: 'Commencer' }).click()
@@ -12,14 +17,18 @@ const entrer = async (p: Page) => {
 }
 const faireJour1 = async (p: Page) => {
   await p.getByRole('button', { name: /10 minutes|Reprendre/ }).click()
-  while (!/Question/.test((await p.locator('.bar .n').textContent())!)) await suite(p).click()
+  while (!/Question/.test((await p.locator('.bar .n').textContent())!)) await continuer(p)
   await expect(suite(p)).toBeDisabled()
   await p.getByRole('button', { name: 'Juge' }).click()
   await expect(p.getByText('Pas tout à fait.')).toBeVisible()
-  await suite(p).click()
+  await continuer(p)
   await p.getByRole('button', { name: /Ni l/ }).click()
   await expect(p.getByText('Exact.')).toBeVisible()
-  await suite(p).click()
+  await continuer(p)
+  /* La question manquée revient une fois, les réponses dans un autre ordre. */
+  await expect(p.locator('.bar .n')).toHaveText('À revoir')
+  await p.getByRole('button', { name: 'Tout proche' }).click()
+  await continuer(p)
   await expect(p.getByRole('heading', { name: 'Une lumière de plus' })).toBeVisible()
   await p.getByRole('button', { name: /Revenir/ }).click()
 }
@@ -58,7 +67,7 @@ test('première ouverture, séance entière, puis retour le lendemain', async ({
 test('fermée en pleine séance, elle reprend à la même étape', async ({ page }) => {
   await entrer(page)
   await page.getByRole('button', { name: /10 minutes/ }).click()
-  await suite(page).click(); await suite(page).click()
+  await continuer(page); await continuer(page)
   await expect(page.locator('.bar .n')).toHaveText('Pratique')
   await expect.poll(async () => ((await lire(page)) as { enCours: { etape: number } }).enCours?.etape).toBe(2)
   await page.goto('about:blank'); await page.goto('')
@@ -79,7 +88,7 @@ test('version courte, puis séance complète', async ({ page }) => {
   await entrer(page)
   await page.getByRole('button', { name: /2 minutes/ }).click()
   await expect(page.locator('.bar .n')).toHaveText('Texte')
-  await suite(page).click()
+  await continuer(page)
   await page.getByRole('button', { name: /Revenir/ }).click()
   await page.getByRole('button', { name: 'Faire la séance complète' }).click()
   await expect(page.locator('.bar .n')).toHaveText('Leçon')
@@ -148,12 +157,13 @@ test('sans réseau, la récitation prévient au lieu de se taire', async ({ page
 })
 
 test('aucun écran ne déborde à 375 px', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.setViewportSize({ width: 375, height: 667 })
   await entrer(page)
-  const jours = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [n, { fait: `2026-12-${20 + n}`, courte: false, contenu: 1 }]))
+  const jours = Object.fromEntries(TOUS.map((n) => [n, { fait: `2026-12-${10 + n}`, courte: false, contenu: 1 }]))
   await ecrire(page, { version: 1, jours, enCours: null, prieres: {}, revisions: { 1: { palier: 0, prochaine: '2027-01-01' } }, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0 })
   await page.reload()
-  for (const c of ['', 'priere', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `seance/${n}`)]) {
+  for (const c of ['', 'priere', 'priere/ablutions', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine', ...TOUS.map((n) => `seance/${n}`)]) {
     await page.goto(`#/${c}`)
     for (let etape = 0; etape < (c.startsWith('seance') ? 4 : 1); etape++) {
       if (etape) await etapeSuivante(page)
@@ -230,16 +240,16 @@ test('sans 3D, chaque lieu montre son dessin, sans bouton sans effet', async ({ 
   }
 })
 
-const fait = (jour: number, courte = false) => ({ fait: `2026-12-${20 + jour}`, courte, contenu: 1 })
+const fait = (jour: number, courte = false) => ({ fait: `2026-12-${10 + jour}`, courte, contenu: 1 })
 const garde = (jours: number[], plus: object = {}) => ({ version: 1, jours: Object.fromEntries(jours.map((n) => [n, fait(n)])), enCours: null, prieres: {}, revisions: {}, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0, ...plus })
 /** Va au bout d'une séance déjà ouverte, quelle que soit sa forme. */
 const auBout = async (p: Page) => {
   const fin = p.getByRole('dialog', { name: 'Séance terminée' })
   await expect(p.locator('.sess')).toBeVisible()
   for (let dernier = false; !dernier; ) {
-    if (await suite(p).isDisabled()) await p.locator('.opts button').first().click()
+    await debloquer(p)
     dernier = (await suite(p).textContent()) === 'Terminer'
-    await suite(p).click()
+    await continuer(p)
   }
   await expect(fin).toBeVisible()
 }
@@ -250,7 +260,7 @@ test('relire une journée faite ne touche ni sa date ni la séance en cours', as
   await ecrire(page, avant)
   await page.reload()
   await page.goto('#/seance/1')
-  await suite(page).click()
+  await continuer(page)
   await expect(page.locator('.bar .n')).toHaveText('Texte')
   expect(await lire(page)).toEqual(avant)
   await auBout(page)
@@ -277,14 +287,14 @@ test('seule une sourate apprise en entier, en séance complète, entre en révis
 test('la copie faite, elle n’est plus proposée', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'canShare', { value: undefined, configurable: true }) })
   await entrer(page)
-  await ecrire(page, garde([1, 2, 3, 4, 5, 6, 7]))
+  await ecrire(page, garde(TOUS))
   await page.reload()
   await page.getByRole('button', { name: /Garder une copie/ }).click()
   await page.getByRole('button', { name: /^Sauvegarder/ }).click()
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Créer le fichier' }).click()])
   await expect(page.getByText('Sauvegarde créée.')).toBeVisible()
   await page.getByRole('link', { name: "Aujourd'hui" }).click()
-  await expect(page.getByRole('heading', { name: 'Les sept premières lumières' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Les 14 premières lumières' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Garder une copie/ })).toHaveCount(0)
 })
 
@@ -352,7 +362,7 @@ const completerApresLaCourte = async (p: Page) => {
 
 test('compléter une journée courte : fermée en route, elle reprend à la même étape', async ({ page }) => {
   await completerApresLaCourte(page)
-  await suite(page).click(); await suite(page).click()
+  await continuer(page); await continuer(page)
   await expect(page.locator('.bar .n')).toHaveText('Pratique')
   await expect.poll(async () => ((await lire(page)) as { enCours: { etape: number } }).enCours?.etape).toBe(2)
   await page.goto('about:blank'); await page.goto('')
@@ -365,7 +375,7 @@ test('compléter une ancienne journée garde l’étape de la séance en cours',
   await ecrire(page, { version: 1, jours: { 1: { fait: '2027-01-02', courte: true, contenu: 1 } }, enCours: { jour: 2, etape: 2, debut: '2027-01-04' }, prieres: {}, revisions: {}, reglages: { theme: 'auto', recitateur: 'husary' }, accueilVu: true, seancesSauvees: 0 })
   await page.reload()
   await page.goto('#/seance/1')
-  await suite(page).click()
+  await continuer(page)
   await page.getByRole('button', { name: 'Fermer la séance' }).click()
   await page.getByRole('button', { name: /Reprendre/ }).click()
   await expect(page.locator('.bar .n')).toHaveText('Pratique')
@@ -408,11 +418,11 @@ test('une écriture refusée n’annonce pas une journée terminée', async ({ p
     Object.assign(window, { rendre: () => { IDBObjectStore.prototype.put = vrai } })
     IDBObjectStore.prototype.put = () => { throw new DOMException('plein', 'QuotaExceededError') }
   })
-  await suite(page).click()
+  await continuer(page)
   await expect(page.getByText(/refusé l’enregistrement/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Une lumière de plus' })).toHaveCount(0)
   await page.evaluate(() => (window as never as { rendre(): void }).rendre())
-  await suite(page).click()
+  await continuer(page)
   await expect(page.getByRole('heading', { name: 'Une lumière de plus' })).toBeVisible()
 })
 
@@ -434,7 +444,7 @@ test('séance fermée pendant l’enregistrement : l’accueil reste utilisable'
     const vrai = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, 'oncomplete')!
     Object.defineProperty(IDBTransaction.prototype, 'oncomplete', { ...vrai, set(f) { vrai.set!.call(this, () => setTimeout(f, 1500)) } })
   })
-  await suite(page).click()
+  await continuer(page)
   await page.getByRole('button', { name: 'Fermer la séance' }).click()
   await expect(page.getByText('Une lumière allumée').or(page.getByRole('button', { name: 'Faire la séance complète' })).first()).toBeVisible()
   await expect(page.locator('.app')).not.toHaveClass(/cine/)
@@ -605,13 +615,13 @@ test('en séance, un seul bouton mène de position en position, puis à la suite
     await expect.poll(() => page.locator('.body').evaluate((e) => e.scrollTop)).toBe(0)
     const paroles = (await page.locator('.paroles').boundingBox())!, pied = (await page.locator('.foot').boundingBox())!
     expect(paroles.y + paroles.height, nom).toBeLessThanOrEqual(pied.y + 1)
-    if (nom !== "L'assise") { await expect(suite(page)).toHaveText('Position suivante'); await page.locator('.body').evaluate((e) => e.scrollTo(0, 900)); await suite(page).click() }
+    if (nom !== "L'assise") { await expect(suite(page)).toHaveText('Position suivante'); await page.locator('.body').evaluate((e) => e.scrollTo(0, 900)); await continuer(page) }
   }
   await expect(suite(page)).toHaveText('Continuer')
   /* Revenir voir une position ne reprend pas la main sur la suite. */
   await page.getByRole('button', { name: "L'inclinaison" }).click()
   await expect(suite(page)).toHaveText('Continuer')
-  await expect(async () => { await suite(page).click({ timeout: 2000 }); await expect(page.locator('.bar .n')).toHaveText('Question 1', { timeout: 300 }) }).toPass()
+  await expect(async () => { await continuer(page, { timeout: 2000 }); await expect(page.locator('.bar .n')).toHaveText('Question 1', { timeout: 300 }) }).toPass()
 })
 
 for (const [largeur, hauteur] of [[360, 757], [390, 844], [430, 932]] as const) {
@@ -625,7 +635,7 @@ for (const [largeur, hauteur] of [[360, 757], [390, 844], [430, 932]] as const) 
       await expect(page.locator('.fil button').nth(i - 1)).toHaveAttribute('aria-current', 'step')
       const paroles = (await page.locator('.paroles').boundingBox())!, pied = (await page.locator('.foot').boundingBox())!
       expect(paroles.y + paroles.height, `position ${i}`).toBeLessThanOrEqual(pied.y + 1)
-      if (i < 7) await suite(page).click()
+      if (i < 7) await continuer(page)
     }
   })
 }
@@ -657,4 +667,150 @@ test('lire les précisions arrête l’enchaînement, et la pause garde le clavi
   await page.clock.runFor(9000)
   await expect(page.getByRole('dialog', { name: 'Le redressement' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Enchaîner' })).toHaveCount(1)
+})
+
+test('jour 8 : un rappel d’abord, noté une fois, puis la leçon', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 3, 4, 5, 6, 7]))
+  await page.reload()
+  await page.getByRole('button', { name: /10 minutes/ }).click()
+  await expect(page.getByText('Te souviens-tu ? Jour 1, Coran 2:186')).toBeVisible()
+  await expect(suite(page)).toBeDisabled()
+  await page.getByRole('button', { name: 'Tout proche' }).click()
+  await expect.poll(async () => (await lire(page) as { rappels?: unknown }).rappels).toEqual({ 1: { palier: 1, prochaine: '2027-01-11' } })
+  await continuer(page)
+  await expect(page.locator('.bar .n')).toHaveText('Leçon')
+  await page.getByRole('button', { name: 'Fermer la séance' }).click()
+  await page.getByRole('button', { name: /10 minutes|Reprendre où/ }).click()
+  await expect(page.locator('.bar .n')).toHaveText('Leçon')
+})
+
+test('jour 11 : remettre les gestes dans l’ordre, une erreur ne coûte rien', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde(TOUS.slice(0, 10), { enCours: { jour: 11, etape: 2, debut: '2027-01-04' } }))
+  await page.reload()
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  await expect(suite(page)).toBeDisabled()
+  await page.locator('.ranger button', { hasText: 'Les pieds' }).click()
+  await expect(page.getByText('Une autre étape vient avant.')).toBeVisible()
+  for (const g of ['Les mains', 'La bouche et le nez', 'Le visage', 'Les bras', 'La tête', 'Les pieds']) await page.locator('.ranger button', { hasText: g }).click()
+  await expect(page.locator('.ordre li')).toHaveText(['Les mains', 'La bouche et le nez', 'Le visage', 'Les bras', 'La tête', 'Les pieds'])
+  await expect(page.locator('.ordre')).toBeFocused()
+  await expect(suite(page)).toBeEnabled()
+})
+
+test('jour 13 : de mémoire, le geste ne se montre qu’après', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde(TOUS.slice(0, 12), { enCours: { jour: 13, etape: 2, debut: '2027-01-04' } }))
+  await page.reload()
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  for (const [i, g] of ['Les mains', 'La bouche et le nez', 'Le visage', 'Les bras', 'La tête', 'Les pieds'].entries()) {
+    await expect(page.locator('.pz h3')).toHaveText(`Étape ${i + 1} sur 6`)
+    await expect(page.locator('.sess')).not.toContainText(g)
+    await expect(suite(page)).toHaveText('Vérifier'); await continuer(page)
+    await expect(page.locator('.pz h3')).toContainText(g)
+    if (i < 5) { await expect(suite(page)).toHaveText('Étape suivante'); await continuer(page) }
+  }
+  await expect(suite(page)).toHaveText('Continuer')
+})
+
+test('jour 14 : la halte questionne la semaine et propose les pratiques sautées', async ({ page }) => {
+  await entrer(page)
+  const jours = { ...garde(TOUS.slice(0, 13)).jours, 9: fait(9, true) }
+  await ecrire(page, { ...garde([]), jours, enCours: { jour: 14, etape: 2, debut: '2027-01-04' } })
+  await page.reload()
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  await expect(page.getByText('Ta semaine, 1 sur 6. Jour 8')).toBeVisible()
+  await auBout(page)
+  expect(Object.keys((await lire(page) as { rappels: object }).rappels)).toEqual(['8', '9', '10', '11', '12', '13'])
+  await page.getByRole('button', { name: 'Jour 9, Regarde comment il faisait' }).click()
+  await expect(page.getByRole('dialog', { name: 'Séance du jour 9' })).toBeVisible()
+})
+
+test('les ablutions se revoient depuis la page Prière', async ({ page }) => {
+  await entrer(page)
+  await page.getByRole('link', { name: 'Prière' }).click()
+  await page.getByRole('link', { name: 'Les ablutions' }).click()
+  await expect(page.getByRole('heading', { name: 'Les mains 3 fois' })).toBeVisible()
+  await page.getByRole('link', { name: "Une rak'a" }).click()
+  await expect(page.getByRole('heading', { name: 'Le takbîr' })).toBeVisible()
+})
+
+const reprendreJour = async (p: Page, jour: number, etat: object = {}) => {
+  await entrer(p)
+  await ecrire(p, garde(TOUS.slice(0, jour - 1), { enCours: { jour, etape: 2, debut: '2027-01-04' }, ...etat }))
+  await p.reload()
+  await p.getByRole('button', { name: /Reprendre où/ }).click()
+}
+/** Manque la première question de la halte, puis répond au reste jusqu'à la voir revenir. */
+const jusquAReprise = async (p: Page) => {
+  await expect(p.getByText('Ta semaine, 1 sur 6. Jour 8')).toBeVisible()
+  await p.getByRole('button', { name: 'La laver sous l’eau' }).click()
+  await expect(p.getByText('Pas tout à fait.')).toBeVisible()
+  await expect(async () => { await debloquer(p); await continuer(p, { timeout: 2000 }); await expect(p.locator('.bar .n')).toHaveText('À revoir', { timeout: 200 }) }).toPass({ intervals: [50], timeout: 20_000 })
+}
+
+test('relire la halte, même avec des erreurs, ne change rien à ce qui est gardé', async ({ page }) => {
+  await entrer(page)
+  const avant = garde(TOUS, { rappels: { 8: { palier: 2, prochaine: '2027-02-01' } } })
+  await ecrire(page, avant)
+  await page.reload()
+  await page.goto('#/seance/14')
+  await page.locator('.bar .n').waitFor()
+  await etapeSuivante(page); await etapeSuivante(page)
+  await page.getByRole('button', { name: 'La laver sous l’eau' }).click()
+  await expect(page.getByText('Pas tout à fait.')).toBeVisible()
+  await auBout(page)
+  expect(await lire(page)).toEqual(avant)
+})
+
+test('fermée pendant une reprise, la séance se termine et la réponse notée reste', async ({ page }) => {
+  await reprendreJour(page, 14)
+  await jusquAReprise(page)
+  await page.getByRole('button', { name: 'Fermer la séance' }).click()
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  await auBout(page)
+  const lu = await lire(page) as { rappels: Record<string, object>; jours: Record<string, object>; enCours: unknown }
+  expect(lu.rappels[8]).toEqual({ palier: 0, prochaine: '2027-01-05' })
+  expect(lu.jours[14]).toEqual({ fait: '2027-01-04', courte: false, contenu: 1 })
+  expect(lu.enCours).toBeNull()
+})
+
+test('de mémoire, un double appui sur Vérifier laisse voir la réponse', async ({ page }) => {
+  await reprendreJour(page, 13)
+  await expect(page.locator('.pz h3')).toHaveText('Étape 1 sur 6')
+  await page.waitForTimeout(400)
+  await suite(page).dblclick()
+  await expect(page.locator('.pz h3')).toContainText('Les mains', { timeout: 2000 })
+})
+
+test('à la halte, une question manquée revient avec les réponses dans un autre ordre', async ({ page }) => {
+  await reprendreJour(page, 14)
+  await expect(page.getByText('Ta semaine, 1 sur 6. Jour 8')).toBeVisible()
+  const avant = await page.locator('.opts button').allTextContents()
+  await jusquAReprise(page)
+  expect(await page.locator('.opts button').allTextContents()).not.toEqual(avant)
+})
+
+test('aux ablutions, le bouton reste sous le doigt et rien ne cache la figure', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/priere/ablutions')
+  const bouton = page.getByRole('button', { name: 'Étape suivante' })
+  const depart = (await bouton.boundingBox())!
+  const onglets = (await page.locator('.choix').boundingBox())!, toile = (await page.locator('.scene .toile').boundingBox())!
+  expect(toile.y).toBeGreaterThanOrEqual(onglets.y + onglets.height)
+  for (let i = 1; i < 6; i++) {
+    await page.mouse.click(depart.x + depart.width / 2, depart.y + depart.height / 2)
+    await expect(page.locator('.fil [aria-current=step]')).toHaveAttribute('aria-label', await page.locator('.fil button').nth(i).getAttribute('aria-label') ?? '')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+})
+
+test('d’une page de la prière à l’autre, on repart du haut et le clavier suit', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/priere/ablutions')
+  await page.locator('.view').evaluate((v) => v.scrollTo(0, 9999))
+  await page.locator('.choix').getByRole('link', { name: "Une rak'a" }).evaluate((a: HTMLElement) => a.click())
+  await expect(page.locator('.choix').getByRole('link', { name: "Une rak'a" })).toBeFocused()
+  expect(await page.locator('.view').evaluate((v) => v.scrollTop)).toBe(0)
 })

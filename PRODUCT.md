@@ -34,7 +34,7 @@ Usage personnel, sans rappel, alarme ni horaire. Le contenu est public, les donn
 
 ## Evidence on Hand
 - Coran en français : Rachid Maach, QuranEnc v1.0.6. Explication abrégée : Mokhtasar français, QuranEnc v1.0.0.
-- Hadiths : HadeethEnc en français, 2 115 entrées avec texte arabe, attribution, degré et explication.
+- Hadiths : HadeethEnc en français, 1 790 entrées uniques, dont 1 684 admises par le filtre avec texte arabe, attribution, degré et explication.
 - Aucun témoignage, aucune caution religieuse : ne jamais en inventer.
 
 ## Product Principles

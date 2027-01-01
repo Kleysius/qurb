@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ETAPES, lumieres } from '../../contenu/etapes.ts'
 import { coran } from '../../contenu/index.ts'
 import { JOURS } from '../../contenu/jours.ts'
 import { SOURATES } from '../../contenu/sourates.ts'
@@ -10,12 +11,11 @@ import { aller, useAppli } from '../ui/app.tsx'
 import { Arche } from '../ui/ornements.tsx'
 import { Restaurer, Sauvegarder } from '../ui/Sauvegarde.tsx'
 
-const ETAPES = ['Revenir', 'Prier', 'Coran', 'Prophète', 'Exemple', 'Prophètes', 'Le cœur', 'Caractère', 'Jeûne', 'Invoquer', 'Quotidien', 'Continuer']
 const THEMES = [['auto', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']] as const
 const date = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 const LIMITES = [
   'Les leçons sont des commentaires rédigés avec une IA, à partir du verset ou du hadith affiché. Aucun imam ne les a relues.',
-  'Les versets, les hadiths et leurs explications sont repris sans modification, avec leur référence et leur version.',
+  'Les versets, les hadiths et leurs explications sont repris sans modification, avec leur référence et leur version. Seul le dessin de trois signes arabes est adapté à la police de caractères.',
   'Qurb ne donne pas d’avis religieux. Pour une question sur ta pratique, demande à un imam.',
 ]
 export const Limites = () => <ul className="limites">{LIMITES.map((l) => <li key={l}>{l}</li>)}</ul>
@@ -33,7 +33,7 @@ export function Moi() {
   return (
     <>
       <section className="facade"><h1>{n === 0 ? 'Ta première lumière' : `${n} lumière${n > 1 ? 's' : ''}`}</h1><p>{n === 0 ? 'Elle s’allumera à la fin de ta première séance.' : 'Une par journée terminée. Aucune date limite.'}</p>
-        {[0, 4, 8].map((e) => <div className="etage" key={e}>{ETAPES.slice(e, e + 4).map((nom, k) => <figure key={nom}><Arche faits={Math.max(0, n - (e + k) * 30)} courante={e + k === 0} sombre={sombre} /><figcaption>{nom}</figcaption></figure>)}</div>)}
+        {[0, 4, 8].map((e) => <div className="etage" key={e}>{ETAPES.slice(e, e + 4).map(([nom], k) => <figure key={nom}><Arche faits={lumieres(n, e + k)} courante={e + k === 0} sombre={sombre} /><figcaption>{nom}</figcaption></figure>)}</div>)}
       </section>
       {!stockageDurable() && <section className="block"><p className="avis">Ce navigateur refuse de garder des données : ta progression disparaîtra à la fermeture. Quitte la navigation privée, ou fais une sauvegarde.</p></section>}
       <section className="block"><h2>Tes journées</h2>
