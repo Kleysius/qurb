@@ -18,7 +18,6 @@
   "dependencies": {
     "@fontsource/amiri": "^6.0.2",
     "@fontsource/amiri-quran": "^6.0.1",
-    "@fontsource/aref-ruqaa": "^6.0.0",
     "@fontsource/readex-pro": "^6.0.2",
     "@fontsource/reem-kufi": "^6.0.2",
     "react": "^19.3.1",

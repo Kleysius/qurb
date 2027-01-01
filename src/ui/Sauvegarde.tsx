@@ -78,7 +78,7 @@ export function Restaurer({ actuels, surFait, children }: { actuels: number | nu
             <button className="btn" onClick={() => void confirmer()}>{actuels === null ? 'Restaurer' : 'Remplacer ma progression'}</button>
           </> : protegee ? (
             <form onSubmit={(e) => { e.preventDefault(); void ouvrir() }}>
-              <label>Mot de passe de la sauvegarde<input type="password" autoComplete="off" autoFocus value={mdp} onChange={(e) => ecrire(e.target.value)} /></label>
+              <label>Mot de passe de la sauvegarde<input type="password" autoComplete="off" data-focus value={mdp} onChange={(e) => ecrire(e.target.value)} /></label>
               <button className="btn" disabled={!mdp}>Ouvrir</button>
             </form>
           ) : null}

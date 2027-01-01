@@ -23,7 +23,7 @@ export function Aujourdhui() {
   const cocher = (i: number) => changer((e) => ({ ...e, prieres: { ...e.prieres, [auj]: (e.prieres[auj] ?? [false, false, false, false, false]).map((b, k) => (k === i ? !prieres[i] : b)) } }))
   return (
     <>
-      <section className="hero">
+      <section className="hero"><div className="pied">
         {s.type === 'seance' && <>
           <h1>{jour.titre}</h1>
           <p className="meta">{absence >= 7 ? `Content de te revoir. Rien n'est perdu : tu en es au jour ${jour.n}.` : `Jour ${jour.n}. ${jour.resume}`}</p>
@@ -35,7 +35,7 @@ export function Aujourdhui() {
           <p className="meta">{s.type === 'demain' ? `La séance du jour ${precedent} est terminée.` : "L'essai est terminé. La suite de Qurb arrivera ici même."}</p>
           <button className="btn or" onClick={() => aller(s.type === 'fini' ? 'moi' : `seance/${precedent}`)}>{s.type === 'fini' ? 'Retrouver tes journées' : courte ? 'Faire la séance complète' : 'Revoir la séance'}</button>
         </>}
-      </section>
+      </div></section>
       <div className="nappe">
         <section className="block"><h2>Tes prières aujourd'hui</h2>
           <div className="pray5">{PRIERES.map((p, i) => <button key={p} aria-pressed={prieres[i]} onClick={() => cocher(i)}><Heure i={i} sombre={sombre} />{p}</button>)}</div>

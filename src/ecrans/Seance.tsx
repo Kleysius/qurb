@@ -4,7 +4,7 @@ import { sourate } from '../../contenu/sourates.ts'
 import type { Jour, Question } from '../../contenu/types.ts'
 import { avancer, commencer, terminer } from '../coeur/progression.ts'
 import { repondreRevision } from '../coeur/revision.ts'
-import { aller, useAppli } from '../ui/app.tsx'
+import { aller, useAppli, useEchap } from '../ui/app.tsx'
 import { Gestes } from '../ui/Gestes.tsx'
 import { Memoriser } from '../ui/Memoriser.tsx'
 import { Etoile, ICONES, Rosace } from '../ui/ornements.tsx'
@@ -40,7 +40,7 @@ function Questionner({ q, choix, choisir }: { q: Question; choix: number | null;
   return (
     <>
       <h1>{q.q}</h1>
-      <div className="opts">{q.choix.map((c, i) => <button key={c} disabled={choix !== null} className={choix === null ? '' : i === q.bonne ? 'ok' : i === choix ? 'no choisi' : 'no'} onClick={() => choisir(i)}>{c}</button>)}</div>
+      <div className="opts">{q.choix.map((c, i) => <button key={c} aria-disabled={choix !== null} className={choix === null ? '' : i === q.bonne ? 'ok' : i === choix ? 'no choisi' : 'no'} onClick={() => { if (choix === null) choisir(i) }}>{c}</button>)}</div>
       <div role="status">{choix !== null && <p className="why"><b>{choix === q.bonne ? 'Exact.' : `Pas tout à fait. La réponse : ${q.choix[q.bonne]}.`}</b> {q.correction}</p>}</div>
       {choix !== null && <Sources refs={[q.source]} />}
     </>
@@ -65,11 +65,7 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
 
   useEffect(() => { if (suivie) void changer((e) => commencer(e, n, auj)) }, [])
   useEffect(() => { corps.current?.scrollTo(0, 0); corps.current?.focus({ preventScroll: true }) }, [etape])
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) aller('', true) }
-    addEventListener('keydown', f)
-    return () => removeEventListener('keydown', f)
-  }, [])
+  useEchap(() => aller('', true))
 
   const suite = async () => {
     if (!courte && etape < ETAPES.length - 1) {
@@ -86,10 +82,12 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
 
   if (fini) return (
     <div className="fin" role="dialog" aria-label="Séance terminée">
+      <div className="pied">
       <h1>{relecture ? 'Relue, en entier' : aCompleter ? 'Séance complète' : 'Une lumière de plus'}</h1>
       <p>{relecture ? `Le jour ${n} reste allumé.` : aCompleter ? `Ta journée ${n} est faite en entier.` : `Ta journée ${n} est terminée.`}</p>
       <p className="act"><b>À vivre aujourd'hui</b>{jour.action}</p>
       <button className="btn or" autoFocus onClick={() => aller('', true)}>Revenir à l'accueil</button>
+      </div>
     </div>
   )
 

@@ -8,7 +8,7 @@ const EXPLIQUES = new Set(JOURS.map((j) => texteDe(j.source).cle))
 
 export function Feuille({ titre, fermer, children }: { titre: string; fermer(): void; children: ReactNode }) {
   const d = useRef<HTMLDialogElement>(null)
-  useEffect(() => { const x = d.current!; x.showModal(); return () => x.close() }, [])
+  useEffect(() => { const x = d.current!; x.showModal(); x.querySelector<HTMLElement>('[data-focus]')?.focus(); return () => x.close() }, [])
   return (
     <dialog ref={d} className="feuille" aria-label={titre} onClose={fermer} onClick={(e) => { if (e.target === d.current) fermer() }}>
       <div className="contenu-feuille">
@@ -31,7 +31,7 @@ export function Texte({ de, mots }: { de: Ref; mots?: boolean }) {
   if (t.genre === 'Hadith') return <><p className="trad">{t.fr}</p><Reference de={de} /><div className="enlu suite"><p className="ar hadith" lang="ar">{t.ar}</p></div></>
   return (
     <>
-      <div className="enlu"><p className={`ar ${mots ? 'mots' : ''}`} lang="ar">{t.ar.split(' ').map((m, i) => <span key={i}><span className="w" style={{ '--i': i }}>{m}</span> </span>)}</p></div>
+      <div className="enlu"><p className={`ar ${mots ? 'mots' : ''}`} lang="ar">{t.ar}</p></div>
       <p className="trad">{t.fr}</p>
       {t.notes && <p className="note">{t.notes}</p>}
       <Reference de={de} />

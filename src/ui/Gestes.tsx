@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AVERTISSEMENT, POSITIONS } from '../../contenu/priere.ts'
 import type { Figure } from '../../contenu/types.ts'
 import { figure, POSES, type SceneFigure } from '../scenes/figure.ts'
-import { Scene } from '../scenes/Scene.tsx'
+import { Scene, type EtatScene } from '../scenes/Scene.tsx'
 import { useAppli } from './app.tsx'
 import { Etoile } from './ornements.tsx'
 import { Sources } from './Source.tsx'
@@ -28,6 +28,7 @@ export function Gestes({ positions, titre }: { positions: number[]; titre?: stri
   const [i, aller] = useState(0)
   const [suite, enchainer] = useState(false)
   const [scene, poser] = useState<SceneFigure | null>(null)
+  const [etat, suivre] = useState<EtatScene>('attente')
   const p = POSITIONS[positions[i]!]!, n = positions.length
   useEffect(() => { scene?.pose(p.figure) }, [scene, p])
   useEffect(() => { scene?.regler({ nuit: sombre }) }, [scene, sombre])
@@ -40,9 +41,9 @@ export function Gestes({ positions, titre }: { positions: number[]; titre?: stri
   return (
     <>
       <section className="scene">
-        <Scene className="toile" creer={figure} surScene={poser} description={`Figure sans visage : ${p.nom.toLowerCase()}`} repli={<Silhouette f={p.figure} />} />
+        <Scene className="toile" creer={figure} surScene={poser} surEtat={suivre} description={`Figure sans visage : ${p.nom.toLowerCase()}`} repli={<Silhouette f={p.figure} />} />
         {titre && <div className="t"><h2>{titre}</h2></div>}
-        {scene && <span className="aide">Glisse pour tourner autour</span>}
+        {etat !== 'absente' && <span className="aide">{etat === 'prete' ? 'Glisse pour tourner autour' : 'La 3D se prépare'}</span>}
       </section>
       <div className="fil" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>{positions.map((k, j) => <button key={k} className={j < i ? 'vu' : ''} aria-current={j === i ? 'step' : undefined} aria-label={POSITIONS[k]!.nom} onClick={() => vers(j)}><Etoile /></button>)}</div>
       <section className="pz" aria-live={suite ? 'off' : 'polite'} key={positions[i]}>

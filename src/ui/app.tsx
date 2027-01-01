@@ -26,8 +26,11 @@ export function useChemin() {
   }, [])
   return c
 }
+let origine: HTMLElement | null = null
+/** À la fermeture d'un écran posé au-dessus, le clavier revient là d'où il était parti. */
+export const revenirAuDepart = (sinon: HTMLElement | null) => { (origine?.isConnected ? origine : sinon)?.focus({ preventScroll: true }); origine = null }
 /** `remplacer` évite d'empiler des écrans déjà quittés derrière le bouton retour. */
-export const aller = (c: string, remplacer = false) => { if (remplacer) location.replace(`#/${c}`); else location.hash = `/${c}` }
+export const aller = (c: string, remplacer = false) => { if (!remplacer) origine = document.activeElement as HTMLElement | null; if (remplacer) location.replace(`#/${c}`); else location.hash = `/${c}` }
 
 /** La date est relue à chaque retour dans l'application : elle peut rester ouverte des jours. */
 export function useAujourdhui(auRetour: () => void): JourISO {
@@ -54,3 +57,11 @@ export function useSombre(theme: Etat['reglages']['theme']) {
   return sombre
 }
 export const installee = () => matchMedia('(display-mode:standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+
+export function useEchap(f: () => void) {
+  useEffect(() => {
+    const t = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) f() }
+    addEventListener('keydown', t)
+    return () => removeEventListener('keydown', t)
+  }, [])
+}

@@ -13,7 +13,7 @@ import { Priere } from './ecrans/Priere.tsx'
 import { Seance } from './ecrans/Seance.tsx'
 import { Scene } from './scenes/Scene.tsx'
 import { salle, type Salle } from './scenes/salle.ts'
-import { aller, FournirAppli, useAujourdhui, useChemin, useSombre, type Appli } from './ui/app.tsx'
+import { aller, FournirAppli, revenirAuDepart, useAujourdhui, useChemin, useSombre, type Appli } from './ui/app.tsx'
 import { Arche, Degrades, ICONES } from './ui/ornements.tsx'
 import { Restaurer } from './ui/Sauvegarde.tsx'
 
@@ -60,6 +60,8 @@ export function App() {
 
   useEffect(() => { if (etat?.accueilVu && page === 'seance' && !permise) aller('', true) }, [etat, page, permise])
   useEffect(() => { filmer(0); dire('') }, [chemin])
+  const etaitDessus = useRef(false)
+  useEffect(() => { if (etaitDessus.current && !dessus) revenirAuDepart(vue.current); etaitDessus.current = dessus }, [dessus])
   useEffect(() => { vue.current?.scrollTo(0, 0); monter(true); if (fond.current) fond.current.style.transform = '' }, [onglet])
   useEffect(() => { if (!message) return; const m = setTimeout(() => dire(''), 5000); return () => clearTimeout(m) }, [message])
   const faits = etat ? nombreFaits(etat) : 0, prochain = s?.type === 'seance' ? s.jour - 1 : -1
@@ -77,7 +79,7 @@ export function App() {
       <div className={`app ${salleVisible || cine || !etat.accueilVu ? 'hall' : ''} ${cine ? 'cine' : ''}`}>
         <div className="fond" ref={fond}><Scene className="toile" creer={salle} surScene={tenir} marche={salleVisible || !!cine} repli={<div className="repli-salle"><Arche faits={faits} courante sombre={sombre} /></div>} /></div>
         {!etat.accueilVu ? <Bienvenue /> : <>
-          <main className="view" ref={vue} inert={dessus} onScroll={(e) => { if (onglet) return; const y = e.currentTarget.scrollTop; if (fond.current) fond.current.style.transform = `translateY(${-y * 0.45}px)`; monter(y < e.currentTarget.clientHeight) }}>
+          <main className="view" ref={vue} tabIndex={-1} inert={dessus} onScroll={(e) => { if (onglet) return; const y = e.currentTarget.scrollTop; if (fond.current) fond.current.style.transform = `translateY(${-y * 0.45}px)`; monter(y < e.currentTarget.clientHeight) }}>
             {onglet === '' && <Aujourdhui />}
             {onglet === 'priere' && !dessus && <Priere />}
             {onglet === 'coran' && <Coran n={Number(a1 ?? 1)} memoire={a2 === 'memoriser'} />}

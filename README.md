@@ -40,4 +40,4 @@ npm run e2e
 - Coran : traduction de Rachid Maach et explication abrégée Al-Mokhtasar, [QuranEnc.com](https://quranenc.com).
 - Hadiths : [HadeethEnc.com](https://hadeethenc.com).
 - Récitation : [EveryAyah.com](https://everyayah.com).
-- Polices sous licence OFL : Amiri, Amiri Quran, Aref Ruqaa, Readex Pro, Reem Kufi.
+- Polices sous licence OFL : Amiri, Amiri Quran, Readex Pro, Reem Kufi.

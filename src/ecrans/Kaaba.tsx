@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { kaaba, type SceneKaaba } from '../scenes/kaaba.ts'
-import { Scene } from '../scenes/Scene.tsx'
-import { aller, useAppli } from '../ui/app.tsx'
+import { Scene, type EtatScene } from '../scenes/Scene.tsx'
+import { aller, useAppli, useEchap } from '../ui/app.tsx'
 import { ICONES } from '../ui/ornements.tsx'
 
 const Dessin = () => (
@@ -14,22 +14,26 @@ const Dessin = () => (
 export function SceneDeLaKaaba({ grande }: { grande?: boolean }) {
   const { sombre } = useAppli()
   const [s, poser] = useState<SceneKaaba | null>(null)
+  const [etat, suivre] = useState<EtatScene>('attente')
   const [pres, approcher] = useState(false)
   useEffect(() => { s?.regler({ nuit: sombre }) }, [s, sombre])
   return (
     <div className={`kaaba ${grande ? 'grande' : ''}`}>
-      <Scene className="toile" creer={kaaba} surScene={poser} description="La Kaaba en trois dimensions : un cube drapé de noir, un bandeau et une porte dorés, la Pierre noire sertie d'argent à l'angle." repli={<Dessin />} />
+      <Scene className="toile" creer={kaaba} surScene={poser} surEtat={suivre} description="La Kaaba en trois dimensions : un cube drapé de noir, un bandeau et une porte dorés, la Pierre noire sertie d'argent à l'angle." repli={<Dessin />} />
       <div className="bas">
-        {s && <button className="btn verre" aria-pressed={pres} onClick={() => { s.pierre(!pres); approcher(!pres) }}>{pres ? 'Prendre du recul' : 'Approcher la Pierre noire'}</button>}
-        <p>{s && 'Glisse pour tourner autour. '}Évocation, pas un relevé exact. Les broderies n'imitent aucune écriture.</p>
+        {s && etat === 'prete' && <button className="btn verre" aria-pressed={pres} onClick={() => { s.pierre(!pres); approcher(!pres) }}>{pres ? 'Prendre du recul' : 'Approcher la Pierre noire'}</button>}
+        <p>{etat === 'prete' ? 'Glisse pour tourner autour. ' : etat === 'attente' ? 'La 3D se prépare. ' : ''}Évocation, pas un relevé exact. Les broderies n'imitent aucune écriture.</p>
       </div>
     </div>
   )
 }
 
-export const Kaaba = () => (
+export function Kaaba() {
+  useEchap(() => aller('', true))
+  return (
   <div className="lieu" role="dialog" aria-label="La Kaaba">
     <SceneDeLaKaaba grande />
-    <header><button className="x" onClick={() => aller('', true)} aria-label="Fermer"><ICONES.fermer /></button><h2>La Kaaba</h2></header>
+    <header><button className="x" autoFocus onClick={() => aller('', true)} aria-label="Fermer"><ICONES.fermer /></button><h2>La Kaaba</h2></header>
   </div>
-)
+  )
+}

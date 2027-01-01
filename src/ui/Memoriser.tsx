@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { verset } from '../../contenu/index.ts'
 import { phonetique } from '../../contenu/phonetique.ts'
 import { adresse, preparer, reciter } from '../coeur/audio.ts'
@@ -13,12 +13,20 @@ export const VOILES = ['Tout voir', 'Un sur deux', 'Tout cacher'] as const
 /** Un verset dont les mots se cachent, puis se vérifient au doigt. */
 export function Mots({ s, v, voile }: { s: number; v: number; voile: Voile }) {
   const [vus, voir] = useState<number[]>([])
-  return <>{verset(s, v).ar.split(' ').map((m, i) => {
-    const cache = (voile === 2 || (voile === 1 && i % 2 === 1)) && !vus.includes(i)
-    return <span key={i}>{cache
-      ? <button className="w hid" aria-label={`Mot ${i + 1} caché, l'afficher`} onClick={() => voir([...vus, i])}>{m}</button>
-      : <span className="w" style={{ '--i': i }}>{m}</span>} </span>
-  })}</>
+  /* Les mots visibles restent un seul texte : isolés dans des balises, certains quittent la ligne sous Safari. */
+  const suite: ReactNode[] = []
+  let texte = ''
+  verset(s, v).ar.split(' ').forEach((m, i) => {
+    if (!((voile === 2 || (voile === 1 && i % 2 === 1)) && !vus.includes(i))) { texte += `${m} `; return }
+    suite.push(texte, <button key={i} className="hid" aria-label={`Mot ${i + 1} caché, l'afficher`} onClick={(e) => {
+      /* Le mot découvert redevient du texte : le clavier passe au mot caché suivant. */
+      const tous = [...e.currentTarget.parentElement!.querySelectorAll<HTMLElement>('.hid')], k = tous.indexOf(e.currentTarget)
+      ;(tous[k + 1] ?? tous[k - 1] ?? e.currentTarget.parentElement!).focus({ preventScroll: true })
+      voir([...vus, i])
+    }}>{m}</button>, ' ')
+    texte = ''
+  })
+  return <>{suite}{texte}</>
 }
 
 /** Lecture d'une suite de versets. `en` : position en cours, ou -1. */
@@ -60,7 +68,7 @@ export function Memoriser({ s, versets, cacher, evaluer }: { s: number; versets:
   return (
     <div className="memo">
       <div className="enlu">
-        <p className={`ar grand ${voile ? '' : 'mots'}`} lang="ar" key={`${v}-${voile}`}><Mots s={s} v={v} voile={voile} /></p>
+        <p className={`ar grand ${voile ? '' : 'mots'}`} lang="ar" tabIndex={-1} key={`${v}-${voile}`}><Mots s={s} v={v} voile={voile} /></p>
         <p className="ph">{voile ? 'Récite, puis touche un mot pour vérifier' : phonetique[`${s}:${v}`]}</p>
         <p className="fr">{verset(s, v).fr}</p>
       </div>
