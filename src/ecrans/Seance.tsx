@@ -6,7 +6,7 @@ import { ecart } from '../coeur/dates.ts'
 import { avancer, commencer, terminer } from '../coeur/progression.ts'
 import { repondreRevision } from '../coeur/revision.ts'
 import { aller, useAppli, useEchap } from '../ui/app.tsx'
-import { Gestes } from '../ui/Gestes.tsx'
+import { Gestes, useParcours, type Parcours } from '../ui/Gestes.tsx'
 import { Memoriser } from '../ui/Memoriser.tsx'
 import { Etoile, ICONES, Rosace } from '../ui/ornements.tsx'
 import { Explication, Signaler, Sources, Texte } from '../ui/Source.tsx'
@@ -27,13 +27,13 @@ function Lecon({ jour }: { jour: Jour }) {
   )
 }
 
-function Pratique({ jour }: { jour: Jour }) {
+function Pratique({ jour, parcours }: { jour: Jour; parcours: Parcours }) {
   const p = jour.pratique
   return (
     <>
       <h1>{p.titre}</h1>
       <p className="consigne">{p.consigne}</p>
-      {p.type === 'prier' ? <Gestes positions={p.positions} /> : <Memoriser s={p.sourate} versets={p.versets} cacher={p.type === 'reviser'} evaluer={p.type === 'reviser'} />}
+      {p.type === 'prier' ? <Gestes positions={p.positions} parcours={parcours} /> : <Memoriser s={p.sourate} versets={p.versets} cacher={p.type === 'reviser'} evaluer={p.type === 'reviser'} />}
     </>
   )
 }
@@ -65,6 +65,8 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
   const [etape, poser] = useState(() => (courte ? TEXTE : suivie && etat.enCours?.jour === n ? Math.min(etat.enCours.etape, ETAPES.length - 1) : 0))
   const [choix, choisir] = useState<number | null>(null)
   const [fini, finir] = useState(false)
+  const gestes = jour.pratique.type === 'prier' ? jour.pratique.positions.length : 0
+  const parcours = useParcours(gestes || 1)
   const corps = useRef<HTMLDivElement>(null)
   const monte = useRef(true)
   useEffect(() => { monte.current = true; return () => { monte.current = false } }, [])
@@ -98,6 +100,13 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
     </div>
   )
 
+  /* Un seul bouton pour avancer : d'une position à l'autre, puis à la suite de la séance. */
+  const prier = !courte && etape === 2 && gestes > 0, encore = prier && !parcours.tout
+  const avance = () => {
+    if (encore) { parcours.vers(parcours.i + 1); corps.current?.scrollTo(0, 0); return }
+    parcours.enchainer(false)
+    void suite()
+  }
   const clair = etape === 0, question = etape >= 3 ? jour.questions[etape - 3]! : null
   const dernier = courte || etape === ETAPES.length - 1
   return (
@@ -107,15 +116,15 @@ export function Seance({ n, courte, surFin }: { n: number; courte: boolean; surF
         {courte ? <span className="steps" /> : <div className="steps" aria-hidden="true">{ETAPES.map((t, i) => <Etoile key={t} className={i <= etape ? 'on' : ''} />)}</div>}
         <span className="n">{ETAPES[etape]}</span>
       </div>
-      <div className={`body ${clair ? 'lecon' : ''} ${jour.lieu ? 'avec-lieu' : ''}`} ref={corps} tabIndex={-1} key={etape}>
+      <div className={`body ${clair ? 'lecon' : ''} ${jour.lieu ? 'avec-lieu' : ''} ${prier ? 'prier' : ''}`} ref={corps} tabIndex={-1} key={etape}>
         {clair && (jour.lieu ? <SceneDuLieu de={KAABA} /> : <div className="dome"><Rosace /></div>)}
         {corrigee && clair && <p className="corrige">Cette journée a été corrigée depuis ta lecture.</p>}
         {etape === 0 && <Lecon jour={jour} />}
         {etape === TEXTE && <><Texte de={jour.source} mots /><Explication de={jour.source} /><Signaler de={jour.source} /></>}
-        {etape === 2 && <Pratique jour={jour} />}
+        {etape === 2 && <Pratique jour={jour} parcours={parcours} />}
         {question && <Questionner q={question} choix={choix} choisir={choisir} />}
       </div>
-      <div className="foot"><button className={`btn ${clair ? '' : 'or'}`} disabled={!!question && choix === null} onClick={suite}>{dernier ? 'Terminer' : etape === 3 ? 'Question suivante' : 'Continuer'}</button></div>
+      <div className="foot"><button className={`btn ${clair ? '' : 'or'}`} disabled={!!question && choix === null} onClick={avance}>{encore ? 'Position suivante' : dernier ? 'Terminer' : etape === 3 ? 'Question suivante' : 'Continuer'}</button></div>
     </div>
   )
 }

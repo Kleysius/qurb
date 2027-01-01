@@ -40,36 +40,47 @@ function Precisions({ p }: { p: Position }) {
   )
 }
 
-export function Gestes({ positions, titre }: { positions: number[]; titre?: string }) {
-  const { sombre } = useAppli()
+/** La position montrée, et l'enchaînement automatique. `tout` : la dernière a été vue au moins une fois. */
+export function useParcours(n: number) {
   const [i, aller] = useState(0)
   const [suite, enchainer] = useState(false)
-  const [scene, poser] = useState<SceneFigure | null>(null)
-  const [etat, suivre] = useState<EtatScene>('attente')
-  const p = POSITIONS[positions[i]!]!, n = positions.length
-  useEffect(() => { scene?.pose(p.figure) }, [scene, p])
-  useEffect(() => { scene?.regler({ nuit: sombre }) }, [scene, sombre])
+  const [fini, voir] = useState(false)
+  /* Lu dès le premier affichage de la dernière position : le bouton ne montre jamais l'ancien libellé. */
+  const tout = fini || i === n - 1
+  useEffect(() => { if (tout) voir(true) }, [tout])
   useEffect(() => {
     if (!suite) return
     const m = setInterval(() => aller((k) => (k + 1) % n), 4200)
     return () => clearInterval(m)
   }, [suite, n])
-  const vers = (k: number) => { enchainer(false); aller((k + n) % n) }
+  return { i, suite, tout, enchainer, vers: (k: number) => { enchainer(false); aller((k + n) % n) } }
+}
+export type Parcours = ReturnType<typeof useParcours>
+
+/** `guide` : la page porte ses propres boutons. En séance, celui du bas fait avancer, pour n'en avoir qu'un. */
+export function Gestes({ positions, titre, parcours, guide }: { positions: number[]; titre?: string; parcours: Parcours; guide?: boolean }) {
+  const { sombre } = useAppli()
+  const { i, suite, enchainer, vers } = parcours
+  const [scene, poser] = useState<SceneFigure | null>(null)
+  const [etat, suivre] = useState<EtatScene>('attente')
+  const p = POSITIONS[positions[i]!]!, n = positions.length
+  useEffect(() => { scene?.pose(p.figure) }, [scene, p])
+  useEffect(() => { scene?.regler({ nuit: sombre }) }, [scene, sombre])
   return (
     <>
       <section className="scene">
         <Scene className="toile" creer={figure} surScene={poser} surEtat={suivre} description={`Figure sans visage : ${p.nom.toLowerCase()}`} repli={<Silhouette f={p.figure} />} />
         {titre && <div className="t"><h2>{titre}</h2></div>}
-        {etat !== 'absente' && <span className={`aide ${etat === 'prete' ? 'passe' : ''}`}>{etat === 'prete' ? 'Glisse pour tourner autour' : 'La 3D se prépare'}</span>}
+        {etat !== 'absente' && <span className={`aide ${etat === 'prete' ? 'passe' : ''}`}>{etat === 'prete' ? 'Glisse pour tourner' : 'La 3D se prépare'}</span>}
       </section>
       <div className="fil" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>{positions.map((k, j) => <button key={k} className={j < i ? 'vu' : ''} aria-current={j === i ? 'step' : undefined} aria-label={POSITIONS[k]!.nom} onClick={() => vers(j)}><Etoile /></button>)}</div>
       <section className="pz" aria-live={suite ? 'off' : 'polite'} key={positions[i]}>
         <h3>{p.nom}</h3>
         <p className="do">{p.geste}</p>
         <div className={`paroles ${p.paroles.length > 1 || p.paroles[0]!.ar.length > 30 ? 'serrees' : ''}`}>{p.paroles.map((x) => <div key={x.ar}><p className="ar say" lang="ar">{x.ar}</p><Phon texte={x.phon} /><p>{x.fr}</p></div>)}</div>
-        <Precisions p={p} />
+        <div className="liens">{!guide && <button className="lien precisions" onClick={() => enchainer(!suite)}>{suite ? 'Pause' : 'Enchaîner'}</button>}<Precisions p={p} /></div>
       </section>
-      <div className="nav2"><button className="btn line" onClick={() => enchainer(!suite)}>{suite ? 'Pause' : 'Enchaîner'}</button><button className="btn" onClick={() => vers(i + 1)}>{i === n - 1 ? 'Revoir' : 'Position suivante'}</button></div>
+      {guide && <div className="nav2"><button className="btn line" onClick={() => enchainer(!suite)}>{suite ? 'Pause' : 'Enchaîner'}</button><button className="btn" onClick={() => vers(i + 1)}>{i === n - 1 ? 'Revoir' : 'Position suivante'}</button></div>}
       <Avertissement />
     </>
   )

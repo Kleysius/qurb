@@ -136,7 +136,11 @@ Mat matiere(vec3 p,vec3 n,float id,float px){
   if(id<8.5){m.al=vec3(.74,.69,.60);m.po=.35;if(p.y>6.&&p.y<8.){m.al=orr*.8;m.me=.8;m.li=lampe*mix(.5,2.6,N)*step(.25,abs(fract(p.y*1.1)-.5));}else m.li=m.al*lampe*N*.35;return m;}
   /* toits clairs */
   m.al=vec3(.66,.60,.52)*(.85+.25*fbm(p.xz*.25));if(p.z<-86.){vec2 k=fract(p.xz/18.)-.5;float c=length(k*18.)-5.2;m.al=mix(m.al,vec3(.70,.58,.38),smoothstep(.3,-.3,c));m.al*=1.-.3*smoothstep(.5,.0,abs(c));}
-  if(n.y<.5)m.al*=.8;m.li=m.al*lampe*N*.07;return m;}
+  m.li=m.al*lampe*N*.07;
+  /* murs de l'extension : grandes arcades aveugles, corniche, baies éclairées la nuit */
+  if(n.y<.5){vec2 u=vec2(abs(n.z)>.5?p.x:p.z,p.y)*.72;float a=arcade(u),f=smoothstep(.9,.1,px);m.al*=.8;m.al*=1.-.55*f*smoothstep(.06+px,-.06-px,a);m.al*=1.+.28*f*smoothstep(.10+px,.0,abs(a-.30));m.al*=1.-.30*f*smoothstep(.10+px,.0,abs(p.y-11.6))+.18*step(11.7,p.y);
+    m.li=m.al*lampe*N*.10+lampe*N*.34*smoothstep(.0,-1.2,a)*exp(-abs(p.y-4.)*.22);}
+  return m;}
 float ombre(vec3 p,vec3 l){float r=1.,t=.25;for(int i=ZERO;i<22;i++){float h=carte(p+l*t).x;r=min(r,12.*h/t);t+=clamp(h,.2,7.);if(r<.01||t>75.||p.y+l.y*t>50.)break;}return sat(r);}
 vec3 normale(vec3 p,float e){vec3 n=vec3(0);for(int i=ZERO;i<4;i++){vec3 k=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.);n+=k*carte(p+k*e).x;}return normalize(n);}
 void main(){

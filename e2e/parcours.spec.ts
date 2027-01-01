@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const suite = (p: Page) => p.locator('.foot .btn')
+/** Passe à l'étape suivante : pendant la pratique de la prière, le même bouton fait d'abord défiler les positions. */
+const etapeSuivante = async (p: Page) => { for (let encore = true; encore; ) { encore = (await suite(p).textContent()) === 'Position suivante'; await suite(p).click() } }
 const entrer = async (p: Page) => {
   await p.goto('')
   await p.getByRole('button', { name: 'Commencer' }).click()
@@ -154,7 +156,7 @@ test('aucun écran ne déborde à 375 px', async ({ page }) => {
   for (const c of ['', 'priere', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `seance/${n}`)]) {
     await page.goto(`#/${c}`)
     for (let etape = 0; etape < (c.startsWith('seance') ? 4 : 1); etape++) {
-      if (etape) await suite(page).click()
+      if (etape) await etapeSuivante(page)
       const trop = await page.evaluate(() => [...document.querySelectorAll('.app *')].filter((e) => !e.closest('svg') && e.getBoundingClientRect().width > 0 && (e.getBoundingClientRect().right > 376 || e.getBoundingClientRect().left < -1)).map((e) => e.className || e.tagName).slice(0, 5))
       expect(trop, `${c} étape ${etape}`).toEqual([])
     }
@@ -585,4 +587,28 @@ test('les sources d’une position s’ouvrent à la demande', async ({ page }) 
   await page.keyboard.press('Escape')
   await expect(feuille).toHaveCount(0)
   await expect(lien).toBeFocused()
+})
+
+test('en séance, un seul bouton mène de position en position, puis à la suite', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 757 })
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 3, 4], { enCours: { jour: 5, etape: 2, debut: '2026-12-25' } }))
+  await page.reload()
+  await page.goto('#/seance/5')
+  await expect(page.locator('.bar .n')).toHaveText('Pratique')
+  await expect(page.locator('.body .nav2')).toHaveCount(0)
+  for (const nom of ["L'inclinaison", 'Le redressement', 'La prosternation', "L'assise"]) {
+    await expect(page.getByRole('heading', { name: nom, exact: true })).toBeVisible()
+    /* Les paroles entières se lisent sans défiler, même après être descendu à la position d'avant. */
+    await expect.poll(() => page.locator('.body').evaluate((e) => e.scrollTop)).toBe(0)
+    const paroles = (await page.locator('.paroles').boundingBox())!, pied = (await page.locator('.foot').boundingBox())!
+    expect(paroles.y + paroles.height, nom).toBeLessThanOrEqual(pied.y + 1)
+    if (nom !== "L'assise") { await expect(suite(page)).toHaveText('Position suivante'); await page.locator('.body').evaluate((e) => e.scrollTo(0, 900)); await suite(page).click() }
+  }
+  await expect(suite(page)).toHaveText('Continuer')
+  /* Revenir voir une position ne reprend pas la main sur la suite. */
+  await page.getByRole('button', { name: "L'inclinaison" }).click()
+  await expect(suite(page)).toHaveText('Continuer')
+  await suite(page).click()
+  await expect(page.locator('.bar .n')).toHaveText('Question 1')
 })
