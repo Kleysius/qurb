@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { ABLUTIONS } from '../../contenu/ablutions.ts'
 import { LECONS } from '../../contenu/lecons.ts'
 import { POSITIONS } from '../../contenu/priere.ts'
@@ -106,9 +106,15 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   useEffect(() => { monte.current = true; return () => { monte.current = false } }, [])
 
   useEffect(() => { corps.current?.scrollTo(0, 0); corps.current?.focus({ preventScroll: true }) }, [ecran])
-  /* Un double appui ne saute pas l'écran qui vient d'apparaître. */
-  const tropTot = useRef(false)
-  useEffect(() => { tropTot.current = true; const t = setTimeout(() => { tropTot.current = false }, 300); return () => clearTimeout(t) }, [ecran, parcours.cachee, fini])
+  /* Un double appui ne saute pas l'écran qui vient d'apparaître. On compare l'heure de l'appui à celle de l'affichage :
+     sur un téléphone lent, le second appui peut n'être traité que bien après. */
+  const apparu = useRef(Infinity)
+  useLayoutEffect(() => {
+    apparu.current = Infinity
+    let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => { apparu.current = performance.now() }) })
+    return () => cancelAnimationFrame(id)
+  }, [ecran, parcours.cachee, fini])
+  const tropTot = (e: MouseEvent) => e.timeStamp < apparu.current + 300
   /* Sans défiler : en grand texte, la fin s'ouvre sur son titre, pas sur ses boutons. */
   const sortie = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (fini) sortie.current?.focus({ preventScroll: true }) }, [fini])
@@ -131,7 +137,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   if (fini) {
     const c = conseil(etat, LECONS.length)
     /* Pendant l'animation, les boutons encore invisibles ne répondent pas. */
-    const partir = (e: MouseEvent, vers: string) => { if (!tropTot.current && +getComputedStyle(e.currentTarget.parentElement!).opacity > 0.5) aller(vers, true) }
+    const partir = (e: MouseEvent, vers: string) => { if (!tropTot(e) && +getComputedStyle(e.currentTarget.parentElement!).opacity > 0.5) aller(vers, true) }
     return (
       <div className={`fin ${c ? 'suivie' : ''}`} role="dialog" aria-label="Leçon terminée">
         <div className="pied">
@@ -165,8 +171,8 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
     const f = [...fautes, indice]
     noter(f); garder({ fautes: f })
   }
-  const avance = () => {
-    if (tropTot.current) return
+  const avance = (e: MouseEvent) => {
+    if (tropTot(e)) return
     if (rappel) { if (choix === null) void changer((e) => passerRappel(e, rappel.lecon, auj)); rappeler(null); choisir(null); return }
     if (pratique && rang < serie - 1) { avancerSerie(rang + 1); choisir(null); garder({ rang: rang + 1 }); return }
     if (!aRevoir && etape === DERNIERE && fautes.length) { reprendre(fautes.length); choisir(null); garder({ etape: REPRISE }); return }

@@ -6,9 +6,9 @@ const V1: Record<'enCours' | 'courte' | 'complet', { jours: Record<string, { fai
 
 const suite = (p: Page) => p.locator('.foot .btn')
 /** Au rythme d'un doigt : un appui moins de 300 ms après l'arrivée d'un écran est ignoré. */
-const continuer = async (p: Page, options?: { timeout: number }) => { await p.waitForTimeout(400); await suite(p).click(options) }
+const continuer = async (p: Page, options?: { timeout: number }) => { await p.waitForTimeout(450); await suite(p).click(options) }
 /** Les boutons de la fin suivent la même règle. */
-const quitter = async (p: Page, nom: string) => { const b = p.locator('.fin').getByRole('button', { name: nom, exact: true }); await b.waitFor(); await p.waitForTimeout(400); await b.click() }
+const quitter = async (p: Page, nom: string) => { const b = p.locator('.fin').getByRole('button', { name: nom, exact: true }); await b.waitFor(); await p.waitForTimeout(450); await b.click() }
 const TOUS = Array.from({ length: 14 }, (_, i) => i + 1)
 /** Répond à une question ou montre l'ordre, quand l'écran l'attend pour continuer. */
 const debloquer = async (p: Page) => { if (await suite(p).isDisabled()) await p.locator('.opts:not(.ranger) button').first().or(p.getByRole('button', { name: "Voir l'ordre" })).first().click() }
@@ -1002,19 +1002,24 @@ test('deux fenêtres sur la même leçon : finie dans l’une, l’autre ne la r
   expect(fin.lecons[1]?.contenu).toBe(1)
 })
 
-/* Défaut connu : le second appui tombe sur « Continuer ». À repasser en test normal avec la correction. */
-test('un double appui sur Terminer ne traverse pas l’écran de fin', async ({ page }) => {
+/* Avec l'horloge réelle et un processeur ralenti : le second appui attend alors son tour derrière l'affichage. */
+test('un double appui sur Terminer ne traverse pas l’écran de fin', async ({ browser, browserName }, info) => {
+  const page = await (await browser.newContext({ ...info.project.use, baseURL: info.project.use.baseURL })).newPage()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await entrer(page)
-  await page.goto('#/seance/1')
-  await jusquALaFin(page)
-  await page.waitForTimeout(400)
+  await ecrire(page, garde([], { enCours: { 1: { etape: 4, vu: '2027-01-02' } } }))
+  await page.goto('about:blank'); await page.goto('#/seance/1')
+  await page.getByRole('button', { name: /Ni l/ }).click()
+  await page.waitForTimeout(800)
   /* Deux appuis au même endroit, dans la moitié droite du bouton. */
   const b = (await suite(page).boundingBox())!, x = b.x + b.width * 0.75, y = b.y + b.height / 2
-  await page.mouse.click(x, y)
+  if (browserName === 'chromium') await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 16 })
+  const premier = page.mouse.click(x, y)
   await page.waitForTimeout(150)
-  await page.mouse.click(x, y)
-  await page.waitForTimeout(400)
+  await Promise.all([premier, page.mouse.click(x, y)])
+  await page.waitForTimeout(1500)
   await expect(page.getByRole('dialog', { name: 'Leçon terminée' })).toBeVisible()
+  await page.context().close()
 })
 
 test('avec les animations, un bouton de fin encore invisible ne répond pas', async ({ page }) => {
