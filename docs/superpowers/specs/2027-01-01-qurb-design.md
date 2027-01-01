@@ -159,6 +159,7 @@ Monde imposé par le cahier des charges : architecture islamique contemporaine, 
 - **La salle** : l'accueil est une salle en 3D calculée en temps réel (WebGL 2). La lumière traverse les étoiles acquises, forme des faisceaux et se pose sur le marbre. Plus il avance, plus la salle est claire.
 - **Moment fort** : en fin de séance, la caméra part de l'étoile du jour, qui s'ouvre, puis recule jusqu'à la salle entière.
 - **Matières** : pierre de sable, zellige émeraude, filets dorés, marbre poli. Cadres enluminés pour le texte coranique. Chaque rubrique d'Explorer est une porte avec sa propre géométrie.
+- **Lieux saints en 3D** : la Kaaba d'abord, avec la Pierre noire à son angle, que l'on regarde en tournant autour. Puis, avec les étapes suivantes, la mosquée du Prophète à Médine et le Dôme du Rocher. Chaque lieu accompagne une leçon qui en parle, sans personnage ni récompense à débloquer. Ce qui est représenté est une évocation, pas un relevé exact, et l'application le dit.
 - **Lune** : phase réelle du jour, calculée, dans l'écran Ramadan.
 - **Fluidité** : 30 images par seconde, finesse réduite automatiquement si l'appareil peine, rendu arrêté hors écran. Sans WebGL 2 ou avec les animations réduites, une version fixe reste complète.
 - Référence visuelle : `maquette/`.
@@ -167,7 +168,7 @@ Monde imposé par le cahier des charges : architecture islamique contemporaine, 
 
 | Lot | Fonctions | Journées |
 |---|---|---|
-| **0, essai** | Installation, Aujourd'hui, une raka'a pas à pas, 3 sourates, progression, sauvegarde | 1 à 7 |
+| **0, essai** | Installation, Aujourd'hui, une raka'a pas à pas, 3 sourates, la Kaaba en 3D, progression, sauvegarde | 1 à 7 |
 | **1** | Prière complète et woudou, Coran entier avec audio, 9 textes à mémoriser, révision espacée | 8 à 30 |
 | **2, avant le 8 février 2027** | Mode Ramadan | 31 à 45 |
 | **3** | Explorer : invocations, prophètes, pas du Prophète, purification, jeûnes et calendrier ; journal et bilans | en continu |
