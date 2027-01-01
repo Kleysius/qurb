@@ -1,6 +1,6 @@
 # Qurb : conception
 
-Statut : proposition, à valider. Cahier des charges d'origine conservé hors du dépôt, car il contient des éléments personnels ; en cas d'écart, cette conception prime. Les points marqués [défaut] attendent une réponse de l'utilisateur final et peuvent changer.
+Statut : proposition, à valider. Cahier des charges d'origine conservé hors du dépôt, car il contient des éléments personnels ; en cas d'écart, cette conception prime. Les choix de sauvegarde locale, de silhouettes sans visage et de rubriques prioritaires ont été confirmés.
 
 ## 1. Intention
 
@@ -75,7 +75,7 @@ Provisoire : l'ordre et les thèmes sont fixés après un comptage des textes di
 12. Rassembler et continuer.
 
 ### Prière
-Conditions, woudou, puis prière de 2, 3 et 4 raka'at, pas à pas : posture, paroles (arabe, phonétique, traduction), audio quand il existe, source. L'application montre une seule façon de prier, sourcée par des hadiths, présentée comme « une façon reconnue parmi d'autres ». Les points où les écoles diffèrent sont signalés sur place. Les paroles hors Coran n'ont pas d'audio tant qu'aucune source utilisable n'est trouvée, et l'application le dit. Illustrations : silhouettes sans visage [défaut]. Suivi des cinq prières par simple appui, sans score.
+Conditions, woudou, puis prière de 2, 3 et 4 raka'at, pas à pas : posture, paroles (arabe, phonétique, traduction), audio quand il existe, source. L'application montre une seule façon de prier, sourcée par des hadiths, présentée comme « une façon reconnue parmi d'autres ». Les points où les écoles diffèrent sont signalés sur place. Les paroles hors Coran n'ont pas d'audio tant qu'aucune source utilisable n'est trouvée, et l'application le dit. Illustrations : une figure 3D sans visage, qui passe d'une position à l'autre et que l'on peut regarder sous plusieurs angles. Suivi des cinq prières par simple appui, sans score.
 
 ### Coran
 Lecture des 114 sourates, traduction et explication abrégée par verset, audio verset par verset (Alafasy, Husary). Mémorisation : Al-Fatiha, Al-Ikhlas, Al-Falaq, An-Nas, Al-Kawthar, Al-Asr, Al-Kafirun, Al-Ma'un, Ayat al-Kursi, puis plus long. Étapes : écouter, répéter, masquer progressivement, réciter, s'auto-évaluer. Révision espacée à intervalles de 1, 3, 7, 14, 30 puis 60 jours, avec retour au début de l'échelle en cas d'oubli. Les révisions dues sont proposées, jamais notifiées.
@@ -128,7 +128,7 @@ Puis une seconde relecture par un agent distinct vérifie que la source dit bien
 
 ## 6. Données personnelles
 
-- Tout reste sur le téléphone [défaut]. Aucun traceur. Seules sorties réseau : chargement de l'application et audio.
+- Tout reste sur le téléphone. Aucun traceur. Seules sorties réseau : chargement de l'application et audio.
 - Stockage persistant demandé au système.
 - Sauvegarde par fichier exporté et importé, versionné, chiffrable par mot de passe. Proposée toutes les 7 séances, en un appui, sans fenêtre bloquante. L'application prévient qu'un mot de passe oublié rend la sauvegarde illisible.
 - L'adresse `kleysius.github.io/qurb` est définitive : la changer ferait perdre la progression.
@@ -151,12 +151,17 @@ Puis une seconde relecture par un agent distinct vérifie que la source dit bien
 
 Monde imposé par le cahier des charges : architecture islamique contemporaine, lumière dorée, émeraude, sable, noir profond.
 
-**Idée directrice : la lumière à travers le moucharabieh.** L'année est un panneau ajouré de 365 ouvertures, réparti en 12 arches. Chaque journée terminée laisse passer la lumière dorée. Une journée manquée n'apparaît jamais comme un trou : seule compte la lumière déjà entrée. Le motif n'est pas un décor, c'est la progression.
+**Idée directrice : la lumière à travers le moucharabieh.** L'année est un panneau ajouré de 365 ouvertures, réparti en 12 arches de 30 étoiles et une clef de voûte en rosace (31e jour, ou fin d'étape quand elle compte 30 jours). Chaque journée terminée laisse passer la lumière dorée. Une journée manquée n'apparaît jamais comme un trou : seule compte la lumière déjà entrée. Le motif n'est pas un décor, c'est la progression.
 
 - Clair : mur de sable et blanc cassé, encre vert très sombre. Sombre : noir profond, lumière dorée.
 - L'émeraude porte l'action et la séance du jour. Le doré est réservé à la lumière acquise.
 - Arabe grand et aéré. Aucun cliché : ni croissant, ni lanterne, ni mosquée en silhouette.
-- Un seul moment animé : la lumière qui traverse l'ouverture du jour à la fin de la séance.
+- **La salle** : l'accueil est une salle en 3D calculée en temps réel (WebGL 2). La lumière traverse les étoiles acquises, forme des faisceaux et se pose sur le marbre. Plus il avance, plus la salle est claire.
+- **Moment fort** : en fin de séance, la caméra part de l'étoile du jour, qui s'ouvre, puis recule jusqu'à la salle entière.
+- **Matières** : pierre de sable, zellige émeraude, filets dorés, marbre poli. Cadres enluminés pour le texte coranique. Chaque rubrique d'Explorer est une porte avec sa propre géométrie.
+- **Lune** : phase réelle du jour, calculée, dans l'écran Ramadan.
+- **Fluidité** : 30 images par seconde, finesse réduite automatiquement si l'appareil peine, rendu arrêté hors écran. Sans WebGL 2 ou avec les animations réduites, une version fixe reste complète.
+- Référence visuelle : `maquette/`.
 
 ## 9. Livraison
 
