@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hadiths, texteDe, verset } from '../contenu/index.ts'
+import { texteDe, verset } from '../contenu/index.ts'
 import { JOURS } from '../contenu/jours.ts'
 import { phonetique } from '../contenu/phonetique.ts'
 import { POSITIONS } from '../contenu/priere.ts'
@@ -57,8 +57,12 @@ describe('les paroles de la prière', () => {
   it.each(POSITIONS.flatMap((p) => p.paroles))('$phon figure lettre pour lettre dans sa source', (p) => {
     expect(lettres(texteDe(p.source).ar)).toContain(lettres(p.ar))
   })
-  it('chaque geste est relié à un hadith présent', () => {
-    for (const p of POSITIONS) expect('hadith' in p.appuiGeste && hadiths[p.appuiGeste.hadith]).toBeTruthy()
+  it('un takbîr marque chaque changement de position, sauf le redressement', () => {
+    const sans = POSITIONS.filter((p) => !/takbîr/i.test(p.nom + p.geste)).map((p) => p.figure)
+    expect(sans).toEqual(['debout', 'droit'])
+  })
+  it('chaque geste est relié à un texte présent', () => {
+    for (const p of POSITIONS) { expect(p.appuis.length).toBeGreaterThan(0); for (const a of p.appuis) expect(texteDe(a).fr).toBeTruthy() }
   })
 })
 

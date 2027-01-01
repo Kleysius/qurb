@@ -8,7 +8,7 @@ export const coran = coranBrut as Coran
 export const hadiths = hadithsBruts as Record<string, Hadith>
 export const verset = (s: number, v: number) => coran.versets[`${s}:${v}`]!
 
-const AUTRES: Record<number, string> = { 2: 'Al-Baqara', 39: 'Az-Zumar' }
+const AUTRES: Record<number, string> = { 2: 'Al-Baqara', 5: 'Al-Maïda', 39: 'Az-Zumar' }
 const nomSourate = (n: number) => AUTRES[n] ?? sourate(n).nom
 
 export interface TexteSource { cle: string; genre: 'Coran' | 'Hadith'; reference: string; ar: string; fr: string; notes: string; explication: string; provenance: string; version: string; explicationVersion: string }

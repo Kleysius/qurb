@@ -6,7 +6,7 @@ import { degreAdmis, empreinte, recueilAdmis } from '../sources/regles.ts'
 import type { Coran, Hadith, Verset } from '../sources/types.ts'
 
 const SOURATES = [1, 112, 113]
-const VERSETS: [number, number][] = [[2, 186], [39, 53]]
+const VERSETS: [number, number][] = [[2, 144], [2, 186], [5, 97], [39, 53]]
 const HADITHS = ['66511', '10112', '6461', '5382', '65000', '10902', '10901', '3095', '3105', '3727', '65104']
 
 const json = async (url: string) => {

@@ -20,4 +20,4 @@ export interface Jour {
 }
 export type Figure = 'takbir' | 'debout' | 'ruku' | 'droit' | 'sujud' | 'assis'
 export interface Parole { ar: string; phon: string; fr: string; source: Ref }
-export interface Position { nom: string; figure: Figure; geste: string; appuiGeste: Ref; paroles: Parole[]; note?: string }
+export interface Position { nom: string; figure: Figure; geste: string; appuis: Ref[]; paroles: Parole[]; note?: string }
