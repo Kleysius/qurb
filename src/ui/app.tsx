@@ -23,6 +23,8 @@ export function useChemin() {
   useEffect(() => {
     const f = () => poser(chemin())
     addEventListener('hashchange', f)
+    /* L'adresse a pu changer entre le premier affichage et cette écoute. */
+    f()
     return () => removeEventListener('hashchange', f)
   }, [])
   return c

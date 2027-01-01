@@ -439,3 +439,17 @@ test('séance fermée pendant l’enregistrement : l’accueil reste utilisable'
   await page.getByRole('link', { name: 'Coran' }).click()
   await expect(page.getByRole('link', { name: 'Coran' })).toHaveAttribute('aria-current', 'page')
 })
+
+test('une adresse changée pendant le premier affichage est suivie', async ({ page }) => {
+  await entrer(page)
+  await page.addInitScript(() => {
+    /* L'adresse change juste avant que l'application n'écoute : aucun événement ne la préviendra. */
+    const vrai = window.addEventListener.bind(window)
+    window.addEventListener = ((t: string, ...a: unknown[]) => {
+      if (t === 'hashchange') history.replaceState(null, '', '#/coran/112')
+      return (vrai as (...x: unknown[]) => void)(t, ...a)
+    }) as typeof window.addEventListener
+  })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Al-Ikhlas' })).toBeVisible()
+})
