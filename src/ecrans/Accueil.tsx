@@ -27,11 +27,11 @@ export function Accueil() {
           <p className="meta">{lecon.resume}</p>
           <button className="btn or" onClick={() => aller(`seance/${lecon.n}`)}>{c.reprise ? 'Reprendre où tu en étais' : 'Commencer, 10 minutes'}</button>
         </> : <>
-          <h1>Tout est allumé</h1>
-          <p className="meta">Tu as terminé chaque leçon. D'autres viendront ici. Toutes se rouvrent quand tu veux.</p>
-          <button className="btn or" onClick={() => aller('moi')}>Retrouver tes leçons</button>
+          <h1>Tu as tout lu</h1>
+          <p className="meta">D'autres viendront ici. Chacune se rouvre quand tu veux.</p>
+          <button className="btn or" onClick={voirTout}>Relire une leçon</button>
         </>}
-        <button className="lien clair" onClick={voirTout}>{lecon ? 'Choisir une autre leçon' : 'Voir toutes les leçons'}</button>
+        {lecon && <button className="lien clair" onClick={voirTout}>Choisir une autre leçon</button>}
       </div></section>
       <div className="nappe">
         <section className="block"><h2>Tes prières aujourd'hui</h2>

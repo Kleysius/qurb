@@ -236,7 +236,7 @@ export const LECONS: Lecon[] = [
     ],
     source: { coran: [87, 14, 15] },
     pratique: {
-      type: 'moment', titre: 'Un moment au calme', consigne: 'Un exercice proposé par Qurb, pas un rite à suivre. Trois temps, aussi longs que tu veux. Touche le bouton pour passer au suivant.',
+      type: 'moment', titre: 'Un moment au calme', consigne: 'Un exercice proposé par Qurb, pas un rite. Trois temps, aussi longs que tu veux.',
       temps: [
         { titre: 'Purifier', texte: 'Pense à une faute que tu veux laisser derrière toi. Demande pardon à Allah, avec tes mots.', appui: { coran: [39, 53] } },
         { titre: 'Invoquer', texte: 'Dis : al-hamdou lillâh, louange à Allah. Autant de fois que tu veux.', appui: { hadith: '66526' } },

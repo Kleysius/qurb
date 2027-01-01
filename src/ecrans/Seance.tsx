@@ -24,10 +24,11 @@ const REPRISE = ETAPES.length
 /** Les premières leçons se vivent sans question de révision. */
 const SANS_RAPPEL = 7
 
-function Commentaire({ lecon }: { lecon: Lecon }) {
+function Commentaire({ lecon, corrigee }: { lecon: Lecon; corrigee: boolean }) {
   return (
     <>
       <h1>{lecon.titre}</h1>
+      {corrigee && <p className="corrige">Cette leçon a été corrigée ou complétée depuis ta lecture.</p>}
       {lecon.commentaire.map((p) => <p key={p.texte} className="par">{lier(p.texte)}</p>)}
       <Sources refs={lecon.commentaire.map((p) => p.appui)} />
       <p className="note">Commentaire de Qurb, rédigé avec une IA à partir de ces textes, sans relecture par un imam. Le texte source vient juste après.</p>
@@ -42,7 +43,8 @@ function Pratique({ lecon, parcours, place, placer, rang }: Exercice) {
   return (
     <>
       <h1>{p.titre}</h1>
-      {'consigne' in p && <p className="consigne">{p.consigne}{avant && <> À voir d’abord, si besoin : <button className="lien" onClick={() => aller(`seance/${avant.n}`, true)}>{avant.titre}</button></>}</p>}
+      {'consigne' in p && !rang && <p className="consigne">{p.consigne}</p>}
+      {avant && <p className="consigne avant">Avant, si besoin : <button className="lien" onClick={() => aller(`seance/${avant.n}`, true)}>{avant.titre}</button></p>}
       {p.type === 'prier' && <Gestes etapes={p.positions.map((i) => POSITIONS[i]!)} parcours={parcours} />}
       {p.type === 'ablutions' && <Gestes etapes={p.etapes.map((i) => ABLUTIONS[i]!)} parcours={parcours} />}
       {p.type === 'ordonner' && <><Ordre etapes={p.etapes} place={place} placer={placer} />{place === p.etapes.length && <Sources refs={[p.source]} />}</>}
@@ -86,7 +88,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   /* Une leçon passée, redemandée à l'ouverture d'une nouvelle. Une seule question, qui peut se passer. */
   const [rappel, rappeler] = useState<Posee & { lecon: number } | null>(() => {
     const r = !dejaFaite && !gardee && nombreFaits(etat) >= SANS_RAPPEL ? rappelDu(etat, auj) : null, l = r && LECONS[r - 1]
-    return r && l ? { q: l.questions[questionDe(etat, r)]!, tour: 1 + (etat.rappels[r]?.palier ?? 0) % 2, intro: `Te souviens-tu ? ${l.titre}, ${nomCourt(l.source)}`, lecon: r } : null
+    return r && l ? { q: l.questions[questionDe(etat, r)]!, tour: 1 + (etat.rappels[r]?.palier ?? 0) % 2, intro: `Te souviens-tu ? ${nomCourt(l.source)}`, lecon: r } : null
   })
   const [rang, avancerSerie] = useState(0)
   /* Une erreur est expliquée, puis la question revient une fois, à la fin, même si la leçon a été fermée entre-temps. */
@@ -107,6 +109,9 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   /* Un double appui ne saute pas l'écran qui vient d'apparaître. */
   const tropTot = useRef(false)
   useEffect(() => { tropTot.current = true; const t = setTimeout(() => { tropTot.current = false }, 300); return () => clearTimeout(t) }, [ecran, parcours.cachee, fini])
+  /* Sans défiler : en grand texte, la fin s'ouvre sur son titre, pas sur ses boutons. */
+  const sortie = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (fini) sortie.current?.focus({ preventScroll: true }) }, [fini])
   useEchap(() => aller('', true))
 
   const garder = (plus: Parameters<typeof avancer>[3]) => { if (!relecture) void changer((e) => avancer(e, n, auj, plus)) }
@@ -128,14 +133,14 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
     /* Pendant l'animation, les boutons encore invisibles ne répondent pas. */
     const partir = (e: MouseEvent, vers: string) => { if (!tropTot.current && +getComputedStyle(e.currentTarget.parentElement!).opacity > 0.5) aller(vers, true) }
     return (
-      <div className="fin" role="dialog" aria-label="Leçon terminée">
+      <div className={`fin ${c ? 'suivie' : ''}`} role="dialog" aria-label="Leçon terminée">
         <div className="pied">
           <h1>{relecture ? 'Relue, en entier' : dejaFaite ? 'Complète, maintenant' : 'Une lumière de plus'}</h1>
-          <p>{dejaFaite ? 'Sa lumière était déjà allumée.' : 'Cette leçon se rouvre quand tu veux.'}</p>
+          {(dejaFaite || !c) && <p>{dejaFaite ? 'Sa lumière était déjà allumée.' : 'Cette leçon se rouvre quand tu veux.'}</p>}
           <p className="act"><b>À vivre</b>{lecon.action}</p>
           {c && <p className="act"><b>{c.reprise ? 'Déjà commencée' : 'Ensuite, si tu veux'}</b>{LECONS[c.lecon - 1]!.titre}</p>}
           <div className={c ? 'deux' : ''}>
-            <button className={`btn ${c ? 'line' : 'or'}`} autoFocus onClick={(e) => partir(e, '')}>{c ? "M'arrêter là" : "Revenir à l'accueil"}</button>
+            <button className={`btn ${c ? 'line' : 'or'}`} ref={sortie} onClick={(e) => partir(e, '')}>{c ? "M'arrêter là" : "Revenir à l'accueil"}</button>
             {c && <button className="btn or" onClick={(e) => partir(e, `seance/${c.lecon}`)}>{c.reprise ? 'Reprendre' : 'Continuer'}</button>}
           </div>
         </div>
@@ -149,7 +154,8 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   /* La question à l'écran, par sa place dans la leçon. */
   const indice = aRevoir ? fautes[0]! : etape > PRATIQUE ? etape - PRATIQUE - 1 : pratique && p.type === 'situations' ? lecon.questions.length + rang : -1
   const intro = aRevoir ? `Encore une fois, pour la retenir. ${aRevoir - fautes.length + 1} sur ${aRevoir}` : pratique ? `${p.titre} ${rang + 1} sur ${serie}` : undefined
-  const posee: Posee | null = rappel ?? (indice >= 0 ? { q: questions[indice]!, tour: aRevoir ? 1 : 0, intro } : null)
+  /* Le titre de la leçon rappelée donne parfois la réponse : il n'arrive qu'après elle. */
+  const posee: Posee | null = rappel ? (choix === null ? rappel : { ...rappel, intro: `${LECONS[rappel.lecon - 1]!.titre}, ${nomCourt(LECONS[rappel.lecon - 1]!.source)}` }) : (indice >= 0 ? { q: questions[indice]!, tour: aRevoir ? 1 : 0, intro } : null)
   const attend = !!posee && choix === null
   const repondre = (i: number) => {
     choisir(i)
@@ -184,8 +190,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
       </div>
       <div className={`body ${clair ? 'lecon' : ''} ${lecon.lieu ? 'avec-lieu' : ''} ${prier || (pratique && p.type === 'ordonner') ? 'prier' : ''}`} ref={corps} tabIndex={-1} key={ecran}>
         {clair && (lecon.lieu ? <SceneDuLieu de={KAABA} /> : <div className="dome"><Rosace /></div>)}
-        {corrigee && clair && <p className="corrige">Cette leçon a été corrigée ou complétée depuis ta lecture.</p>}
-        {clair && <Commentaire lecon={lecon} />}
+        {clair && <Commentaire lecon={lecon} corrigee={corrigee} />}
         {etape === TEXTE && <><Texte de={lecon.source} mots /><Explication de={lecon.source} /><Signaler de={lecon.source} /></>}
         {posee ? <Questionner posee={posee} choix={choix} choisir={repondre} /> : pratique && <Pratique lecon={lecon} parcours={parcours} place={place} placer={placer} rang={rang} />}
       </div>

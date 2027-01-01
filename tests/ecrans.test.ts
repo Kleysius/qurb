@@ -38,8 +38,8 @@ describe('accueil', () => {
   it('ne compte ni les jours ni les absences', () => expect(accueil({ lecons: faits(3) }, '2028-06-01')).not.toMatch(/Jour \d|te revoir|retard|en douceur|demain/i))
   it('tout terminé, rien n’est réclamé', () => {
     const h = accueil({ lecons: faits(LECONS.length) })
-    expect(h).toContain('Tout est allumé')
-    expect(h).toContain('Retrouver tes leçons')
+    expect(h).toContain('Tu as tout lu')
+    expect(h).toContain('Relire une leçon')
     expect(h).not.toContain('10 minutes')
   })
 })
@@ -89,7 +89,9 @@ describe('« Cinq piliers » : la Kaaba reste dans la leçon avec ses propres te
 describe('la question de révision', () => {
   it('redemande la plus ancienne leçon faite, et peut se passer', () => {
     const h = ouvrir(8, { lecons: faits(7) })
-    expect(h).toContain(`Te souviens-tu ? ${titre(1)}, Coran 2:186`)
+    expect(h).toContain('Te souviens-tu ? Coran 2:186<')
+    /* Son titre est aussi la bonne réponse. */
+    expect(h).not.toContain(titre(1))
     expect(h).toContain(LECONS[0]!.questions[0].q)
     expect(h).toContain('Passer cette question')
     expect(h).not.toMatch(/<button class="btn line" disabled/)
@@ -97,7 +99,7 @@ describe('la question de révision', () => {
   })
   it('porte sur ce qu’il a fait, même dans le désordre', () => {
     const lecons = Object.fromEntries([14, 13, 12, 11, 10, 9, 8].map((n, i) => [n, { fait: `2027-01-0${i + 1}`, contenu: 1 }]))
-    expect(ouvrir(1, { lecons })).toContain(`Te souviens-tu ? ${titre(14)}, Coran 87:14-15`)
+    expect(ouvrir(1, { lecons })).toContain('Te souviens-tu ? Coran 87:14-15<')
   })
   it.each([
     ['la leçon reprend', { lecons: faits(7), enCours: enCours(8, 1) }, 8],
@@ -134,7 +136,7 @@ describe('une leçon, dès le premier affichage', () => {
     expect(h).toContain('Purifier</h2>')
   })
   it.each([[6, 4], [13, 9]])('la pratique de la leçon %i renvoie à la %i, tant qu’elle n’est pas faite', (n, avant) => {
-    const lien = `À voir d’abord, si besoin : <button class="lien">${titre(avant)}</button>`
+    const lien = `Avant, si besoin : <button class="lien">${titre(avant)}</button>`
     expect(ouvrir(n, { enCours: enCours(n, 2) })).toContain(lien)
     expect(ouvrir(n, { enCours: enCours(n, 2), lecons: { [avant]: { fait: '2027-01-02', contenu: 1 } } })).not.toContain('si besoin')
   })

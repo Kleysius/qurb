@@ -174,7 +174,7 @@ for (const nom of ['enCours', 'courte', 'complet'] as const) test(`les données 
   const avant = V1[nom]
   await ecrire(page, avant)
   await page.reload()
-  await expect(page.locator('.hero h1')).toHaveText({ enCours: "L'intention d'abord", courte: "L'intention d'abord", complet: 'Tout est allumé' }[nom])
+  await expect(page.locator('.hero h1')).toHaveText({ enCours: "L'intention d'abord", courte: "L'intention d'abord", complet: 'Tu as tout lu' }[nom])
   if (nom === 'enCours') { await page.getByRole('button', { name: /Reprendre où/ }).click(); await expect(page.locator('.bar .n')).toHaveText('Question 1'); await page.getByRole('button', { name: 'Fermer la leçon' }).click() }
   await page.locator('.pray5 button').first().click()
   await expect(page.locator('.pray5 button').first()).toHaveAttribute('aria-pressed', 'true')
@@ -394,7 +394,7 @@ test('la copie faite, elle n’est plus proposée', async ({ page }) => {
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Créer le fichier' }).click()])
   await expect(page.getByText('Sauvegarde créée.')).toBeVisible()
   await page.getByRole('link', { name: 'Accueil' }).click()
-  await expect(page.getByRole('heading', { name: 'Tout est allumé' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tu as tout lu' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Garder une copie/ })).toHaveCount(0)
 })
 
@@ -739,8 +739,9 @@ test('après sept leçons, une question de révision d’abord, notée une fois'
   await ecrire(page, garde([1, 2, 3, 4, 5, 6, 7]))
   await page.reload()
   await page.getByRole('button', { name: /10 minutes/ }).click()
-  await expect(page.getByText('Te souviens-tu ? Il est tout proche, Coran 2:186')).toBeVisible()
+  await expect(page.getByText('Te souviens-tu ? Coran 2:186', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Tout proche', exact: true }).click()
+  await expect(page.getByText('Il est tout proche, Coran 2:186', { exact: true })).toBeVisible()
   await expect.poll(async () => (await lire(page) as { rappels?: unknown }).rappels).toEqual({ 1: { palier: 1, prochaine: '2027-01-11' } })
   await continuer(page)
   await expect(page.locator('.bar .n')).toHaveText('Leçon')
@@ -929,13 +930,31 @@ test('deux questions manquées : fermée après la première reprise, seule la s
   await expect(page.getByRole('button', { name: /Ni l/ })).toBeVisible()
 })
 
+test('en grand texte, la fin s’ouvre sur son titre, et la liste sous la bande de l’heure', async ({ page }) => {
+  await entrer(page)
+  await page.addStyleTag({ content: ':root{--haut:59px!important}' })
+  await page.getByRole('button', { name: 'Choisir une autre leçon' }).click()
+  const titre = page.getByRole('heading', { name: 'Toutes les leçons', exact: true })
+  await expect(titre).toBeFocused()
+  await expect.poll(async () => Math.round((await titre.boundingBox())!.y)).toBe(71)
+  await ecrire(page, garde([2], { enCours: { 1: { etape: 4, vu: '2027-01-04' } } }))
+  await page.setViewportSize({ width: 360, height: 420 })
+  await page.reload()
+  await page.getByRole('button', { name: /Reprendre où/ }).click()
+  await page.getByRole('button', { name: /Ni l/ }).click()
+  await continuer(page)
+  await expect(page.getByRole('button', { name: "M'arrêter là" })).toBeFocused()
+  expect(await page.locator('.fin').evaluate((e) => [e.scrollHeight > e.clientHeight, e.scrollTop])).toEqual([true, 0])
+})
+
 test('relire une leçon corrigée ne retient que la version lue, avec une fin brève', async ({ page }) => {
   await entrer(page)
   const avant = garde(TOUS, { enCours: {}, lecons: { ...garde(TOUS).lecons, 14: { fait: '2026-12-24', contenu: 1 } } })
   await ecrire(page, avant)
   await page.reload()
   await page.goto('#/seance/14')
-  await expect(page.getByText('Cette leçon a été corrigée ou complétée')).toBeVisible()
+  /* Lisible pour de vrai : sous le titre, et rien par-dessus. */
+  expect(await page.locator('.corrige').evaluate((e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e && r.y >= document.querySelector('.lecon h1')!.getBoundingClientRect().bottom })).toBe(true)
   await auBout(page)
   await expect(page.locator('.app')).toHaveClass(/cine breve/)
   expect(await lire(page)).toEqual({ ...avant, lecons: { ...avant.lecons, 14: { fait: '2026-12-24', contenu: 2 } } })

@@ -44,7 +44,7 @@ h1{font-size:38px}
 .app.cine .view,.app.cine .tabs{opacity:0;pointer-events:none}
 .app.cine .fond{transform:none!important}
 .repli-salle{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 20%,#126a52,#0a4636 60%,#052a21);display:grid;place-items:start center;padding:calc(var(--haut) + 20px) 8% 0}.repli-salle svg{width:84%}
-.view{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:opacity .4s}
+.view{scroll-padding-top:calc(var(--haut) + 12px);flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:opacity .4s}
 .view::-webkit-scrollbar{display:none}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);border-top:1px solid var(--line);padding:8px 6px max(env(safe-area-inset-bottom),8px);transition:opacity .4s}
 .tabs a{display:grid;justify-items:center;gap:3px;min-height:50px;font-size:min(13px,3.6vw);color:var(--soft);align-content:center}
@@ -106,7 +106,7 @@ h1{font-size:38px}
 .body.lecon.avec-lieu>h1{height:auto;color:var(--ink);text-shadow:none;padding:0;margin:26px 0 18px}
 .body p+p{margin-top:15px}
 .lecon .par{font-size:17px;line-height:1.65}
-.lecon h1+.par::first-letter{font:700 58px/.86 "Reem Kufi";float:left;padding:2px 7px 0 0;color:var(--gold-ink)}
+.lecon h1+.par::first-letter,.lecon h1+.corrige+.par::first-letter{font:700 58px/.86 "Reem Kufi";float:left;padding:2px 7px 0 0;color:var(--gold-ink)}
 .foot{position:relative;padding:10px 22px calc(env(safe-area-inset-bottom) + 24px)}
 .enlu{border:22px solid transparent;border-image:var(--bord) 30 round;background:linear-gradient(#06352a,#06352a) padding-box;color:var(--on-deep);padding:8px 8px;margin-bottom:18px;box-shadow:0 26px 50px -22px rgb(0 0 0/.75)}
 .enlu .ar{font-size:34px;text-align:center}/* Safari dessine ces lignes plus bas que leur boîte : sans cette marge, le masque les coupe. */.enlu .ar.mots{padding-bottom:1.2em;margin-bottom:-.35em}.enlu .ar.long{font-size:27px;line-height:2}
@@ -131,10 +131,11 @@ h1{font-size:38px}
 .fin .pied{flex:none;margin-top:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 30px);animation:voile 1.4s 2.2s both}
 @keyframes voile{from{opacity:0}}
 .fin .pied>*{animation:monte 1.3s var(--ease) both;animation-delay:3.1s}
-.fin h1{font-size:min(46px,18vw);margin-bottom:8px}
+.fin h1{font-size:min(46px,18vw);margin-bottom:8px}.fin.suivie h1{font-size:34px}
+.fin .deux{display:flex;flex-wrap:wrap}.fin .deux .btn{flex:1 1 8.5em;width:auto;padding-inline:12px}
 .fin .act{margin:16px 0 20px;animation-delay:3.4s}.fin .act b{display:block;color:var(--glow);font-weight:500}
 .fin .btn,.fin .deux{animation-delay:3.7s}.fin .act+.act{margin-top:-4px}
-.breve .fin .pied{animation:voile .6s .5s both}.breve .fin .pied>*{animation-duration:.7s;animation-delay:.8s}
+.breve .fin .pied{animation:voile .6s .9s both}.breve .fin .pied>*{animation-duration:.7s;animation-delay:1.1s}
 
 /* Prière */
 /* La scène prend ce qui reste une fois le geste, les paroles et les boutons affichés. */
@@ -292,6 +293,6 @@ h1{font-size:38px}
 .reserve{padding:12px 16px;border-radius:14px;background:var(--good-bg);color:var(--ink);font-size:15px}
 .explication h3{font-size:19px;margin-top:22px}.explication ul{display:grid;gap:10px;margin-top:10px}
 .enlu .ar{white-space:pre-line}
-.consigne .lien{display:inline;min-height:0;font-size:inherit;padding:6px 0}
+.consigne.avant{margin-top:-8px}.consigne .lien{font-size:inherit}
 /* Un moment au calme : un temps à la fois, en grand. */
 .temps{padding:22px 20px 26px;text-align:center}.temps h2{font-size:30px;margin-bottom:12px}.temps p:last-child{font-size:19px;line-height:1.5;text-wrap:pretty}
