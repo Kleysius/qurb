@@ -104,7 +104,7 @@ h1{font-size:38px}
 .body>h1{font-size:38px;margin:8px 0 22px}
 .lecon{outline:0}.body:focus-visible{outline:none}
 .lecon>h1{position:relative;height:calc(var(--haut) + 262px);display:flex;align-items:flex-end;justify-content:center;text-align:center;color:var(--on-deep);padding-bottom:30px;margin:0 0 30px;font-size:42px;text-shadow:0 2px 14px rgb(3 20 15/.9)}
-.avec-lieu>h1{height:auto;color:var(--ink);text-shadow:none;padding:0;margin:26px 0 18px}
+.lecon.avec-lieu>h1{height:auto;color:var(--ink);text-shadow:none;padding:0;margin:26px 0 18px}
 .body p+p{margin-top:15px}
 .lecon .par{font-size:17px;line-height:1.65}
 .lecon h1+.par::first-letter{font:700 58px/.86 "Reem Kufi";float:left;padding:2px 7px 0 0;color:var(--gold-ink)}
@@ -258,7 +258,7 @@ button.w{font:inherit;line-height:1.2;border-radius:6px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ros .tr{stroke-dashoffset:0}}
 .block .seg{margin:0}.block .seg+.note,.pray5+.note{margin-top:12px}
 .enlu.suite{margin:18px 0 0}
-.sess:not(.sombre) .bar{background:linear-gradient(180deg,#0e5644 30%,transparent);padding-bottom:26px}.sess:not(.sombre) .avec-lieu+*{position:relative}
+.sess:not(.sombre) .bar{background:linear-gradient(180deg,#0e5644 58%,transparent);padding-bottom:26px}.sess:not(.sombre) .avec-lieu+*{position:relative}
 .priere .nav2{position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,transparent,var(--wall) 22%);padding:22px 22px 12px}
 .contenu-feuille,.defile{scrollbar-width:none}
 :root[data-look=dark] .seg [aria-pressed=true]{background:#1a4a3a;color:var(--ink)}
