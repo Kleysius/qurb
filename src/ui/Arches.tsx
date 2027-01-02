@@ -58,7 +58,7 @@ function Decor({ id }: { id: Rubrique['id'] }) {
 }
 
 /** Une petite arche : la photo du paysage dès que la 3D est prête, son dessin sinon. */
-export function PetiteArche({ id, faits, scene, children }: { id: Rubrique['id']; faits: number; scene?: ScenePaysage | null; children?: ReactNode }) {
+export function PetiteArche({ id, faits, scene }: { id: Rubrique['id']; faits: number; scene?: ScenePaysage | null }) {
   const c = useRef<HTMLCanvasElement>(null)
   const { sombre } = useAppli()
   const [prise, noter] = useState(false)
@@ -66,7 +66,7 @@ export function PetiteArche({ id, faits, scene, children }: { id: Rubrique['id']
   return (
     <span className="arche petite" style={{ clipPath: CONTOURS.petite }}>
       <Decor id={id} />{scene !== undefined && <canvas ref={c} className={prise ? 'prise' : ''} width="200" height="236" />}
-      <Ouvrage id={id} faits={faits} forme="petite" />{children}
+      <Ouvrage id={id} faits={faits} forme="petite" />
     </span>
   )
 }

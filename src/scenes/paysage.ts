@@ -25,7 +25,7 @@ export interface ScenePaysage extends Vue {
 }
 
 export function paysage(canvas: HTMLCanvasElement): ScenePaysage | null {
-  let but: Reglages | null = null, ici: Reglages = [], nuit = 0, avant = 0
+  let but = PAYSAGES.bases, ici: Reglages = [], nuit = 0, avant = 0
   const poser = (gl: WebGL2RenderingContext, u: Parameters<Regler>[1], r: Reglages, w: [number, number]) => {
     gl.uniform4fv(u('H'), r.slice(0, 4)); gl.uniform4fv(u('S'), r.slice(4, 8)); gl.uniform2fv(u('D'), r.slice(8, 10)); gl.uniform3fv(u('C'), r.slice(10))
     gl.uniform1f(u('N'), nuit); gl.uniform2f(u('W'), ...w)
@@ -33,9 +33,9 @@ export function paysage(canvas: HTMLCanvasElement): ScenePaysage | null {
   const v = vue(canvas, PAYSAGE, Math.min(devicePixelRatio || 1, 1.5) * 0.9, (gl, u, t) => {
     suivre()
     /* Le passage d'un paysage à l'autre dure autant sur un appareil lent. */
-    const dt = Math.min(0.2, (t - avant) / 1000), b = but ?? PAYSAGES.bases
+    const dt = Math.min(0.2, (t - avant) / 1000)
     avant = t
-    ici = ici.length ? ici.map((n, i) => amorti(n, b[i]!, calme() ? 1 : 1 - Math.exp(-dt * 3.2))) : b
+    ici = ici.length ? ici.map((n, i) => amorti(n, but[i]!, calme() ? 1 : 1 - Math.exp(-dt * 3.2))) : but
     poser(gl, u, ici, pointeur)
   })
   return v && Object.assign(v, {

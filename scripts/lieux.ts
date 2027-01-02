@@ -5,8 +5,8 @@ import { chromium } from '@playwright/test'
 const adresse = process.argv[2] ?? 'http://localhost:4199/qurb/', dossier = process.argv[3] ?? 'src/lieux'
 const navigateur = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 /* La Kaaba la nuit, Médine le jour : deux heures, comme les autres arches. */
-for (const [lieu, heure, l, h] of [['kaaba', 'dark', 600, 708], ['medine', 'light', 600, 708]] as const) {
-  const p = await navigateur.newPage({ viewport: { width: l, height: h }, deviceScaleFactor: 1, colorScheme: heure })
+for (const [lieu, heure] of [['kaaba', 'dark'], ['medine', 'light']] as const) {
+  const p = await navigateur.newPage({ viewport: { width: 600, height: 708 }, deviceScaleFactor: 1, colorScheme: heure })
   await p.goto(adresse)
   await p.getByRole('button', { name: 'Commencer' }).click()
   await p.getByRole('button', { name: 'Continuer' }).click()
