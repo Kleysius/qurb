@@ -74,9 +74,11 @@ vec3 mur(vec2 p,vec3 rd,float net){
   vec3 bois=mix(vec3(.05,.135,.10),vec3(.022,.05,.04),N);bois*=.8+.5*fbm(p*vec2(5.,22.));
   float bi=mix(1.,smoothstep(.0,.07,abs(rel)),sat(o.y));vec3 nn=normalize(vec3((star(q+vec2(.01,0),.345)-rel)*60.*(1.-bi),(star(q+vec2(0,.01),.345)-rel)*60.*(1.-bi),1.));
   float df=sat(dot(nn,normalize(vec3(-.5,.8,.55))));
-  /* croix incrustées */vec2 k=fract(vec2(p.x,p.y-B-.78))-.5;float cx=min(max(abs(k.x)-.05,abs(k.y)-.17),max(abs(k.y)-.05,abs(k.x)-.17));if(p.y>SP+.35||p.y<B+.5||abs(p.x)>2.3)cx=1.;
+  /* l'entrelacs entre quatre étoiles n'apparaît qu'une fois les quatre allumées : seul, il ferait des croix isolées */
+  float li=0.;vec2 co=vec2(floor(p.x),floor(p.y-B-.78));if(abs(co.x+.5)<2.&&co.y>-.5&&co.y<4.5){int i=int(co.y)*5+int(co.x)+2;li=sat(min(min(L[i],L[i+1]),min(L[i+5],L[i+6])));}
+  vec2 k=fract(vec2(p.x,p.y-B-.78))-.5;float cx=min(max(abs(k.x)-.05,abs(k.y)-.17),max(abs(k.y)-.05,abs(k.x)-.17));if(p.y>SP+.35||p.y<B+.5||abs(p.x)>2.3)cx=1.;
   vec3 c=bois*(amb*(.5+df*1.1))+bois*chaud*gl*.95;
-  c=mix(c,vec3(.80,.53,.18)*(amb*.55+gl*.35),smoothstep(.018,.0,abs(cx))*.85);
+  c=mix(c,vec3(.80,.53,.18)*(amb*.55+gl*.35),smoothstep(.018,.0,abs(cx))*.85*li);
   float fil=smoothstep(.03,.012,abs(o.x-.022));c=mix(c,vec3(.95,.66,.26)*(amb*.7+gl*.42+o.y*.8),fil);
   /* ombre portée de l'arc sur le panneau */c*=mix(.35,1.,smoothstep(0.,-.42,a+max(0.,(p.y-SP)*.03)));
   /* l'ouverture */

@@ -35,7 +35,7 @@ const part = (x: number) => x - Math.floor(x)
 function Ouvrage({ id, faits, forme }: { id: Rubrique['id']; faits: number; forme: Forme }) {
   const [w, h] = FORMES[forme], R = w * 0.47, g = forme === 'grande', e = g ? 8.5 : 5.2
   /* Deux pas irrationnels : chaque lumière de plus tombe dans un vide, sans amas ni rangée. */
-  const lampes = Array.from({ length: faits }, (_, i) => ({ x: w * (0.15 + 0.7 * part(0.25 + i * 0.7549)), y: h * (0.3 + 0.28 * part(0.3 + i * 0.5698)) }))
+  const lampes = Array.from({ length: faits }, (_, i) => ({ x: w * (0.15 + 0.7 * part(0.25 + i * 0.618)), y: h * (0.28 + 0.18 * part(0.3 + i * 0.7549)) }))
   return (
     <svg className="ouvrage" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
       <g transform={`translate(${w / 2} ${w * 0.56})`} fill="none" stroke="url(#trame)" strokeWidth={g ? 1 : 0.7} strokeLinejoin="round">{TRAMES[id].map(([n, k, r]) => <path key={`${k}-${r}`} d={polygone(n, k, R * r)} />)}</g>
@@ -45,6 +45,8 @@ function Ouvrage({ id, faits, forme }: { id: Rubrique['id']; faits: number; form
   )
 }
 
+/** Le sol du dessin, tel que l'éclaire la 3D. */
+const SOLS: Record<Rubrique['id'], string> = { bases: '#a88a55', priere: '#22383a', coeur: '#8a4029', coran: '#2c7f78' }
 const teinte = (id: Rubrique['id'], i: number) => `rgb(${PAYSAGES[id].slice(10 + i * 3, 13 + i * 3).map((n) => Math.round(255 * n ** (1 / 2.2))).join()})`
 /** Le même paysage en dessin fixe, avant la 3D ou sans elle. */
 function Decor({ id }: { id: Rubrique['id'] }) {
@@ -52,7 +54,7 @@ function Decor({ id }: { id: Rubrique['id'] }) {
     <svg className="decor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id={`air-${id}`} x2="0" y2="1"><stop stopColor={teinte(id, 0)} /><stop offset=".56" stopColor={teinte(id, 1)} /></linearGradient></defs>
       <path d="M0 0h100v100H0z" fill={`url(#air-${id})`} />
-      <g fill={id === 'coran' ? '#2c7f78' : teinte(id, 3)}><path d="M0 58c14-5 24-4 38 0s30 4 62-3v45H0z" opacity=".55" /><path d="M0 70c20-10 40-8 58-2s28 5 42 0v32H0z" /></g>
+      <g fill={SOLS[id]}><path d="M0 58c14-5 24-4 38 0s30 4 62-3v45H0z" opacity=".55" /><path d="M0 70c20-10 40-8 58-2s28 5 42 0v32H0z" /></g>
     </svg>
   )
 }

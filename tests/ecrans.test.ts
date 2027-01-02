@@ -24,7 +24,7 @@ const accueil = (etat: Partial<Etat>, auj = '2027-01-20') => rendre(createElemen
 const ouvrir = (n: number, etat: Partial<Etat> = {}, auj = '2027-01-20') => rendre(createElement(Seance, { n, surFin: () => {} }), etat, auj)
 const apprendre = (id?: string, etat: Partial<Etat> = {}) => rendre(createElement(Apprendre, { id, marche: false }), etat, '2027-01-20')
 const moi = (etat: Partial<Etat> = {}) => rendre(createElement(Moi), etat, '2027-01-20')
-const lignes = (h: string) => [...h.matchAll(/<button class="row">(?:<span class="allumee">.*?<span class="lu">Terminée : <\/span><\/span>)?<span><b>([^<]+)<\/b>.*?<span class="go">([^<]+)</g)].map((m) => [m[1], m[2]])
+const lignes = (h: string) => [...h.matchAll(/<button class="row"><span><b>([^<]+)<\/b>.*?<span class="go">([^<]+)</g)].map((m) => [m[1], m[2]])
 const faits = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, { fait: `2027-01-${String(i + 1).padStart(2, '0')}`, contenu: 1 }]))
 const enCours = (n: number, etape: number, fautes?: number[]) => ({ [n]: { etape, vu: '2027-01-20', ...(fautes && { fautes }) } })
 const titre = (n: number) => LECONS[n - 1]!.titre

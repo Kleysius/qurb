@@ -43,46 +43,46 @@
 
 ### 1. Rubriques et conseil
 Fichiers : `contenu/rubriques.ts`, `src/coeur/progression.ts`, `tests/rubriques.test.ts`, `tests/coeur.test.ts`.
-- [ ] `interface Rubrique { id: 'bases' | 'priere' | 'coeur' | 'coran'; nom: string; sous: string; lecons: number[]; vers: string }` et `RUBRIQUES: Rubrique[]`, dans l'ordre conseillé. `vers` : l'adresse où vit la rubrique
-- [ ] Tests : chaque leçon est dans une rubrique et une seule ; chaque rubrique a au moins trois contenus, sourates et gestes compris
-- [ ] `conseil(e: Etat, rubriques: number[][]): { lecon: number; reprise: boolean } | null` : la leçon commencée la plus récente ; sinon la suivante non faite de la rubrique de `derniere`, en revenant au début de cette rubrique ; sinon la première non faite dans l'ordre conseillé ; `null` quand tout est fait
-- [ ] Tests : 1 d'abord ; après 1, 2 ; après 2, 7 ; après 1, 2 et 7, 5 ; après 14 seule, 4 ; une leçon en cours inconnue est ignorée
+- [x] `interface Rubrique { id: 'bases' | 'priere' | 'coeur' | 'coran'; nom: string; sous: string; lecons: number[]; vers: string }` et `RUBRIQUES: Rubrique[]`, dans l'ordre conseillé. `vers` : l'adresse où vit la rubrique
+- [x] Tests : chaque leçon est dans une rubrique et une seule ; chaque rubrique a au moins trois contenus, sourates et gestes compris
+- [x] `conseil(e: Etat, rubriques: number[][]): { lecon: number; reprise: boolean } | null` : la leçon commencée la plus récente ; sinon la suivante non faite de la rubrique de `derniere`, en revenant au début de cette rubrique ; sinon la première non faite dans l'ordre conseillé ; `null` quand tout est fait
+- [x] Tests : 1 d'abord ; après 1, 2 ; après 2, 7 ; après 1, 2 et 7, 5 ; après 14 seule, 4 ; une leçon en cours inconnue est ignorée
 
 ### 2. Favoris
 Fichiers : `src/coeur/etat.ts`, `src/coeur/favoris.ts`, `tests/favoris.test.ts`, `tests/conversion.test.ts`, `tests/etats-v2.json`.
-- [ ] `Etat.favoris?: string[]`, clés `lecon:3`, dans l'ordre d'ajout. `verifier` accepte tout `genre:identifiant` court, refuse le reste et les doublons
-- [ ] `estFavori(e, cle)`, `garderFavori(e, cle, oui: boolean)` : dit ce qu'on veut, jamais « l'inverse »
-- [ ] Tests : états v2 de la version en ligne relus à l'identique ; aller-retour par sauvegarde ; genre inconnu gardé ; abîmé refusé
+- [x] `Etat.favoris?: string[]`, clés `lecon:3`, dans l'ordre d'ajout. `verifier` accepte tout `genre:identifiant` court, refuse le reste et les doublons
+- [x] `estFavori(e, cle)`, `garderFavori(e, cle, oui: boolean)` : dit ce qu'on veut, jamais « l'inverse »
+- [x] Tests : états v2 de la version en ligne relus à l'identique ; aller-retour par sauvegarde ; genre inconnu gardé ; abîmé refusé
 
 ### 3. Navigation
 Fichiers : `src/App.tsx`, `src/ui/app.tsx`, `src/ui/ornements.tsx`, `src/ecrans/Lieu.tsx`, `src/ecrans/Seance.tsx`.
-- [ ] Cinq onglets ; `Appli.retour: string`, l'écran d'où vient la leçon ou le lieu, gardé dessous avec sa hauteur et son clavier
-- [ ] Fermer et « M'arrêter là » y ramènent ; le signet est dans la barre de la leçon, à chaque étape
+- [x] Cinq onglets ; `Appli.retour: string`, l'écran d'où vient la leçon ou le lieu, gardé dessous avec sa hauteur et son clavier
+- [x] Fermer et « M'arrêter là » y ramènent ; le signet est dans la barre de la leçon, à chaque étape
 
 ### 4. Paysage
 Fichiers : `src/scenes/paysage.ts`, `src/scenes/paysageGlsl.ts`, `src/scenes/moteur.ts`.
-- [ ] Relief, désert, mer, ciel, heure : quatre réglages, un par rubrique, passage fondu de l'un à l'autre
-- [ ] `photo(cible: HTMLCanvasElement, …)` : une image fixe tirée du même contexte, sans en ouvrir un second
-- [ ] Mesuré : image suivante en moins de 33 ms sur processeur ralenti quatre fois, avec la finesse adaptée
+- [x] Relief, désert, mer, ciel, heure : quatre réglages, un par rubrique, passage fondu de l'un à l'autre
+- [x] `photo(cible: HTMLCanvasElement, …)` : une image fixe tirée du même contexte, sans en ouvrir un second
+- [x] Mesuré : image suivante en moins de 33 ms sur processeur ralenti quatre fois, avec la finesse adaptée
 
 ### 5. Arches et Apprendre
 Fichiers : `src/ui/Arches.tsx`, `src/ui/Lecons.tsx`, `src/ecrans/Apprendre.tsx`, `src/lieux/*.webp`, `scripts/lieux.ts`, `src/style.css`.
-- [ ] Galerie : une grande arche vivante, une rangée de trois, puis les deux lieux. Chaque arche a sa géométrie et ses lumières
-- [ ] Rubrique : la même arche, réglée autrement, puis ses leçons avec Ouvrir, Reprendre, Relire ou Compléter
-- [ ] Prière : troisième page « Leçons ». Coran : la leçon sur Al-Fatiha, avec Al-Fatiha
+- [x] Galerie : une grande arche vivante, une rangée de trois, puis les deux lieux. Chaque arche a sa géométrie et ses lumières
+- [x] Rubrique : la même arche, réglée autrement, puis ses leçons avec Ouvrir, Reprendre, Relire ou Compléter
+- [x] Prière : troisième page « Leçons ». Coran : la leçon sur Al-Fatiha, avec Al-Fatiha
 
 ### 6. Accueil, Moi, bienvenue
-- [ ] Accueil : carte « Continuer » avec le nom de sa rubrique, prières du jour, puis seulement ce qui est à réviser ou à sauvegarder
-- [ ] Moi : façade d'arches, une par rubrique ; favoris ; leçons terminées
-- [ ] Bienvenue : « L'objectif n'est pas de terminer un programme, mais de se rapprocher d'Allah chaque jour, tout au long de sa vie. »
+- [x] Accueil : carte « Continuer » avec le nom de sa rubrique, prières du jour, puis seulement ce qui est à réviser ou à sauvegarder
+- [x] Moi : façade d'arches, une par rubrique ; favoris ; leçons terminées
+- [x] Bienvenue : « L'objectif n'est pas de terminer un programme, mais de se rapprocher d'Allah chaque jour, tout au long de sa vie. »
 
 ### 7. Lumières de la salle
 Fichiers : `src/scenes/salle.ts`, `src/scenes/glsl.ts`.
-- [ ] Une ouverture éteinte n'est plus dessinée ; la prochaine palpite
-- [ ] Au-delà de 31, les étoiles du cadre s'allument une à une ; vérifié à 0, 1, 14, 31, 45 et 80
+- [x] Une ouverture éteinte n'est plus dessinée ; la prochaine palpite
+- [x] Au-delà de 31, les étoiles du cadre s'allument une à une ; vérifié à 0, 1, 14, 31, 45 et 80
 
 ### 8. Vérifications
-- [ ] Parcours : cinq onglets, favori ajouté et retrouvé, retour au bon écran, rubrique finie, v2 de la version en ligne
-- [ ] Mise à jour sur place depuis la version en ligne ; hors ligne, images des lieux comprises
-- [ ] Captures aux deux tailles, texte agrandi, encoche, sans 3D, animations réduites
-- [ ] Chaîne de relecture, CI locale, contrôles GitHub, version en ligne
+- [x] Parcours : cinq onglets, favori ajouté et retrouvé, retour au bon écran, rubrique finie, v2 de la version en ligne
+- [x] Mise à jour sur place depuis la version en ligne ; hors ligne, images des lieux comprises
+- [x] Captures aux deux tailles, texte agrandi, encoche, sans 3D, animations réduites
+- [x] Chaîne de relecture, CI locale, contrôles GitHub, version en ligne

@@ -7,17 +7,17 @@ import { aller, useAppli } from './app.tsx'
 import { Etoile } from './ornements.tsx'
 
 export const Ligne = ({ titre, sous, action, vers, children }: { titre: string; sous: string; action: string; vers: string; children?: ReactNode }) => (
-  <button className="row" onClick={() => aller(vers)}>{children}<span><b>{titre}</b><small>{sous}</small></span><span className="go">{action}</span></button>
+  <button className="row" onClick={() => aller(vers)}><span><b>{titre}</b>{sous && <small>{sous}</small>}</span>{children}<span className="go">{action}</span></button>
 )
 
 /** Ce que fait un appui sur une leçon, selon où il en est. */
 const gesteSur = (e: Etat, n: number) => (e.enCours[n] ? 'Reprendre' : entiere(e, n) ? 'Relire' : e.lecons[n] ? 'Compléter' : 'Ouvrir')
 
-/** Des leçons à ouvrir. Une étoile brille devant celles qui sont terminées ; les autres n'ont rien. `sous` remplace le résumé. */
+/** Des leçons à ouvrir. Une étoile brille sur celles qui sont terminées ; les autres n'ont rien. `sous` remplace le résumé. */
 export function Lecons({ liste, sous, gardees }: { liste: number[]; sous?(n: number): string; gardees?: boolean }) {
   const { etat } = useAppli()
   return <>{liste.map((n) => { const l = LECONS[n - 1]!; return (
-    <Ligne key={n} titre={l.titre} sous={sous?.(n) ?? l.resume} action={gesteSur(etat, n)} vers={`seance/${n}`}>{!gardees && etat.lecons[n] && <span className="allumee"><Etoile /><span className="lu">Terminée : </span></span>}</Ligne>
+    <Ligne key={n} titre={l.titre} sous={sous?.(n) ?? l.resume} action={gesteSur(etat, n)} vers={`seance/${n}`}>{!gardees && etat.lecons[n] && <span className="allumee"><Etoile /><span className="lu">Terminée. </span></span>}</Ligne>
   ) })}</>
 }
 

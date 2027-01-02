@@ -1082,7 +1082,7 @@ test('une leçon finie depuis sa rubrique y ramène, avec son étoile', async ({
   await auBout(page)
   await quitter(page, "M'arrêter là")
   await expect(page.getByRole('heading', { name: 'Les bases' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Terminée : Il est tout proche.*Relire$/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Il est tout proche.*Terminée\. Relire$/ })).toBeVisible()
   await expect(page.locator('.allumee')).toHaveCount(1)
 })
 
@@ -1218,4 +1218,16 @@ test('un appui fait à l’arrivée de la fin et traité plus tard ne la travers
   await fin.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByRole('dialog', { name: "Leçon : L'intention d'abord" })).toBeVisible()
   await contexte.close()
+})
+
+test('sur un petit écran, le haut de la bienvenue reste lisible', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 420 })
+  await page.goto('')
+  for (const [titre, suivant] of [['Qurb, la proximité', 'Commencer'], ['Garde-la sur ton téléphone', 'Continuer'], ['Ce que tu vas lire', /entrer/]] as const) {
+    const ecran = page.getByRole('main', { name: 'Bienvenue' })
+    await expect(page.getByRole('heading', { name: titre })).toBeVisible()
+    await ecran.evaluate((e) => e.scrollTo(0, 0))
+    expect((await ecran.locator('> *').first().boundingBox())!.y).toBeGreaterThanOrEqual(0)
+    await page.getByRole('button', { name: suivant }).click()
+  }
 })

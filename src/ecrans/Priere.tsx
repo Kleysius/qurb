@@ -10,7 +10,8 @@ import { allumees, Lecons } from '../ui/Lecons.tsx'
 const PAGES = [['priere/lecons', 'Leçons'], ['priere/ablutions', 'Les ablutions'], ['priere', "Une rak'a"]] as const
 /** Les leçons, puis deux suites de gestes, l'une avant l'autre : se laver, prier. */
 export type PagePriere = (typeof PAGES)[number][0]
-const Choix = ({ page }: { page: PagePriere }) => <nav className="choix" aria-label="La prière">{PAGES.map(([c, nom]) => <a key={c} href={`#/${c}`} aria-current={c === page ? 'page' : undefined}>{nom}</a>)}</nav>
+/** Une seule ligne, qui défile en grand texte : elle ne doit pas cacher le geste. */
+const Choix = ({ page }: { page: PagePriere }) => <nav className="choix" aria-label="La prière" ref={(n) => n?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })}>{PAGES.map(([c, nom]) => <a key={c} href={`#/${c}`} aria-current={c === page ? 'page' : undefined}>{nom}</a>)}</nav>
 
 function LeconsDePriere({ marche }: { marche: boolean }) {
   const { etat } = useAppli()

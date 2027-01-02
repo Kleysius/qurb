@@ -33,7 +33,7 @@ function Sourate({ n, memoire }: { n: number; memoire: boolean }) {
         <div className="seg" role="group" aria-label="Sourate">{SOURATES.map((x) => <button key={x.n} aria-pressed={x.n === n} onClick={() => aller(`coran/${x.n}${memoire ? '/memoriser' : ''}`, true)}>{x.nom}</button>)}</div>
         <div className="seg" role="group" aria-label="Façon de lire"><button aria-pressed={!memoire} onClick={() => aller(`coran/${n}`, true)}>Lire</button><button aria-pressed={memoire} onClick={() => aller(`coran/${n}/memoriser`, true)}>Mémoriser</button></div>
         {memoire && <><div className="seg" role="group" aria-label="Mots cachés">{VOILES.map((t, k) => <button key={t} aria-pressed={voile === k} onClick={() => voiler(k as Voile)}>{t}</button>)}</div><p className="note marge">Récite, puis touche un mot caché pour vérifier. L'écoute répète chaque verset trois fois.</p></>}
-        {!memoire && leconsSur(n).length > 0 && <section className="block sur" aria-label="Leçon sur cette sourate"><Lecons liste={leconsSur(n)} /></section>}
+        {!memoire && leconsSur(n).length > 0 && <section className="block sur" aria-label="Leçon sur cette sourate"><Lecons liste={leconsSur(n)} sous={() => ''} /></section>}
         <div className={courant > 0 ? 'lit' : ''}>{versets.map((k) => (
           <article key={`${k}-${v}`} className={`verse ${courant === k ? 'on' : ''}`}>
             <div className="tete"><button className="rosn" aria-label={`Écouter le verset ${k}`} onClick={() => { partir(k); lire([k]) }}><Etoile />{chiffres.format(k)}</button><p className="ar" lang="ar" tabIndex={-1}><Mots s={n} v={k} voile={v} /></p></div>
