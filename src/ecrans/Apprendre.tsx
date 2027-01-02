@@ -26,8 +26,9 @@ export function Apprendre({ id, marche }: { id: string | undefined; marche: bool
     vue?.scrollTo(0, ouverte ? 0 : a.haut)
     page.current!.querySelector<HTMLElement>(ouverte ? 'h1' : `[href="#/${a.ouverte!.vers}"]`)?.focus({ preventScroll: true })
   }, [ouverte])
-  /* Le lien suivi depuis l'accueil a disparu avec lui : le clavier repart du titre. */
-  useLayoutEffect(() => { if (document.activeElement === document.body) page.current!.querySelector('h1')!.focus({ preventScroll: true }) }, [])
+  /* Le lien suivi depuis l'accueil a disparu avec lui : le clavier repart du titre.
+     Safari donne alors le focus à la page entière, les autres à rien. */
+  useLayoutEffect(() => { if (!document.activeElement?.matches('a')) page.current!.querySelector('h1')!.focus({ preventScroll: true }) }, [])
   return (
     <div className="apprendre" ref={page}>
       <header>{ouverte ? <a className="revenir" href="#/apprendre"><ICONES.retour />Toutes les rubriques</a> : <h1 tabIndex={-1}>Apprendre</h1>}</header>

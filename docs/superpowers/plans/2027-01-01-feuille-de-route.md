@@ -52,12 +52,12 @@ Les sept leçons déjà construites (8 à 14), leurs gestes en 3D, la correction
 - **Risque** : les données du téléphone. Essai avec de vraies données de la version en ligne avant toute fusion.
 
 ### PR 3. Accueil et Apprendre
-- [ ] Cinq onglets : Accueil, Apprendre, Prière, Coran, Moi ; chaque leçon à un seul endroit
-- [ ] Accueil : une carte « Continuer », avec un ordre conseillé quand une rubrique est finie ; lieux en 3D déplacés dans Apprendre
-- [ ] Apprendre : galerie d'arches, rubriques d'au moins trois contenus, leçons terminées visibles
-- [ ] Favoris, depuis chaque leçon, retrouvés dans Moi
-- [ ] Lumières : seules les étoiles allumées sont dessinées, la salle s'enrichit au-delà de 31, façade de Moi refaite
-- [ ] La phrase de l'application à la première ouverture
+- [x] Cinq onglets : Accueil, Apprendre, Prière, Coran, Moi ; chaque leçon à un seul endroit
+- [x] Accueil : une carte « Continuer », avec un ordre conseillé quand une rubrique est finie ; lieux en 3D déplacés dans Apprendre
+- [x] Apprendre : galerie d'arches, rubriques d'au moins trois contenus, leçons terminées visibles
+- [x] Favoris, depuis chaque leçon, retrouvés dans Moi
+- [x] Lumières : seules les étoiles allumées sont dessinées, la salle s'enrichit au-delà de 31, façade de Moi refaite
+- [x] La phrase de l'application à la première ouverture
 - **Après cette PR** : essai par l'utilisateur final sur son iPhone, fluidité de la 3D comprise. Ses remarques passent avant la suite.
 
 ## Étape 2. Les premiers récits
