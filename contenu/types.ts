@@ -9,22 +9,25 @@ export type Pratique = (Exercice & (
   | { type: 'ablutions'; etapes: number[]; deTete?: true }
   /** Les étapes sont écrites dans le bon ordre ; l'écran les mélange. */
   | { type: 'ordonner'; etapes: string[]; source: Ref }
+  /** Un moment au calme, un temps après l'autre. */
+  | { type: 'moment'; temps: { titre: string; texte: string; appui: Ref }[] }
 ))
   /** Une suite de questions. Le titre précède leur numéro. */
   | { type: 'situations'; titre: string; questions: Question[] }
-  /** Une question sur chacun de ces jours. */
-  | { type: 'halte'; titre: string; jours: number[] }
-export interface Jour {
+export interface Lecon {
+  /** Identifiant gardé sur le téléphone, et place dans l'ordre conseillé. Jamais affiché. */
   n: number
   titre: string
-  /** Augmente à chaque correction de fond : une journée déjà lue le signale. */
+  /** Augmente à chaque correction de fond : une leçon déjà lue le signale. */
   version: number
   resume: string
   /** Commentaire de Qurb. Chaque paragraphe désigne le texte qui le soutient. */
-  lecon: { texte: string; appui: Ref }[]
+  commentaire: { texte: string; appui: Ref }[]
   lieu?: 'kaaba'
   source: Ref
   pratique: Pratique
+  /** La leçon qui enseigne ce que la pratique demande de savoir. */
+  avant?: number
   questions: [Question, Question]
   action: string
 }

@@ -34,7 +34,7 @@ Plus de jours, de compte à rebours, de retard ni de pression. Une bibliothèque
 | **La vie du Prophète ﷺ** | Récits | 0 | 12 |
 | **Les prophètes** | Adam, Nouh, Ibrahim, Ismaïl, Youssouf, Moussa, Haroun, Dawoud, Souleymane, Younous, Zakariya, Yahya, Issa | 0 | 13 au plus, en 10 récits |
 
-« Histoire » est comprise comme la vie du Prophète ﷺ et celle des prophètes. Ce qui a suivi n'a pas de source choisie : à lui confirmer.
+« Histoire » est comprise comme la vie du Prophète ﷺ et celle des prophètes. Confirmé le 2 janvier 2027 : « déjà les prophètes, la suite on verra ».
 
 Environ 80 contenus à écrire, plus 30 textes du jour et 15 de Ramadan, contre 351 leçons. Une rubrique n'apparaît qu'avec au moins trois contenus, puis grandit. « Au réveil » manque parmi les invocations, aucun texte admis n'ayant été trouvé.
 
@@ -111,10 +111,11 @@ Essai visuel : `maquette/nouvelle-formule.png`.
 
 Une collection de saison, qui apparaît quand il la déclare : 15 textes courts pour commencer, au format du texte du jour, une page de règles et d'exemptions, un suivi libre de sa lecture du Coran. Aucun retard non plus : tous restent ouverts. La source des règles du jeûne reste à choisir ; sans elle, l'application montre seulement ce que disent le Coran et les hadiths.
 
-## 9. Points à trancher
+## 9. Points tranchés le 2 janvier 2027
 
-1. **Horaires de prière.** Sa liste les cite, alors qu'ils avaient été écartés. Possibles sans notification ni serveur : calculés sur le téléphone, à partir d'une ville ou d'une position qui n'en sort pas. Ils dépendent d'une méthode de calcul, qui est un choix religieux à lui demander.
-2. Ce qu'il récite assis à la fin de sa prière, avant d'écrire la suite des leçons de prière.
+1. **Horaires de prière.** Sa liste les cite, alors qu'ils avaient été écartés. Possibles sans notification ni serveur : calculés sur le téléphone, à partir d'une ville ou d'une position qui n'en sort pas. Ils dépendent d'une méthode de calcul, qui est un choix religieux à lui demander. **Réponse : oui, à titre informatif.** La méthode sera proposée avec une valeur par défaut et affichée.
+2. Ce qu'il récite assis à la fin de sa prière. **Réponse : question pas comprise, et il ne veut pas que ce soit compliqué.** On montre une seule formule, la mieux établie, avec sa source.
+3. Ramadan. **Réponse : oui, il le fera.** Ses attentes sont inconnues, il demandera.
 
 Non prévus, et non promis à l'écran : examens, certificats, niveaux, badges, statistiques, cours d'arabe, calendrier des jeûnes, journal.
 

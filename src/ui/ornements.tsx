@@ -77,7 +77,7 @@ export const Degrades = () => (
 
 const trait = (d: ReactNode) => () => <svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>
 export const ICONES = {
-  jour: trait(<path d={etoile(12, 12, 10.5)} />),
+  accueil: trait(<path d={etoile(12, 12, 10.5)} />),
   priere: trait(<path d="M4 21V11c0-4 5-5.500 8-9 3 3.500 8 5 8 9v10zM9 21v-6c0-1.500 1.800-2 3-3.500 1.200 1.500 3 2 3 3.500v6" />),
   coran: trait(<path d="M12 6C9.500 4 6 3.500 2.500 4v14c3.500-.5 7 0 9.500 2 2.500-2 6-2.500 9.500-2V4C18 3.500 14.500 4 12 6zM12 6v14" />),
   moi: trait(<><circle cx="12" cy="8" r="4.500" /><path d="M3.500 21c.8-4.500 4.200-6.500 8.500-6.500s7.700 2 8.500 6.500z" /></>),

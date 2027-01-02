@@ -32,15 +32,15 @@ describe('sauvegarde', () => {
     await expect(importer(t.slice(0, t.length - 20))).rejects.toMatchObject({ code: 'illisible' })
   })
   it('refuse une version plus récente', async () => {
-    await expect(importer(await abime((d) => { d.version = 2 }))).rejects.toMatchObject({ code: 'version' })
+    await expect(importer(await abime((d) => { d.version = 3 }))).rejects.toMatchObject({ code: 'version' })
   })
   it.each([
-    ['date', (d: any) => { d.jours[1].fait = 'hier' }],
-    ['numéro de jour', (d: any) => { d.jours.abc = d.jours[1] }],
+    ['date', (d: any) => { d.lecons[1].fait = 'hier' }],
+    ['numéro de leçon', (d: any) => { d.lecons.abc = d.lecons[1] }],
     ['prières', (d: any) => { d.prieres['2027-01-02'] = 'oui' }],
     ['palier', (d: any) => { d.revisions['112'].palier = 99 }],
     ['thème', (d: any) => { d.reglages.theme = '<b>' }],
-    ['champ absent', (d: any) => { delete d.jours }],
+    ['champ absent', (d: any) => { delete d.lecons }],
   ])('refuse un champ abîmé : %s', async (_n, f) => {
     await expect(importer(await abime(f))).rejects.toMatchObject({ code: 'illisible' })
   })

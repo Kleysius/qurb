@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { JOURS } from '../contenu/jours.ts'
+import { LECONS } from '../contenu/lecons.ts'
 import { ErreurSauvegarde, etatInitial, type Etat } from './coeur/etat.ts'
-import { nombreFaits, situation } from './coeur/progression.ts'
+import { conseil, nombreFaits } from './coeur/progression.ts'
 import { lire, modifier, remplacer } from './coeur/stockage.ts'
-import { Aujourdhui } from './ecrans/Aujourdhui.tsx'
+import { Accueil } from './ecrans/Accueil.tsx'
 import { Bienvenue } from './ecrans/Bienvenue.tsx'
 import { Coran } from './ecrans/Coran.tsx'
 import { Kaaba } from './ecrans/Kaaba.tsx'
@@ -18,7 +18,7 @@ import { aller, FournirAppli, revenirAuDepart, useAujourdhui, useChemin, useSomb
 import { Arche, Degrades, ICONES } from './ui/ornements.tsx'
 import { Restaurer } from './ui/Sauvegarde.tsx'
 
-const ONGLETS = [['', "Aujourd'hui", ICONES.jour], ['priere', 'Prière', ICONES.priere], ['coran', 'Coran', ICONES.coran], ['moi', 'Moi', ICONES.moi]] as const
+const ONGLETS = [['', 'Accueil', ICONES.accueil], ['priere', 'Prière', ICONES.priere], ['coran', 'Coran', ICONES.coran], ['moi', 'Moi', ICONES.moi]] as const
 
 /** Données illisibles : on ne les efface jamais sans que ce soit choisi. */
 function Panne({ code, surFait }: { code: string; surFait(e: Etat): void }) {
@@ -43,7 +43,7 @@ export function App() {
   const [etat, poser] = useState<Etat | null>(null)
   const [panne, signaler] = useState('')
   const [message, dire] = useState('')
-  const [cine, filmer] = useState(0)
+  const [cine, filmer] = useState<'' | 'longue' | 'breve'>('')
   const [hall, tenir] = useState<Salle | null>(null)
   const [enHaut, monter] = useState(true)
   const vue = useRef<HTMLDivElement>(null), fond = useRef<HTMLDivElement>(null)
@@ -59,15 +59,14 @@ export function App() {
   const { needRefresh: [nouvelle], updateServiceWorker } = useRegisterSW()
 
   const [page = '', a1, a2] = chemin.split('/')
-  const s = etat && situation(etat, auj, JOURS.length)
   const n = page === 'seance' ? Number(a1) : 0
-  const permise = !!etat && !!s && !!JOURS[n - 1] && (!!etat.jours[n] || (s.type === 'seance' && s.jour === n))
+  const existe = !!LECONS[n - 1]
   const onglet = page === 'priere' || page === 'coran' || page === 'moi' ? page : ''
-  const dessus = (page === 'seance' && permise) || page === 'kaaba' || page === 'medine'
+  const dessus = (page === 'seance' && existe) || page === 'kaaba' || page === 'medine'
   const salleVisible = !dessus && onglet === '' && enHaut
 
-  useEffect(() => { if (etat?.accueilVu && page === 'seance' && !permise) aller('', true) }, [etat, page, permise])
-  useEffect(() => { filmer(0); dire('') }, [chemin])
+  useEffect(() => { if (etat?.accueilVu && page === 'seance' && !existe) aller('', true) }, [etat, page, existe])
+  useEffect(() => { filmer(''); dire('') }, [chemin])
   const etaitDessus = useRef(false)
   useEffect(() => { if (etaitDessus.current && !dessus) revenirAuDepart(vue.current); etaitDessus.current = dessus }, [dessus])
   useEffect(() => { vue.current?.scrollTo(0, 0); monter(true); if (fond.current) fond.current.style.transform = '' }, [onglet])
@@ -75,10 +74,11 @@ export function App() {
   const laver = onglet === 'priere' && a1 === 'ablutions', lavait = useRef(laver)
   useEffect(() => { if (lavait.current === laver) return; lavait.current = laver; if (onglet !== 'priere') return; vue.current?.scrollTo(0, 0); vue.current?.querySelector<HTMLElement>('.choix [aria-current]')?.focus({ preventScroll: true }) }, [laver])
   useEffect(() => { if (!message) return; const m = setTimeout(() => dire(''), 5000); return () => clearTimeout(m) }, [message])
-  const faits = etat ? nombreFaits(etat) : 0, prochain = s?.type === 'seance' ? s.jour - 1 : -1
-  useEffect(() => { hall?.regler({ faits, jour: prochain, nuit: sombre }) }, [hall, faits, prochain, sombre])
+  /* L'étoile de la prochaine leçon palpite, tant qu'il en reste une. */
+  const faits = etat ? nombreFaits(etat) : 0, prochain = etat && conseil(etat, LECONS.length) ? faits : -1
+  useEffect(() => { hall?.regler({ faits, prochain, nuit: sombre }) }, [hall, faits, prochain, sombre])
   useEffect(() => { if (hall && salleVisible && etat) hall.entree() }, [hall, salleVisible && !!etat, onglet])
-  useEffect(() => { if (cine) hall?.fin(cine - 1) }, [cine, hall])
+  useEffect(() => { if (cine) hall?.fin(Math.min(faits, 31) - 1, cine === 'breve') }, [cine, hall])
 
   if (panne) return <div className="app"><Panne code={panne} surFait={(e) => { charge.current = true; poser(e); signaler('') }} /></div>
   if (!etat) return <div className="app" />
@@ -87,17 +87,17 @@ export function App() {
   return (
     <FournirAppli value={appli}>
       <Degrades />
-      <div className={`app ${salleVisible || cine || !etat.accueilVu ? 'hall' : ''} ${cine ? 'cine' : ''}`}>
+      <div className={`app ${salleVisible || cine || !etat.accueilVu ? 'hall' : ''} ${cine && `cine ${cine}`}`}>
         <div className="fond" ref={fond}><Scene className="toile" creer={salle} surScene={tenir} marche={salleVisible || !!cine} repli={<div className="repli-salle"><Arche faits={faits} courante sombre={sombre} /></div>} /></div>
         {!etat.accueilVu ? <Bienvenue /> : <>
           <main className="view" ref={vue} tabIndex={-1} inert={dessus} onScroll={(e) => { if (onglet) return; const y = e.currentTarget.scrollTop; if (fond.current) fond.current.style.transform = `translateY(${-y * 0.45}px)`; monter(y < e.currentTarget.clientHeight) }}>
-            {onglet === '' && <Aujourdhui />}
+            {onglet === '' && <Accueil />}
             {onglet === 'priere' && !dessus && <Priere key={a1} laver={a1 === 'ablutions'} />}
             {onglet === 'coran' && <Coran n={Number(a1 ?? 1)} memoire={a2 === 'memoriser'} />}
             {onglet === 'moi' && <Moi />}
           </main>
           <nav className="tabs" aria-label="Rubriques" inert={dessus}>{ONGLETS.map(([c, nom, Icone]) => <a key={c} href={`#/${c}`} aria-current={c === onglet ? 'page' : undefined}><Icone />{nom}</a>)}</nav>
-          {page === 'seance' && permise && <Seance key={`${n}-${a2}`} n={n} courte={a2 === 'courte'} surFin={filmer} />}
+          {page === 'seance' && existe && <Seance key={n} n={n} surFin={(breve) => filmer(breve ? 'breve' : 'longue')} />}
           {page === 'kaaba' && <Kaaba />}
           {page === 'medine' && <Medine />}
         </>}

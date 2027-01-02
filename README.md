@@ -1,6 +1,6 @@
 # Qurb
 
-Dix minutes par jour pour se rapprocher d'Allah : une leçon, un texte, un peu de pratique. Application web installable sur iPhone et Android, utilisable hors ligne.
+Pour se rapprocher d'Allah, à son rythme : des leçons à ouvrir dans n'importe quel ordre, leurs textes sources, un peu de pratique. Application web installable sur iPhone et Android, utilisable hors ligne.
 
 - Aucun compte, aucun traceur, aucune notification : la progression reste sur le téléphone.
 - Les leçons sont rédigées avec une IA à partir du texte affiché. Aucun imam ne les a relues.

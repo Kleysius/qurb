@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { ETAPES, lumieres } from '../../contenu/etapes.ts'
 import { coran } from '../../contenu/index.ts'
-import { JOURS } from '../../contenu/jours.ts'
+import { LECONS } from '../../contenu/lecons.ts'
 import { SOURATES } from '../../contenu/sourates.ts'
 import { RECITATEURS, type Recitateur } from '../coeur/audio.ts'
 import type { Etat } from '../coeur/etat.ts'
@@ -32,14 +31,14 @@ export function Moi() {
   const restaure = (e: Etat) => { poser(e); dire('Ta progression est revenue.') }
   return (
     <>
-      <section className="facade"><h1>{n === 0 ? 'Ta première lumière' : `${n} lumière${n > 1 ? 's' : ''}`}</h1><p>{n === 0 ? 'Elle s’allumera à la fin de ta première séance.' : 'Une par journée terminée. Aucune date limite.'}</p>
-        {[0, 4, 8].map((e) => <div className="etage" key={e}>{ETAPES.slice(e, e + 4).map(([nom], k) => <figure key={nom}><Arche faits={lumieres(n, e + k)} courante={e + k === 0} sombre={sombre} /><figcaption>{nom}</figcaption></figure>)}</div>)}
+      <section className="facade"><h1>{n === 0 ? 'Ta première lumière' : `${n} lumière${n > 1 ? 's' : ''}`}</h1><p>{n === 0 ? 'Elle s’allumera à la fin de ta première leçon.' : 'Une par leçon terminée.'}</p>
+        <div className="etage"><Arche faits={n} courante sombre={sombre} /></div>
       </section>
       {!stockageDurable() && <section className="block"><p className="avis">Ce navigateur refuse de garder des données : ta progression disparaîtra à la fermeture. Quitte la navigation privée, ou fais une sauvegarde.</p></section>}
-      <section className="block"><h2>Tes journées</h2>
-        {n === 0 && <p className="note">Chaque journée terminée se retrouve ici, pour la relire quand tu veux.</p>}
-        {JOURS.filter((j) => etat.jours[j.n]).map((j) => { const f = etat.jours[j.n]!; return (
-          <button className="row" key={j.n} onClick={() => aller(`seance/${j.n}`)}><span><b>{j.n}. {j.titre}</b><small>{f.contenu < j.version ? 'Corrigée depuis ta lecture' : `${date.format(new Date(`${f.fait}T12:00:00`))}${f.courte ? ', version courte' : ''}`}</small></span><span className="go">{f.courte ? 'Compléter' : 'Relire'}</span></button>
+      <section className="block"><h2>Tes leçons terminées</h2>
+        {n === 0 && <p className="note">Chaque leçon terminée se retrouve ici, pour la relire quand tu veux.</p>}
+        {LECONS.filter((l) => etat.lecons[l.n]).map((l) => { const f = etat.lecons[l.n]!; return (
+          <button className="row" key={l.n} onClick={() => aller(`seance/${l.n}`)}><span><b>{l.titre}</b><small>{f.contenu < l.version ? 'Corrigée ou complétée depuis' : date.format(new Date(`${f.fait}T12:00:00`))}</small></span><span className="go">{f.courte ? 'Compléter' : 'Relire'}</span></button>
         ) })}
       </section>
       {SOURATES.some((s) => etat.revisions[s.n]) && <section className="block"><h2>Ce que tu retiens</h2>
@@ -47,7 +46,7 @@ export function Moi() {
       </section>}
       <section className="block"><h2>Ta progression</h2>
         <p className="note">Tout reste sur ce téléphone. Si tu effaces l'application, elle part avec : garde une copie.</p>
-        <button className="row" onClick={() => ouvrir(true)}><span><b>Sauvegarder</b><small>{etat.seancesSauvees ? `Dernière copie : ${etat.seancesSauvees} journée${etat.seancesSauvees > 1 ? 's' : ''}` : 'Aucune copie pour le moment'}</small></span></button>
+        <button className="row" onClick={() => ouvrir(true)}><span><b>Sauvegarder</b><small>{etat.seancesSauvees ? `Dernière copie : ${etat.seancesSauvees} leçon${etat.seancesSauvees > 1 ? 's' : ''}` : 'Aucune copie pour le moment'}</small></span></button>
         <Restaurer actuels={n} surFait={restaure}>Restaurer</Restaurer>
       </section>
       <section className="block"><h2>Apparence</h2><ChoixTheme /></section>

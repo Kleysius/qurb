@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { JOURS } from '../../contenu/jours.ts'
+import { LECONS } from '../../contenu/lecons.ts'
 import { nomCourt, RESERVES, texteDe } from '../../contenu/index.ts'
 import type { Ref } from '../../contenu/types.ts'
 import { ICONES } from './ornements.tsx'
 
-const EXPLIQUES = new Set(JOURS.map((j) => texteDe(j.source).cle))
+const EXPLIQUES = new Set(LECONS.map((l) => texteDe(l.source).cle))
 
 export function Feuille({ titre, fermer, children }: { titre: string; fermer(): void; children: ReactNode }) {
   const d = useRef<HTMLDialogElement>(null)

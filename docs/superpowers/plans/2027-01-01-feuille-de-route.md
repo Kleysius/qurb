@@ -28,7 +28,7 @@ Conception : `docs/superpowers/specs/2027-01-01-qurb-nouvelle-formule.md`. Ce fi
 | 4. La prière entière | 8 à 10 | Il prie du début à la fin |
 | 5. Le Coran entier | 11 et 12 | 114 sourates à lire et écouter, 9 textes à mémoriser |
 | 6. Les rubriques grandissent | 13 à 21 | Invocations, récits, prophètes, bases, cœur |
-| 7. Finition | 22 et 23 | Horaires s'il les veut, contrôle d'ensemble |
+| 7. Finition | 22 et 23 | Horaires à titre informatif, contrôle d'ensemble |
 
 **Une seule date : Ramadan, prêt le 31 janvier 2027.** Si la PR 7 n'est pas commencée le 20 janvier, les PR 6 et 7 passent devant tout le reste.
 
@@ -42,13 +42,13 @@ Les sept leçons déjà construites (8 à 14), leurs gestes en 3D, la correction
 - [x] Conception et feuille de route ajoutées au dépôt
 
 ### PR 2. Tout s'ouvre
-- [ ] Plus de verrou ni de « une leçon par jour » ; plusieurs leçons en cours, chacune reprend où elle en était
-- [ ] Progression : journées faites converties en leçons terminées, avec leur date, sans perte ; limite de 365 retirée ; version courte retirée, celles déjà faites comptées comme terminées
-- [ ] Toutes les phrases liées à un jour ou à un ordre reprises : leçons, prière, fin de séance, accueil, bienvenue, Moi, réserves, description de l'application
-- [ ] Pratiques qui se suivent (Al-Ikhlas, ablutions de mémoire) utilisables dans n'importe quel ordre
-- [ ] La halte devient une leçon du cœur avec une nouvelle pratique ; la question de révision porte sur ce qu'il a réellement fait, et peut se passer ; une question manquée plusieurs fois ne bloque pas les autres
-- [ ] Une question manquée revient même si la leçon a été fermée avant la fin
-- [ ] Fin de leçon : la suivante proposée, s'arrêter aussi simple ; animation brève dès la deuxième leçon de la journée
+- [x] Plus de verrou ni de « une leçon par jour » ; plusieurs leçons en cours, chacune reprend où elle en était
+- [x] Progression : journées faites converties en leçons terminées, avec leur date, sans perte ; limite de 365 retirée ; version courte retirée, celles déjà faites comptées comme terminées
+- [x] Toutes les phrases liées à un jour ou à un ordre reprises : leçons, prière, fin de séance, accueil, bienvenue, Moi, réserves, description de l'application
+- [x] Pratiques qui se suivent (Al-Ikhlas, ablutions de mémoire) utilisables dans n'importe quel ordre
+- [x] La halte devient une leçon du cœur avec une nouvelle pratique ; la question de révision porte sur ce qu'il a réellement fait, et peut se passer ; une question manquée plusieurs fois ne bloque pas les autres
+- [x] Une question manquée revient même si la leçon a été fermée avant la fin
+- [x] Fin de leçon : la suivante proposée, s'arrêter aussi simple ; animation brève dès la deuxième leçon de la journée
 - **Risque** : les données du téléphone. Essai avec de vraies données de la version en ligne avant toute fusion.
 
 ### PR 3. Accueil et Apprendre
@@ -80,13 +80,14 @@ Les sept leçons déjà construites (8 à 14), leurs gestes en 3D, la correction
 - [ ] Facultatif, sans accumulation ; textes lus retrouvés dans Moi
 
 ### PR 7. La collection Ramadan
+*Confirmée le 2 janvier 2027 : l'utilisateur final fera Ramadan. Ses attentes précises ne sont pas connues, il demandera.*
 - [ ] Apparaît quand il la déclare ; 15 textes bien contrôlés, dix dernières nuits comprises ; le texte de Ramadan remplace celui du jour
 - [ ] Règles et exemptions avec une source vérifiée ; sinon, page « Ce que disent les textes », renvoi à un imam et à un médecin
 - [ ] Suivi libre de sa lecture du Coran, dans le livre de son choix
 
 ## Étape 4. La prière entière
 
-*Attend une réponse de l'utilisateur final : ce qu'il récite assis en fin de prière, et qui le lui a appris.*
+*Demandé le 2 janvier 2027 ce qu'il récite assis en fin de prière : la question n'a pas été comprise, et il veut que cela reste simple. On ne la repose pas. On montre une seule formule, la mieux établie dans les sources, avec sa référence, et une ligne dit que d'autres formules authentiques existent.*
 
 ### PR 8. Finir sa prière
 - [ ] Exercice de paroles : écouter si une voix vérifiée existe, répéter, masquer
@@ -132,7 +133,8 @@ Ordre à revoir avec lui selon ce qu'il aime : l'application ne mesure rien, il 
 
 ## Étape 7. Finition
 
-### PR 22. Les horaires, seulement s'il les veut
+### PR 22. Les horaires, à titre informatif
+*Confirmés le 2 janvier 2027, à titre informatif.*
 - [ ] Sur le téléphone, ville choisie ou position, rien n'en sort ; aucune notification
 - [ ] Méthode de calcul choisie par lui, affichée ; rappel que sa mosquée fait foi
 - [ ] Comparaison avec des horaires publiés, sur plusieurs dates
@@ -153,10 +155,10 @@ Ordre à revoir avec lui selon ce qu'il aime : l'application ne mesure rien, il 
 | Cinq minutes ou une heure | 2, 3 |
 | Le Coran : sourates, versets, explications | 11, 12, 21 |
 | Les bases : croyance, piliers | 3, 19 |
-| Les bases : histoire | 4, 5, 14 à 18, sens à confirmer |
+| Les bases : histoire | 4, 5, 14 à 18 ; il confirme d'abord les prophètes, la suite plus tard |
 | Les invocations, du quotidien et des moments difficiles | 13 |
 | La prière : apprentissage et explications | 1, 8 à 10 |
-| La prière : horaires | 22, à confirmer |
+| La prière : horaires | 22, à titre informatif |
 | Spiritualité et développement personnel | 3, 6, 20 |
 | La vie du Prophète ﷺ | 4, 5, 14, 15 |
 | Les histoires des prophètes | 16 à 18 |

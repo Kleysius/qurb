@@ -3,7 +3,7 @@ import type { Ablution } from './types.ts'
 /** Affiché sous les gestes. */
 export const AVERTISSEMENT_ABLUTIONS = {
   titre: 'Une façon de faire, parmi celles qui sont reconnues',
-  texte: 'Ces gestes suivent le verset et les hadiths cités. Les écoles diffèrent sur des détails, comme l’étendue à essuyer sur la tête. Si tu as appris autrement, demande à un imam avant de changer. Après un rapport sexuel ou une éjaculation, ces gestes ne suffisent pas. Il faut laver tout le corps, avec l’intention de se purifier, en se rinçant la bouche et le nez, d’après les enseignements joints au hadith 3316. Le jour 12 le détaille.',
+  texte: 'Ces gestes suivent le verset et les hadiths cités. Les écoles diffèrent sur des détails, comme l’étendue à essuyer sur la tête. Si tu as appris autrement, demande à un imam avant de changer. Après un rapport sexuel ou une éjaculation, ces gestes ne suffisent pas. Il faut laver tout le corps, avec l’intention de se purifier, en se rinçant la bouche et le nez, d’après les enseignements joints au hadith 3316. Une leçon, Le grand lavage, le détaille.',
 }
 
 export const ABLUTIONS: Ablution[] = [

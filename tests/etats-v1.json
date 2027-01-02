@@ -1,0 +1,259 @@
+{
+ "vierge": {
+  "version": 1,
+  "jours": {},
+  "enCours": null,
+  "prieres": {},
+  "revisions": {},
+  "reglages": {
+   "theme": "auto",
+   "recitateur": "husary"
+  },
+  "accueilVu": true,
+  "seancesSauvees": 0
+ },
+ "courte": {
+  "version": 1,
+  "jours": {
+   "1": {
+    "fait": "2027-01-02",
+    "courte": true,
+    "contenu": 1
+   }
+  },
+  "enCours": null,
+  "prieres": {},
+  "revisions": {},
+  "reglages": {
+   "theme": "auto",
+   "recitateur": "husary"
+  },
+  "accueilVu": true,
+  "seancesSauvees": 0
+ },
+ "enCours": {
+  "version": 1,
+  "jours": {
+   "1": {
+    "fait": "2027-01-02",
+    "courte": false,
+    "contenu": 1
+   }
+  },
+  "enCours": {
+   "jour": 2,
+   "etape": 3,
+   "debut": "2027-01-03"
+  },
+  "prieres": {
+   "2027-01-02": [
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  "revisions": {},
+  "reglages": {
+   "theme": "auto",
+   "recitateur": "husary"
+  },
+  "accueilVu": true,
+  "seancesSauvees": 0
+ },
+ "septPlusUn": {
+  "version": 1,
+  "jours": {
+   "1": {
+    "fait": "2027-01-02",
+    "courte": false,
+    "contenu": 1
+   },
+   "2": {
+    "fait": "2027-01-03",
+    "courte": false,
+    "contenu": 1
+   },
+   "3": {
+    "fait": "2027-01-04",
+    "courte": false,
+    "contenu": 1
+   },
+   "4": {
+    "fait": "2027-01-05",
+    "courte": false,
+    "contenu": 1
+   },
+   "5": {
+    "fait": "2027-01-06",
+    "courte": false,
+    "contenu": 1
+   },
+   "6": {
+    "fait": "2027-01-07",
+    "courte": false,
+    "contenu": 1
+   },
+   "7": {
+    "fait": "2027-01-08",
+    "courte": false,
+    "contenu": 1
+   },
+   "8": {
+    "fait": "2027-01-09",
+    "courte": false,
+    "contenu": 1
+   }
+  },
+  "enCours": null,
+  "prieres": {},
+  "revisions": {
+   "1": {
+    "palier": 0,
+    "prochaine": "2027-01-05"
+   },
+   "112": {
+    "palier": 0,
+    "prochaine": "2027-01-06"
+   }
+  },
+  "reglages": {
+   "theme": "auto",
+   "recitateur": "husary"
+  },
+  "accueilVu": true,
+  "seancesSauvees": 0,
+  "rappels": {
+   "1": {
+    "palier": 0,
+    "prochaine": "2027-01-10"
+   }
+  }
+ },
+ "complet": {
+  "version": 1,
+  "jours": {
+   "1": {
+    "fait": "2027-01-02",
+    "courte": false,
+    "contenu": 1
+   },
+   "2": {
+    "fait": "2027-01-03",
+    "courte": false,
+    "contenu": 1
+   },
+   "3": {
+    "fait": "2027-01-04",
+    "courte": false,
+    "contenu": 1
+   },
+   "4": {
+    "fait": "2027-01-05",
+    "courte": false,
+    "contenu": 1
+   },
+   "5": {
+    "fait": "2027-01-06",
+    "courte": false,
+    "contenu": 1
+   },
+   "6": {
+    "fait": "2027-01-07",
+    "courte": false,
+    "contenu": 1
+   },
+   "7": {
+    "fait": "2027-01-08",
+    "courte": false,
+    "contenu": 1
+   },
+   "8": {
+    "fait": "2027-01-09",
+    "courte": false,
+    "contenu": 1
+   },
+   "9": {
+    "fait": "2027-01-10",
+    "courte": true,
+    "contenu": 1
+   },
+   "10": {
+    "fait": "2027-01-11",
+    "courte": false,
+    "contenu": 1
+   },
+   "11": {
+    "fait": "2027-01-12",
+    "courte": false,
+    "contenu": 1
+   },
+   "12": {
+    "fait": "2027-01-13",
+    "courte": false,
+    "contenu": 1
+   },
+   "13": {
+    "fait": "2027-01-14",
+    "courte": false,
+    "contenu": 1
+   },
+   "14": {
+    "fait": "2027-01-15",
+    "courte": false,
+    "contenu": 1
+   }
+  },
+  "enCours": null,
+  "prieres": {},
+  "revisions": {
+   "1": {
+    "palier": 0,
+    "prochaine": "2027-01-05"
+   },
+   "112": {
+    "palier": 0,
+    "prochaine": "2027-01-06"
+   }
+  },
+  "reglages": {
+   "theme": "auto",
+   "recitateur": "husary"
+  },
+  "accueilVu": true,
+  "seancesSauvees": 0,
+  "rappels": {
+   "1": {
+    "palier": 0,
+    "prochaine": "2027-01-15"
+   },
+   "8": {
+    "palier": 1,
+    "prochaine": "2027-01-22"
+   },
+   "9": {
+    "palier": 0,
+    "prochaine": "2027-01-16"
+   },
+   "10": {
+    "palier": 1,
+    "prochaine": "2027-01-22"
+   },
+   "11": {
+    "palier": 0,
+    "prochaine": "2027-01-16"
+   },
+   "12": {
+    "palier": 1,
+    "prochaine": "2027-01-22"
+   },
+   "13": {
+    "palier": 0,
+    "prochaine": "2027-01-16"
+   }
+  }
+ },
+ "fichier": "{\"application\":\"qurb\",\"format\":1,\"donnees\":{\"version\":1,\"jours\":{\"1\":{\"fait\":\"2027-01-02\",\"courte\":false,\"contenu\":1},\"2\":{\"fait\":\"2027-01-03\",\"courte\":false,\"contenu\":1},\"3\":{\"fait\":\"2027-01-04\",\"courte\":false,\"contenu\":1},\"4\":{\"fait\":\"2027-01-05\",\"courte\":false,\"contenu\":1},\"5\":{\"fait\":\"2027-01-06\",\"courte\":false,\"contenu\":1},\"6\":{\"fait\":\"2027-01-07\",\"courte\":false,\"contenu\":1},\"7\":{\"fait\":\"2027-01-08\",\"courte\":false,\"contenu\":1},\"8\":{\"fait\":\"2027-01-09\",\"courte\":false,\"contenu\":1},\"9\":{\"fait\":\"2027-01-10\",\"courte\":true,\"contenu\":1},\"10\":{\"fait\":\"2027-01-11\",\"courte\":false,\"contenu\":1},\"11\":{\"fait\":\"2027-01-12\",\"courte\":false,\"contenu\":1},\"12\":{\"fait\":\"2027-01-13\",\"courte\":false,\"contenu\":1},\"13\":{\"fait\":\"2027-01-14\",\"courte\":false,\"contenu\":1},\"14\":{\"fait\":\"2027-01-15\",\"courte\":false,\"contenu\":1}},\"enCours\":null,\"prieres\":{},\"revisions\":{\"1\":{\"palier\":0,\"prochaine\":\"2027-01-05\"},\"112\":{\"palier\":0,\"prochaine\":\"2027-01-06\"}},\"reglages\":{\"theme\":\"auto\",\"recitateur\":\"husary\"},\"accueilVu\":true,\"seancesSauvees\":14,\"rappels\":{\"1\":{\"palier\":0,\"prochaine\":\"2027-01-15\"},\"8\":{\"palier\":1,\"prochaine\":\"2027-01-22\"},\"9\":{\"palier\":0,\"prochaine\":\"2027-01-16\"},\"10\":{\"palier\":1,\"prochaine\":\"2027-01-22\"},\"11\":{\"palier\":0,\"prochaine\":\"2027-01-16\"},\"12\":{\"palier\":1,\"prochaine\":\"2027-01-22\"},\"13\":{\"palier\":0,\"prochaine\":\"2027-01-16\"}}}}",
+ "fichierProtege": "{\"application\":\"qurb\",\"format\":1,\"chiffre\":{\"sel\":\"LzQCmDaS1wmbLBtHrnjJaQ==\",\"iv\":\"NCZ0dzKr42Vzh+o7\",\"texte\":\"QGSaigm5c0LwAQ2e9JFQhQFcOUO1s/epJZUZCZBRcAf64zFPzLhUCnishawE0KNT+/JphP3DhgtamQJDRJOq7TX3xQJ/MbJsSEoWZmxaTDS8WLNE22FSWyLorSM3ydPVO6wrBdSO1VO7BbEp4AqLyhWL4qkQprhMhx7fe2Kynfg4xCngN6myutm8i8LVmfwJuAS6cqmFMgTKXevLBVNw2kv+AYCvo7ff3y0NcXOFTfqUDH76oAz+w7MDlUhR9aZudVTAj/42xV/kcSI58XT2gZ6+21gKlfoGoB0skJF/1MZHVpZ5hqWlk7qBRFOMes1wZu6jS3A/CmDw6zhZw2DQkLC1bh3zcWlAzX/E4xvV5mzd5K5zV8wEmqojdu4d0e+Niti4GDxRTX199BiM/afKOfgjOOtBMX5FQGWoSNgOTKRiZzcxKrJxC7ZDX18A4Am6wTUwnT/d1neTJvW6kqF+J85i+Rp2NKYR2/BxA0It4CrEUhvAFzhUv6+pIPLYqHEpM1yXrVpNf2Rk4OO3u3+auQsCAmCWyiqEVNZ3Bo4YwvM1XCC0ZLg9S+HtZp+7hs2LYTMfdhY/QUdETwIUY15/45Kfglkab9hSS59pI0GxV7bu1T4q37OwmLeHFEO8V5nx5wG4B3BlNk0teSXcCTXzQGpEJqKeO0Sz8DAqXiFgB6oJvL9D+xXOa4DXvAtipSzX0r2qVqDuXa1yDhKSmzdXB2R0FFj/rY8iccWjZVh805DXiiPBSoAE8i380wKCQaqcVgTV708t5Z3cxMAKyy6Ed0HwqpSb7hQeduEjBLPeSINk0asENXiNs2lk8YARokhdOyRhhbU9hu3i06QilqR2f/nmrChfh8vO07HwyHxShv0TnlRcQb6Ql24phg1SdqLneCnBHs95g+VovCZmlKh5LDp3iaLeKIICjTXrIiU3m9E19lHc008twB9BMS9E5MOk7+nyo2v1A97j7Wu0TyJZc2GQWLiXX7YpRWIKdhMYHGXWQYCtu8Bye+hRmR3UlHevptOL4ads5WYn3y1OploDWCDzdGXMpoVElqQm3Ov9+wKHaqSOUBxD6BLwfs8HxgznB2eoO2pVw3rESgrJwU2JE5s6Iohbvjmzf/uHQeIq3VP04POsZOmcw2n1gShPn2V/2yxEYNdzKpncshyb2uobi+PMQVgNIpmu1CH0Ap9cS44J0FKJNimUudmCkeeIBb6BftQU3yIFi8rhRxZJ2ZCjxWV475bYk4RNONCxnu9XIe0sX81sCQLIYCJUKwEZG/mbcd2XDVYaz+GN4cy6bjrBkCYAHSo7FU0HzkpeX3gLzgrlo626qbR8SoCfriF9U+YfYFk6HkxkfFXYBrAUhtjJoPThYshSm0X8CIZOBIpObbr5eXmCo4/IcJ4nKEjNGRu45ptkLmwti6XvfTwsoYsxAAFbGUGYi9bBpHBw074JlOCo7YLexZaacZFhAYWENHLKVWLxiNVBsVyrIIjw5U6a2NzMnJ54xsuKdy86gBCDBCXc97vdzCYxXOPpFU4ng8/SQB1wOR0ZZp8fPDCTYHdEwR81p7jS25c68LXgkB66GyfMu0huR/+MteIJIxC2hUMqPz3C6mZyw0laNnKSo9YBbuXctzV/t+XW1gy2f6R4HKYeKc8xzAIaqYM7/X6kpBfov5GegCdQ+0BFFED8PquDO91t95HnG7raGhoAyfERcRt4fcrqtgY/rZNnxkOMsACEoarfkMF9mhV7d9Jzauw=\"}}"
+}

@@ -2,6 +2,8 @@ import { etatInitial, verifier, type Etat } from './etat.ts'
 
 const MAGASIN = 'qurb'
 const CLE = 'etat'
+/** Les données d'avant la version 2, gardées telles quelles à la première écriture, puis jamais remplacées. */
+const CLE_V1 = 'etat-v1'
 const TEMOIN = 'qurb-ouvert'
 const PAUSES = [0, 150, 600]
 let base: Promise<IDBDatabase | null> | undefined
@@ -64,7 +66,10 @@ const transaction = (f?: (e: Etat) => Etat) => surBase((b) => new Promise<Etat>(
   r.onsuccess = () => {
     try {
       e = r.result === undefined ? etatInitial() : verifier(r.result)
-      if (f) { e = f(e); m.put(e, CLE) }
+      if (!f) return
+      e = f(e)
+      if (r.result?.version === 1) { const g = m.get(CLE_V1); g.onsuccess = () => { if (g.result === undefined) m.put(r.result, CLE_V1) } }
+      m.put(e, CLE)
     } catch (x) { erreur = x; t.abort() }
   }
   t.oncomplete = () => ok(e)

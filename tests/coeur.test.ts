@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ajouter, ecart, jourLocal } from '../src/coeur/dates.ts'
-import { etatInitial } from '../src/coeur/etat.ts'
-import { avancer, commencer, quitter, situation, terminer } from '../src/coeur/progression.ts'
+import { etatInitial, type Etat } from '../src/coeur/etat.ts'
+import { avancer, conseil, relire, terminer } from '../src/coeur/progression.ts'
 import { repondreRevision, revisionsDues } from '../src/coeur/revision.ts'
 
 describe('dates', () => {
@@ -18,67 +18,60 @@ describe('dates', () => {
 })
 
 describe('progression', () => {
-  const faire = (n: number, auj: string, e = etatInitial()) => terminer(commencer(e, n, auj), n, auj, 1)
-  it('commence au jour 1', () => expect(situation(etatInitial(), '2027-01-02', 7)).toEqual({ type: 'seance', jour: 1 }))
-  it('une seule nouvelle séance par jour', () => {
-    const e = faire(1, '2027-01-02')
-    expect(situation(e, '2027-01-02', 7)).toEqual({ type: 'demain', jour: 2 })
-    expect(situation(e, '2027-01-03', 7)).toEqual({ type: 'seance', jour: 2 })
+  const J = '2027-01-02'
+  const faire = (e: Etat, ...l: number[]) => l.reduce((x, n) => terminer(x, n, J, 1), e)
+  it('commence par la première', () => expect(conseil(etatInitial(), 14)).toEqual({ lecon: 1, reprise: false }))
+  it('le même jour, la suivante est proposée', () => expect(conseil(faire(etatInitial(), 1), 14)).toEqual({ lecon: 2, reprise: false }))
+  it('propose la suite de là où il était, puis revient aux premières', () => {
+    expect(conseil(faire(etatInitial(), 10), 14)?.lecon).toBe(11)
+    expect(conseil(faire(etatInitial(), 11, 10), 14)?.lecon).toBe(12)
+    expect(conseil(faire(etatInitial(), 14), 14)?.lecon).toBe(1)
   })
-  it('reprend où il en était après une longue absence', () => expect(situation(faire(1, '2027-01-02'), '2027-02-11', 7)).toEqual({ type: 'seance', jour: 2 }))
-  it('annonce la fin du contenu, le soir même comme plus tard', () => {
-    let e = etatInitial()
-    for (let n = 1; n <= 7; n++) e = faire(n, ajouter('2027-01-01', n), e)
-    expect(situation(e, '2027-01-08', 7).type).toBe('fini')
-    expect(situation(e, '2027-03-01', 7).type).toBe('fini')
+  it('ne propose rien quand tout est fait, et reprend dès qu’une leçon s’ajoute', () => {
+    const e = faire(etatInitial(), 1, 2, 3)
+    expect(conseil(e, 3)).toBeNull()
+    expect(conseil(e, 4)).toEqual({ lecon: 4, reprise: false })
   })
-  it('une horloge mal réglée dans le futur ne bloque pas', () => {
-    const e = faire(1, '2030-05-01')
-    expect(situation(e, '2027-01-03', 7)).toEqual({ type: 'seance', jour: 2 })
+  it('plusieurs leçons commencées gardent chacune leur étape ; la dernière ouverte passe devant', () => {
+    let e = avancer(etatInitial(), 5, '2027-01-02', { etape: 2 })
+    e = avancer(e, 3, '2027-01-02', { etape: 4, fautes: [0] })
+    expect(e.enCours).toEqual({ 5: { etape: 2, vu: '2027-01-02' }, 3: { etape: 4, vu: '2027-01-02', fautes: [0] } })
+    expect(conseil(e, 14)).toEqual({ lecon: 3, reprise: true })
+    e = terminer(e, 3, '2027-01-03', 1)
+    expect(e.enCours).toEqual({ 5: { etape: 2, vu: '2027-01-02' } })
+    expect(conseil(e, 14)).toEqual({ lecon: 5, reprise: true })
   })
-  it('un voyage vers l’ouest (un jour de recul) n’ouvre pas deux séances', () => expect(situation(faire(1, '2027-01-03'), '2027-01-02', 7).type).toBe('demain'))
-  it('une séance finie après minuit compte pour le jour du début', () => {
-    const e = terminer(commencer(etatInitial(), 1, '2027-01-02'), 1, '2027-01-03', 1)
-    expect(e.jours[1]?.fait).toBe('2027-01-02')
-    expect(situation(e, '2027-01-03', 7)).toEqual({ type: 'seance', jour: 2 })
+  it('entre deux leçons laissées en route, la plus récente', () => {
+    let e = avancer(avancer(etatInitial(), 2, '2027-01-02', { etape: 1 }), 9, '2027-01-05', { etape: 1 })
+    e = faire(e, 12)
+    expect(conseil(e, 14)?.lecon).toBe(9)
   })
-  it('une séance laissée ouverte plusieurs jours compte pour le jour où elle est finie', () => {
-    const e = terminer(commencer(etatInitial(), 1, '2027-01-02'), 1, '2027-01-09', 1)
-    expect(e.jours[1]?.fait).toBe('2027-01-09')
+  it('avancer garde les questions manquées', () => {
+    const e = avancer(avancer(etatInitial(), 1, J, { etape: 3 }), 1, J, { fautes: [0] })
+    expect(avancer(e, 1, J, { etape: 4 }).enCours[1]).toEqual({ etape: 4, vu: J, fautes: [0] })
   })
-  it('garde l’étape en cours, et la reprend', () => {
-    const e = avancer(commencer(etatInitial(), 1, '2027-01-02'), 2)
-    expect(e.enCours).toEqual({ jour: 1, etape: 2, debut: '2027-01-02' })
-    expect(commencer(e, 1, '2027-01-02').enCours?.etape).toBe(2)
-    expect(commencer(e, 1, '2027-01-04').enCours).toEqual({ jour: 1, etape: 2, debut: '2027-01-04' })
-    expect(quitter(e).enCours).toEqual(e.enCours)
+  it('la place dans une pratique en plusieurs temps est gardée, puis oubliée à l’étape suivante', () => {
+    const e = avancer(avancer(etatInitial(), 14, J, { etape: 2 }), 14, J, { rang: 2 })
+    expect(avancer(e, 14, J, { fautes: [1] }).enCours[14]).toEqual({ etape: 2, rang: 2, fautes: [1], vu: J })
+    expect(avancer(e, 14, J, { etape: 3 }).enCours[14]).toStrictEqual({ etape: 3, vu: J })
   })
-  it('refaire un jour ne change ni sa date ni le suivant', () => {
-    const e = faire(1, '2027-01-02')
-    const f = terminer(commencer(e, 1, '2027-01-05'), 1, '2027-01-05', 2)
-    expect(f.jours[1]).toEqual({ fait: '2027-01-02', courte: false, contenu: 2 })
-    expect(f.enCours).toBeNull()
-    expect(situation(f, '2027-01-05', 7)).toEqual({ type: 'seance', jour: 2 })
+  it('une leçon finie dans une autre fenêtre ne redevient pas commencée', () => { const e = faire(etatInitial(), 1); expect(avancer(e, 1, J, { etape: 3 })).toBe(e) })
+  it('refaire une leçon garde sa date', () => expect(terminer(faire(etatInitial(), 1), 1, '2027-01-05', 2).lecons[1]).toEqual({ fait: J, contenu: 2 }))
+  it('relire ne retient que la version lue', () => {
+    const e = avancer(faire(etatInitial(), 1), 2, J, { etape: 3 })
+    expect(relire(e, 1, 2)).toEqual({ ...e, lecons: { 1: { fait: J, contenu: 2 } } })
+    expect(relire(e, 5, 2)).toBe(e)
   })
-  it('une séance courte refaite en entier devient complète', () => {
-    const e = terminer(etatInitial(), 1, '2027-01-02', 1, true)
-    expect(e.jours[1]?.courte).toBe(true)
-    expect(terminer(e, 1, '2027-01-03', 1).jours[1]?.courte).toBe(false)
-    expect(terminer(faire(1, '2027-01-02'), 1, '2027-01-03', 1, true).jours[1]?.courte).toBe(false)
-  })
-  it('relire une ancienne journée ne perd pas la séance en cours', () => {
-    const e = avancer(commencer(faire(1, '2027-01-02'), 2, '2027-01-03'), 3)
-    expect(terminer(e, 1, '2027-01-03', 1).enCours).toEqual({ jour: 2, etape: 3, debut: '2027-01-03' })
+  it('une ancienne version courte se complète, à sa date', () => {
+    const e: Etat = { ...etatInitial(), lecons: { 1: { fait: J, contenu: 1, courte: true } } }
+    const f = avancer(e, 1, '2027-01-05', { etape: 2 })
+    expect(f.enCours[1]?.etape).toBe(2)
+    expect(terminer(f, 1, '2027-01-05', 1).lecons[1]).toEqual({ fait: J, contenu: 1 })
   })
   it('ne modifie jamais l’état reçu', () => {
-    const e = Object.freeze({ ...etatInitial(), jours: Object.freeze({}) })
-    expect(() => faire(1, '2027-01-02', e)).not.toThrow()
+    const e = Object.freeze({ ...etatInitial(), lecons: Object.freeze({}), enCours: Object.freeze({}) })
+    expect(() => terminer(avancer(e, 1, J, { etape: 1 }), 1, J, 1)).not.toThrow()
   })
-})
-
-it('une version courte faite le lendemain d’une séance entamée compte pour le jour même', () => {
-  const e = terminer(commencer(etatInitial(), 1, '2027-01-02'), 1, '2027-01-03', 1, true)
-  expect(e.jours[1]?.fait).toBe('2027-01-03')
 })
 
 describe('révision espacée', () => {
@@ -112,5 +105,18 @@ describe('révision espacée', () => {
   it('une échéance absurde (horloge déréglée) est ramenée à aujourd’hui', () => {
     const e = repondreRevision(etatInitial(), '112', true, '2031-01-01')
     expect(revisionsDues(e, '2027-01-02')).toEqual(['112'])
+  })
+})
+
+describe('choix de la leçon à reprendre', () => {
+  const J = '2027-01-02'
+  it('le même jour, la dernière avancée passe devant, même si son numéro est plus grand', () => {
+    const e = avancer(avancer(etatInitial(), 3, J, { etape: 1 }), 5, J, { etape: 1 })
+    expect(conseil(e, 14)).toEqual({ lecon: 5, reprise: true })
+    expect(conseil(avancer(e, 3, J, {}), 14)).toEqual({ lecon: 3, reprise: true })
+  })
+  it('une leçon commencée que cette version n’a pas est laissée de côté', () => {
+    const e = avancer(etatInitial(), 99, J, { etape: 2 })
+    expect(conseil(e, 14)).toEqual({ lecon: 1, reprise: false })
   })
 })

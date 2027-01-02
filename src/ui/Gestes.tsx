@@ -66,7 +66,7 @@ export function useParcours(n: number, deTete = false) {
 }
 export type Parcours = ReturnType<typeof useParcours>
 
-/** `guide` : la page porte ses propres boutons. En séance, celui du bas fait avancer, pour n'en avoir qu'un. */
+/** `guide` : la page porte ses propres boutons. Dans une leçon, celui du bas fait avancer, pour n'en avoir qu'un. */
 export function Gestes({ etapes, titre, parcours, guide }: { etapes: Position[] | Ablution[]; titre?: ReactNode; parcours: Parcours; guide?: boolean }) {
   const { sombre } = useAppli()
   const { i, suite, deTete, cachee, enchainer, vers } = parcours

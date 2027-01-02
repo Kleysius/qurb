@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ABLUTIONS, AVERTISSEMENT_ABLUTIONS } from '../contenu/ablutions.ts'
-import { ETAPES, lumieres } from '../contenu/etapes.ts'
 import { RESERVES, texteDe, verset } from '../contenu/index.ts'
-import { JOURS } from '../contenu/jours.ts'
+import { LECONS } from '../contenu/lecons.ts'
 import type { Question } from '../contenu/types.ts'
 import { phonetique } from '../contenu/phonetique.ts'
 import { POSITIONS } from '../contenu/priere.ts'
@@ -12,31 +11,32 @@ import publiee from './translitterations.json'
 const mots = (t: string) => t.split(/\s+/).filter((m) => /[\p{L}\p{N}]/u.test(m)).length
 /** Lettres arabes seules, sans voyelles ni signes de lecture. */
 const lettres = (t: string) => t.normalize('NFC').replace(/[^\u0621-\u064A\u0671\s]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/\s+/g, ' ').trim()
-/** Toutes les questions d'une journée, celles de la pratique comprises. */
-const questions = (j: (typeof JOURS)[number]): Question[] => [...j.questions, ...(j.pratique.type === 'situations' ? j.pratique.questions : [])]
-const redaction: (readonly [string, string])[] = [...JOURS.flatMap((j) => [
-  ...[j.titre, j.resume, j.action, j.pratique.titre, 'consigne' in j.pratique ? j.pratique.consigne : ''].map((t) => [`jour ${j.n}`, t] as const),
-  ...j.lecon.map((p) => [`jour ${j.n}`, p.texte] as const),
-  ...(j.pratique.type === 'ordonner' ? j.pratique.etapes : []).map((t) => [`jour ${j.n}`, t] as const),
-  ...questions(j).flatMap((q) => [q.q, q.correction, ...q.choix]).map((t) => [`jour ${j.n}`, t] as const),
+/** Toutes les questions d'une leçon, celles de la pratique comprises. */
+const questions = (j: (typeof LECONS)[number]): Question[] => [...j.questions, ...(j.pratique.type === 'situations' ? j.pratique.questions : [])]
+const redaction: (readonly [string, string])[] = [...LECONS.flatMap((j) => [
+  ...[j.titre, j.resume, j.action, j.pratique.titre, 'consigne' in j.pratique ? j.pratique.consigne : ''].map((t) => [`leçon ${j.n}`, t] as const),
+  ...j.commentaire.map((p) => [`leçon ${j.n}`, p.texte] as const),
+  ...(j.pratique.type === 'ordonner' ? j.pratique.etapes : []).map((t) => [`leçon ${j.n}`, t] as const),
+  ...(j.pratique.type === 'moment' ? j.pratique.temps : []).flatMap((t) => [t.titre, t.texte]).map((t) => [`leçon ${j.n}`, t] as const),
+  ...questions(j).flatMap((q) => [q.q, q.correction, ...q.choix]).map((t) => [`leçon ${j.n}`, t] as const),
 ]), ...POSITIONS.flatMap((p) => [p.nom, p.geste, p.note ?? '', ...p.paroles.map((x) => x.fr)].map((t) => [p.nom, t] as const)),
   ...ABLUTIONS.flatMap((p) => [p.nom, p.geste, p.note ?? ''].map((t) => [p.nom, t] as const)),
   ...[AVERTISSEMENT_ABLUTIONS.titre, AVERTISSEMENT_ABLUTIONS.texte, ...Object.values(RESERVES)].map((t) => ['ailleurs', t] as const)]
 
-describe('les journées', () => {
-  it('se suivent à partir de 1', () => expect(JOURS.map((j) => j.n)).toEqual(JOURS.map((_, i) => i + 1)))
+describe('les leçons', () => {
+  it('se suivent à partir de 1', () => expect(LECONS.map((j) => j.n)).toEqual(LECONS.map((_, i) => i + 1)))
   it('n’ont jamais deux fois le même texte principal', () => {
-    const cles = JOURS.map((j) => texteDe(j.source).cle)
+    const cles = LECONS.map((j) => texteDe(j.source).cle)
     expect(new Set(cles).size).toBe(cles.length)
   })
-  describe.each(JOURS)('jour $n, $titre', (j) => {
-    it('fait entre 80 et 150 mots, ou moins de 80 pour une halte', () => {
-      const n = mots(j.lecon.map((p) => p.texte).join(' ')), halte = j.pratique.type === 'halte'
-      expect(n).toBeGreaterThanOrEqual(halte ? 30 : 80)
-      expect(n).toBeLessThan(halte ? 80 : 151)
+  describe.each(LECONS)('leçon $n, $titre', (j) => {
+    it('fait entre 80 et 150 mots', () => {
+      const n = mots(j.commentaire.map((p) => p.texte).join(' '))
+      expect(n).toBeGreaterThanOrEqual(80)
+      expect(n).toBeLessThanOrEqual(150)
     })
     it('relie chaque paragraphe et chaque correction à un texte présent', () => {
-      for (const r of [j.source, ...j.lecon.map((p) => p.appui), ...questions(j).map((q) => q.source)]) expect(texteDe(r).fr).toBeTruthy()
+      for (const r of [j.source, ...j.commentaire.map((p) => p.appui), ...questions(j).map((q) => q.source)]) expect(texteDe(r).fr).toBeTruthy()
     })
     it('a des questions à réponse unique', () => {
       for (const q of questions(j)) {
@@ -51,13 +51,20 @@ describe('les journées', () => {
       else if (p.type === 'ablutions') expect(p.etapes.every((i) => ABLUTIONS[i])).toBe(true)
       else if (p.type === 'ordonner') { expect(new Set(p.etapes).size).toBe(p.etapes.length); expect(p.etapes.length).toBeGreaterThanOrEqual(4); expect(p.etapes.length).toBeLessThanOrEqual(6); expect(texteDe(p.source).fr).toBeTruthy() }
       else if (p.type === 'situations') expect(p.questions.length).toBeGreaterThan(1)
-      else if (p.type === 'halte') expect(p.jours).toEqual([6, 5, 4, 3, 2, 1].map((k) => j.n - k))
+      else if (p.type === 'moment') { expect(p.temps.length).toBeGreaterThan(1); for (const t of p.temps) expect(texteDe(t.appui).fr).toBeTruthy() }
       else for (const v of p.versets) { expect(verset(p.sourate, v)).toBeDefined(); expect(phonetique[`${p.sourate}:${v}`]).toBeDefined() }
     })
+    it('renvoie à une autre leçon qui existe, s’il en faut une', () => { if (j.avant) expect(LECONS[j.avant - 1]!.n).not.toBe(j.n) })
+  })
+  it('citée par son titre, une autre leçon porte bien ce titre', () => {
+    const t = redaction.flatMap(([, x]) => [...x.matchAll(/(?:Une|autre) leçon, ([A-Z][^,]+),/g)].map((m) => m[1]))
+    expect(t.length).toBeGreaterThan(1)
+    for (const x of t) expect(LECONS.map((l) => l.titre)).toContain(x)
   })
 })
 
 describe('la rédaction de Qurb', () => {
+  it('ne suppose ni jour ni ordre', () => { for (const [ou, t] of redaction) expect(t, ou).not.toMatch(/\bjours? \d|demain|\bhier\b|cette semaine|aujourd.hui|prochaine leçon|leçon (précédente|suivante)/i) })
   it.each(redaction)('%s : « %s »', (_ou, t) => {
     expect(t).not.toMatch(/[«»“”"]/)
     expect(t).not.toMatch(/[\u2013\u2014]|\p{Extended_Pictographic}/u)
@@ -117,13 +124,4 @@ describe('les réserves', () => {
     expect(texteDe({ hadith: '3316' }).enseignements!.join(' ')).toContain('partiel')
   })
   it('sur 5:6, l’écart est bien là : si la source se corrige, la réserve part', () => expect(verset(5, 6).explication).toContain('poignets compris'))
-})
-
-describe('les douze étapes', () => {
-  it('font 365 jours', () => expect(ETAPES.reduce((n, [, j]) => n + j, 0)).toBe(365))
-  it('allument la clef quand l’étape est finie, qu’elle ait 30 ou 31 jours', () => {
-    expect([30, 31].map((n) => lumieres(n, 0))).toEqual([30, 31])
-    expect([31, 32, 60, 61].map((n) => lumieres(n, 1))).toEqual([0, 1, 29, 31])
-    expect([334, 335, 365].map((n) => lumieres(n, 11))).toEqual([0, 1, 31])
-  })
 })
