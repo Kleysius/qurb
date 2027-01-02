@@ -715,6 +715,7 @@ test('un double appui ne saute pas la dernière position', async ({ page }) => {
   await page.reload()
   await page.goto('#/seance/5')
   await page.getByRole('button', { name: 'La prosternation', exact: true }).click()
+  await page.waitForTimeout(450)
   await suite(page).evaluate((b: HTMLButtonElement) => { b.click(); setTimeout(() => b.click(), 120) })
   await page.waitForTimeout(400)
   await expect(page.getByRole('heading', { name: "L'assise" })).toBeVisible()
@@ -867,7 +868,7 @@ test('une situation manquée revient à la fin, les réponses dans un autre ordr
 test('de mémoire, un double appui sur Vérifier laisse voir la réponse', async ({ page }) => {
   await reprendreA(page, 13)
   await expect(page.locator('.pz h3')).toHaveText('Étape 1 sur 6')
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(450)
   await suite(page).dblclick()
   await expect(page.locator('.pz h3')).toContainText('Les mains', { timeout: 2000 })
 })
