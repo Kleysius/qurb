@@ -96,6 +96,7 @@ test('le bouton retour ferme la leçon, sans quitter l’application', async ({ 
 test('chaque leçon s’ouvre, même la dernière ; une adresse inconnue ramène à l’accueil', async ({ page }) => {
   await entrer(page)
   await page.getByRole('link', { name: 'Choisir une autre leçon' }).click()
+  await expect(page.getByRole('heading', { name: 'Apprendre' })).toBeFocused()
   await page.getByRole('link', { name: 'Le cœur' }).click()
   await expect(page.getByRole('heading', { name: 'Le cœur' })).toBeFocused()
   await page.getByRole('button', { name: /^Purifier aussi/ }).click()
@@ -434,7 +435,10 @@ test('deux fenêtres : en revenant sur l’ancienne, elle montre où on en est',
   await expect(page.getByRole('heading', { name: "L'intention d'abord" })).toBeVisible()
 })
 
-test('quitter le Coran coupe la récitation', async ({ page }) => {
+for (const [nom, partir] of [
+  ['quitter le Coran', (p: Page) => p.getByRole('link', { name: 'Moi' }).click()],
+  ['ouvrir une leçon depuis le Coran', (p: Page) => p.getByRole('button', { name: /^Ce que tu récites déjà/ }).click()],
+] as const) test(`${nom} coupe la récitation`, async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { pauses: number }
     w.pauses = 0
@@ -449,7 +453,7 @@ test('quitter le Coran coupe la récitation', async ({ page }) => {
   await page.getByRole('button', { name: 'Écouter la sourate' }).click()
   await expect(page.getByRole('button', { name: 'Arrêter' })).toBeVisible()
   expect(await page.evaluate(() => (window as unknown as { pauses: number }).pauses)).toBe(0)
-  await page.getByRole('link', { name: 'Moi' }).click()
+  await partir(page)
   await expect.poll(() => page.evaluate(() => (window as unknown as { pauses: number }).pauses)).toBe(1)
 })
 
@@ -1229,5 +1233,23 @@ test('sur un petit écran, le haut de la bienvenue reste lisible', async ({ page
     await ecran.evaluate((e) => e.scrollTo(0, 0))
     expect((await ecran.locator('> *').first().boundingBox())!.y).toBeGreaterThanOrEqual(0)
     await page.getByRole('button', { name: suivant }).click()
+  }
+})
+
+test('une leçon refermée rend l’écran à la hauteur où il était', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 })
+  await entrer(page)
+  await ecrire(page, garde(TOUS))
+  await page.reload()
+  for (const [chemin, zone, lecon] of [['apprendre/bases', '.view', 'Cinq piliers'], ['priere/lecons', '.view', 'Regarde comment il faisait'], ['moi', '.view', 'Il est tout proche'], ['coran/1', '.defile', 'Ce que tu récites déjà']] as const) {
+    await page.goto(`#/${chemin}`)
+    const bouton = page.getByRole('button', { name: new RegExp(`^${lecon}`) })
+    await bouton.waitFor()
+    await page.locator(zone).first().evaluate((v) => v.scrollTo(0, 120))
+    await bouton.evaluate((b: HTMLElement) => b.click())
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await page.locator(zone).first().evaluate((v) => v.scrollTop), chemin).toBe(120)
   }
 })

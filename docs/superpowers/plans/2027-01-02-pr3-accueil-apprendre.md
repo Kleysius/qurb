@@ -85,4 +85,4 @@ Fichiers : `src/scenes/salle.ts`, `src/scenes/glsl.ts`.
 - [x] Parcours : cinq onglets, favori ajouté et retrouvé, retour au bon écran, rubrique finie, v2 de la version en ligne
 - [x] Mise à jour sur place depuis la version en ligne ; hors ligne, images des lieux comprises
 - [x] Captures aux deux tailles, texte agrandi, encoche, sans 3D, animations réduites
-- [x] Chaîne de relecture, CI locale, contrôles GitHub, version en ligne
+- [ ] Chaîne de relecture, CI locale, contrôles GitHub, version en ligne

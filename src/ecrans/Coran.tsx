@@ -15,13 +15,16 @@ import { Notes, Phon } from '../ui/Source.tsx'
 const leconsSur = (n: number) => rubrique('coran')!.lecons.filter((l) => { const p = LECONS[l - 1]!.pratique; return p.type === 'memoriser' && p.sourate === n })
 const chiffres = new Intl.NumberFormat('ar-EG')
 
-function Sourate({ n, memoire }: { n: number; memoire: boolean }) {
+interface Page { n: number; memoire: boolean; marche: boolean }
+function Sourate({ n, memoire, marche }: Page) {
   const { etat } = useAppli()
   const s = sourate(n), versets = Array.from({ length: s.versets }, (_, i) => i + 1)
   const [voile, voiler] = useState<Voile>(1)
   const v: Voile = memoire ? voile : 0
   const fois = memoire ? 3 : 1, liste = versets.flatMap((x) => Array<number>(fois).fill(x))
   const { en, lire, arreter } = useRecitation(n, versets)
+  /* Une leçon ouverte par-dessus cache le bouton d'arrêt : la récitation s'arrête avec l'écran. */
+  useEffect(() => { if (!marche) arreter() }, [marche])
   const [depuis, partir] = useState(0)
   const courant = en < 0 ? -1 : (depuis ? [depuis] : liste)[en] ?? -1
   const page = useRef<HTMLDivElement>(null)
@@ -49,4 +52,4 @@ function Sourate({ n, memoire }: { n: number; memoire: boolean }) {
     </div>
   )
 }
-export const Coran = ({ n, memoire }: { n: number; memoire: boolean }) => <Sourate key={`${n}-${memoire}`} n={sourate(n) ? n : 1} memoire={memoire} />
+export const Coran = ({ n, memoire, marche }: Page) => <Sourate key={`${n}-${memoire}`} n={sourate(n) ? n : 1} memoire={memoire} marche={marche} />

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ABLUTIONS } from '../../contenu/ablutions.ts'
 import { POSITIONS } from '../../contenu/priere.ts'
 import { rubrique } from '../../contenu/rubriques.ts'
@@ -11,7 +11,12 @@ const PAGES = [['priere/lecons', 'Leçons'], ['priere/ablutions', 'Les ablutions
 /** Les leçons, puis deux suites de gestes, l'une avant l'autre : se laver, prier. */
 export type PagePriere = (typeof PAGES)[number][0]
 /** Une seule ligne, qui défile en grand texte : elle ne doit pas cacher le geste. */
-const Choix = ({ page }: { page: PagePriere }) => <nav className="choix" aria-label="La prière" ref={(n) => n?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })}>{PAGES.map(([c, nom]) => <a key={c} href={`#/${c}`} aria-current={c === page ? 'page' : undefined}>{nom}</a>)}</nav>
+function Choix({ page }: { page: PagePriere }) {
+  const rangee = useRef<HTMLElement>(null)
+  /* En arrivant, la page choisie est visible. Seule la rangée bouge, jamais l'écran. */
+  useLayoutEffect(() => { const r = rangee.current!, a = r.querySelector<HTMLElement>('[aria-current]')!; r.scrollLeft = a.offsetLeft + a.offsetWidth - r.offsetLeft - r.clientWidth + 4 }, [])
+  return <nav className="choix" aria-label="La prière" ref={rangee}>{PAGES.map(([c, nom]) => <a key={c} href={`#/${c}`} aria-current={c === page ? 'page' : undefined}>{nom}</a>)}</nav>
+}
 
 function LeconsDePriere({ marche }: { marche: boolean }) {
   const { etat } = useAppli()

@@ -97,7 +97,7 @@ export function App() {
             {onglet === '' && <Accueil />}
             {onglet === 'apprendre' && <Apprendre id={a1} marche={!dessus} />}
             {onglet === 'priere' && <Priere page={`priere${a1 === 'lecons' || a1 === 'ablutions' ? `/${a1}` : ''}` as PagePriere} marche={!dessus} />}
-            {onglet === 'coran' && <Coran n={Number(a1 ?? 1)} memoire={a2 === 'memoriser'} />}
+            {onglet === 'coran' && <Coran n={Number(a1 ?? 1)} memoire={a2 === 'memoriser'} marche={!dessus} />}
             {onglet === 'moi' && <Moi />}
           </main>
           <nav className="tabs" aria-label="Onglets" inert={dessus}>{ONGLETS.map(([c, nom, Icone]) => <a key={c} href={`#/${c}`} aria-current={c === onglet ? 'page' : undefined}><Icone />{nom}</a>)}</nav>

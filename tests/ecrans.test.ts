@@ -72,9 +72,9 @@ describe('apprendre', () => {
     expect(lignes(h)).toEqual([[titre(1), 'Relire'], [titre(2), 'Ouvrir'], [titre(7), 'Reprendre']])
     expect(h.match(/class="allumee"/g)).toHaveLength(1)
   })
-  it('une adresse inconnue montre la galerie', () => expect(apprendre('zzz')).toContain('<h1>Apprendre</h1>'))
+  it('une adresse inconnue montre la galerie', () => expect(apprendre('zzz')).toContain('>Apprendre</h1>'))
   it('chaque leçon est à un seul endroit de la bibliothèque', () => {
-    const pages = [apprendre(), apprendre('bases'), apprendre('coeur'), ...(['priere', 'priere/lecons', 'priere/ablutions'] as const).map((page) => rendre(createElement(Priere, { page, marche: false }), {}, '2027-01-20')), ...SOURATES.map(({ n }) => rendre(createElement(Coran, { n, memoire: false }), {}, '2027-01-20'))]
+    const pages = [apprendre(), apprendre('bases'), apprendre('coeur'), ...(['priere', 'priere/lecons', 'priere/ablutions'] as const).map((page) => rendre(createElement(Priere, { page, marche: false }), {}, '2027-01-20')), ...SOURATES.map(({ n }) => rendre(createElement(Coran, { n, memoire: false, marche: true }), {}, '2027-01-20'))]
     const vues = pages.flatMap(lignes).map(([t]) => t)
     expect(vues.sort()).toEqual(LECONS.map((l) => l.titre).sort())
   })

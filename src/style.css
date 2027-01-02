@@ -308,7 +308,7 @@ h1{font-size:38px}
 @keyframes balance{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
 .arche.grande .toile{z-index:-2}.dit::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent,rgb(4 18 14/.66) 55%,rgb(4 18 14/.86))}
 .dit{position:relative;display:grid;justify-items:center;text-align:center;margin-top:28%;padding:64px 20px 20px;overflow-wrap:anywhere;color:#fdf6e4;text-shadow:0 1px 10px rgb(3 16 12/.9)}
-.dit h1,.dit b{font:600 32px/1.1 "Reem Kufi","Readex Pro",sans-serif;word-spacing:.15em}.dit small{font-size:15px;line-height:1.4;margin-top:6px}.dit h1:focus-visible{outline:none}
+.dit h1,.dit b{font:600 32px/1.1 "Reem Kufi","Readex Pro",sans-serif;word-spacing:.15em}.dit small{font-size:15px;line-height:1.4;margin-top:6px}.apprendre h1:focus-visible{outline:none}
 
 /* Apprendre */
 .apprendre header{display:flex;align-items:center;min-height:calc(var(--haut) + 62px);padding:calc(var(--haut) + 4px) 20px 10px}
