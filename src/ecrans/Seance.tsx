@@ -4,7 +4,9 @@ import { LECONS } from '../../contenu/lecons.ts'
 import { POSITIONS } from '../../contenu/priere.ts'
 import { sourate } from '../../contenu/sourates.ts'
 import { nomCourt } from '../../contenu/index.ts'
+import { ORDRE } from '../../contenu/rubriques.ts'
 import type { Lecon, Question } from '../../contenu/types.ts'
+import { cleLecon, estFavori, garderFavori } from '../coeur/favoris.ts'
 import { avancer, conseil, entiere, nombreFaits, relire, terminer } from '../coeur/progression.ts'
 import { passerRappel, questionDe, rappelDu, repondreRappel } from '../coeur/rappel.ts'
 import { repondreRevision } from '../coeur/revision.ts'
@@ -75,7 +77,7 @@ const questionsDe = (l: Lecon): Question[] => [...l.questions, ...situations(l)]
 const apprise = (l: Lecon) => (l.pratique.type === 'memoriser' && l.pratique.versets.length === sourate(l.pratique.sourate).versets ? String(l.pratique.sourate) : null)
 
 export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void }) {
-  const { etat, auj, changer } = useAppli()
+  const { etat, auj, changer, retour } = useAppli(), fermer = () => aller(retour, true)
   const lecon = LECONS[n - 1]!, questions = questionsDe(lecon)
   const [dejaFaite] = useState(() => !!etat.lecons[n])
   /* Relire une leçon finie ne change rien à ce qui est gardé. Une ancienne version courte, elle, se complète. */
@@ -118,7 +120,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   /* Sans défiler : en grand texte, la fin s'ouvre sur son titre, pas sur ses boutons. */
   const sortie = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (fini) sortie.current?.focus({ preventScroll: true }) }, [fini])
-  useEchap(() => aller('', true))
+  useEchap(fermer)
 
   const garder = (plus: Parameters<typeof avancer>[3]) => { if (!relecture) void changer((e) => avancer(e, n, auj, plus)) }
   const suite = async () => {
@@ -135,7 +137,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   }
 
   if (fini) {
-    const c = conseil(etat, LECONS.length)
+    const c = conseil(etat, ORDRE)
     /* Pendant l'animation, les boutons encore invisibles ne répondent pas. */
     const partir = (e: MouseEvent, vers: string) => { if (!tropTot(e) && +getComputedStyle(e.currentTarget.parentElement!).opacity > 0.5) aller(vers, true) }
     return (
@@ -146,7 +148,7 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
           <p className="act"><b>À vivre</b>{lecon.action}</p>
           {c && <p className="act"><b>{c.reprise ? 'Déjà commencée' : 'Ensuite, si tu veux'}</b>{LECONS[c.lecon - 1]!.titre}</p>}
           <div className={c ? 'deux' : ''}>
-            <button className={`btn ${c ? 'line' : 'or'}`} ref={sortie} onClick={(e) => partir(e, '')}>{c ? "M'arrêter là" : "Revenir à l'accueil"}</button>
+            <button className={`btn ${c ? 'line' : 'or'}`} ref={sortie} onClick={(e) => partir(e, c ? retour : '')}>{c ? "M'arrêter là" : "Revenir à l'accueil"}</button>
             {c && <button className="btn or" onClick={(e) => partir(e, `seance/${c.lecon}`)}>{c.reprise ? 'Reprendre' : 'Continuer'}</button>}
           </div>
         </div>
@@ -187,12 +189,14 @@ export function Seance({ n, surFin }: { n: number; surFin(breve: boolean): void 
   /* Une autre question suit celle-ci. */
   const question = !!posee && !dernier && !(etape === DERNIERE && choix === null) && !(pratique && rang === serie - 1)
   const libelle = rappel ? (attend ? 'Passer cette question' : 'Commencer la leçon') : encore ? (parcours.cachee ? 'Vérifier' : p.type === 'prier' ? 'Position suivante' : 'Étape suivante') : dernier && !attend ? 'Terminer' : question ? 'Question suivante' : 'Continuer'
+  const cle = cleLecon(n), garde = estFavori(etat, cle)
   return (
     <div className={`sess ${clair ? '' : 'sombre'}`} role="dialog" aria-label={`Leçon : ${lecon.titre}`}>
       <div className="bar">
-        <button className="x" onClick={() => aller('', true)} aria-label="Fermer la leçon"><ICONES.fermer /></button>
+        <button className="x" onClick={fermer} aria-label="Fermer la leçon"><ICONES.fermer /></button>
         <div className="steps" aria-hidden="true">{ETAPES.map((t, i) => <Etoile key={t} className={!rappel && i <= etape ? 'on' : ''} />)}</div>
         <span className="n">{rappel ? 'Rappel' : aRevoir ? 'À revoir' : ETAPES[etape]}</span>
+        <button className="x signet" aria-pressed={garde} aria-label="Garder dans tes favoris" onClick={() => void changer((e) => garderFavori(e, cle, !garde))}><ICONES.signet /></button>
       </div>
       <div className={`body ${clair ? 'lecon' : ''} ${lecon.lieu ? 'avec-lieu' : ''} ${prier || (pratique && p.type === 'ordonner') ? 'prier' : ''}`} ref={corps} tabIndex={-1} key={ecran}>
         {clair && (lecon.lieu ? <SceneDuLieu de={KAABA} /> : <div className="dome"><Rosace /></div>)}

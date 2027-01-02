@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ORDRE } from '../contenu/rubriques.ts'
 import { ajouter, ecart, jourLocal } from '../src/coeur/dates.ts'
 import { etatInitial, type Etat } from '../src/coeur/etat.ts'
 import { avancer, conseil, relire, terminer } from '../src/coeur/progression.ts'
@@ -20,31 +21,40 @@ describe('dates', () => {
 describe('progression', () => {
   const J = '2027-01-02'
   const faire = (e: Etat, ...l: number[]) => l.reduce((x, n) => terminer(x, n, J, 1), e)
-  it('commence par la première', () => expect(conseil(etatInitial(), 14)).toEqual({ lecon: 1, reprise: false }))
-  it('le même jour, la suivante est proposée', () => expect(conseil(faire(etatInitial(), 1), 14)).toEqual({ lecon: 2, reprise: false }))
-  it('propose la suite de là où il était, puis revient aux premières', () => {
-    expect(conseil(faire(etatInitial(), 10), 14)?.lecon).toBe(11)
-    expect(conseil(faire(etatInitial(), 11, 10), 14)?.lecon).toBe(12)
-    expect(conseil(faire(etatInitial(), 14), 14)?.lecon).toBe(1)
+  const propose = (...l: number[]) => conseil(faire(etatInitial(), ...l), ORDRE)
+  it('commence par « Il est tout proche »', () => expect(propose()).toEqual({ lecon: 1, reprise: false }))
+  it('suit la rubrique où il était, en revenant à son début', () => {
+    expect(propose(1)).toEqual({ lecon: 2, reprise: false })
+    expect(propose(1, 2)?.lecon).toBe(7)
+    expect(propose(10)?.lecon).toBe(11)
+    expect(propose(11, 10)?.lecon).toBe(12)
+    expect(propose(14)?.lecon).toBe(4)
+    expect(propose(13)?.lecon).toBe(5)
+  })
+  it('une rubrique finie, la première leçon à faire d’une autre, dans un seul ordre', () => {
+    expect(propose(1, 2, 7)?.lecon).toBe(5)
+    expect(propose(3)?.lecon).toBe(1)
+    expect(propose(1, 2, 7, 5, 8, 9, 10, 11, 12, 13)?.lecon).toBe(4)
+    expect(propose(1, 2, 3, 4, 5, 6, 7)?.lecon).toBe(8)
   })
   it('ne propose rien quand tout est fait, et reprend dès qu’une leçon s’ajoute', () => {
     const e = faire(etatInitial(), 1, 2, 3)
-    expect(conseil(e, 3)).toBeNull()
-    expect(conseil(e, 4)).toEqual({ lecon: 4, reprise: false })
+    expect(conseil(e, [[1, 2], [3]])).toBeNull()
+    expect(conseil(e, [[1, 2], [3], [4]])).toEqual({ lecon: 4, reprise: false })
   })
   it('plusieurs leçons commencées gardent chacune leur étape ; la dernière ouverte passe devant', () => {
     let e = avancer(etatInitial(), 5, '2027-01-02', { etape: 2 })
     e = avancer(e, 3, '2027-01-02', { etape: 4, fautes: [0] })
     expect(e.enCours).toEqual({ 5: { etape: 2, vu: '2027-01-02' }, 3: { etape: 4, vu: '2027-01-02', fautes: [0] } })
-    expect(conseil(e, 14)).toEqual({ lecon: 3, reprise: true })
+    expect(conseil(e, ORDRE)).toEqual({ lecon: 3, reprise: true })
     e = terminer(e, 3, '2027-01-03', 1)
     expect(e.enCours).toEqual({ 5: { etape: 2, vu: '2027-01-02' } })
-    expect(conseil(e, 14)).toEqual({ lecon: 5, reprise: true })
+    expect(conseil(e, ORDRE)).toEqual({ lecon: 5, reprise: true })
   })
   it('entre deux leçons laissées en route, la plus récente', () => {
     let e = avancer(avancer(etatInitial(), 2, '2027-01-02', { etape: 1 }), 9, '2027-01-05', { etape: 1 })
     e = faire(e, 12)
-    expect(conseil(e, 14)?.lecon).toBe(9)
+    expect(conseil(e, ORDRE)?.lecon).toBe(9)
   })
   it('avancer garde les questions manquées', () => {
     const e = avancer(avancer(etatInitial(), 1, J, { etape: 3 }), 1, J, { fautes: [0] })
@@ -112,11 +122,11 @@ describe('choix de la leçon à reprendre', () => {
   const J = '2027-01-02'
   it('le même jour, la dernière avancée passe devant, même si son numéro est plus grand', () => {
     const e = avancer(avancer(etatInitial(), 3, J, { etape: 1 }), 5, J, { etape: 1 })
-    expect(conseil(e, 14)).toEqual({ lecon: 5, reprise: true })
-    expect(conseil(avancer(e, 3, J, {}), 14)).toEqual({ lecon: 3, reprise: true })
+    expect(conseil(e, ORDRE)).toEqual({ lecon: 5, reprise: true })
+    expect(conseil(avancer(e, 3, J, {}), ORDRE)).toEqual({ lecon: 3, reprise: true })
   })
   it('une leçon commencée que cette version n’a pas est laissée de côté', () => {
     const e = avancer(etatInitial(), 99, J, { etape: 2 })
-    expect(conseil(e, 14)).toEqual({ lecon: 1, reprise: false })
+    expect(conseil(e, ORDRE)).toEqual({ lecon: 1, reprise: false })
   })
 })

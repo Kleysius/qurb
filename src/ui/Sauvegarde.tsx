@@ -42,7 +42,7 @@ export function Sauvegarder({ fermer }: { fermer(): void }) {
   }
   return (
     <Feuille titre="Sauvegarder" fermer={fermer}>
-      <p>Un fichier avec tes leçons, tes prières cochées et tes révisions. Envoie-le-toi, ou range-le dans Fichiers ou Drive.</p>
+      <p>Un fichier avec tes leçons, tes favoris, tes prières cochées et tes révisions. Envoie-le-toi, ou range-le dans Fichiers ou Drive.</p>
       <form onSubmit={(e) => { e.preventDefault(); void envoyer() }}>
         <label>Mot de passe, si tu veux le protéger<input type="password" autoComplete="new-password" value={mdp} onChange={(e) => poser(e.target.value)} /></label>
         <p className="note">Personne ne peut retrouver ce mot de passe à ta place.</p>

@@ -11,6 +11,8 @@ export interface Appli {
   auj: JourISO
   sombre: boolean
   dire(message: string): void
+  /** L'écran resté sous une leçon ou un lieu : c'est là qu'on revient en fermant. */
+  retour: string
 }
 const Contexte = createContext<Appli | null>(null)
 export const FournirAppli = Contexte.Provider

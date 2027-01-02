@@ -1,0 +1,151 @@
+{
+ "enRoute": {
+  "version": 2,
+  "lecons": {
+   "1": {
+    "fait": "2027-01-02",
+    "contenu": 1
+   }
+  },
+  "enCours": {
+   "3": {
+    "etape": 1,
+    "vu": "2027-01-02"
+   },
+   "9": {
+    "etape": 2,
+    "vu": "2027-01-02"
+   }
+  },
+  "prieres": {
+   "2027-01-02": [
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  "revisions": {},
+  "rappels": {},
+  "reglages": {
+   "theme": "auto",
+   "recitateur": "husary"
+  },
+  "accueilVu": true,
+  "seancesSauvees": 0,
+  "derniere": 3
+ },
+ "complet": {
+  "version": 2,
+  "lecons": {
+   "1": {
+    "fait": "2027-01-02",
+    "contenu": 1
+   },
+   "2": {
+    "fait": "2027-01-03",
+    "contenu": 1
+   },
+   "3": {
+    "fait": "2027-01-04",
+    "contenu": 1
+   },
+   "4": {
+    "fait": "2027-01-05",
+    "contenu": 1
+   },
+   "5": {
+    "fait": "2027-01-06",
+    "contenu": 1
+   },
+   "6": {
+    "fait": "2027-01-07",
+    "contenu": 1
+   },
+   "7": {
+    "fait": "2027-01-08",
+    "contenu": 1
+   },
+   "8": {
+    "fait": "2027-01-09",
+    "contenu": 1
+   },
+   "9": {
+    "fait": "2027-01-10",
+    "contenu": 1
+   },
+   "10": {
+    "fait": "2027-01-11",
+    "contenu": 1
+   },
+   "11": {
+    "fait": "2027-01-12",
+    "contenu": 1
+   },
+   "12": {
+    "fait": "2027-01-13",
+    "contenu": 1
+   },
+   "13": {
+    "fait": "2027-01-14",
+    "contenu": 1
+   },
+   "14": {
+    "fait": "2027-01-15",
+    "contenu": 2
+   }
+  },
+  "enCours": {},
+  "prieres": {},
+  "revisions": {
+   "1": {
+    "palier": 0,
+    "prochaine": "2027-01-05"
+   },
+   "112": {
+    "palier": 0,
+    "prochaine": "2027-01-06"
+   }
+  },
+  "rappels": {
+   "1": {
+    "palier": 0,
+    "prochaine": "2027-01-10"
+   },
+   "2": {
+    "palier": 0,
+    "prochaine": "2027-01-11"
+   },
+   "3": {
+    "palier": 0,
+    "prochaine": "2027-01-12"
+   },
+   "4": {
+    "palier": 0,
+    "prochaine": "2027-01-13"
+   },
+   "5": {
+    "palier": 0,
+    "prochaine": "2027-01-14"
+   },
+   "6": {
+    "palier": 0,
+    "prochaine": "2027-01-15"
+   },
+   "7": {
+    "palier": 0,
+    "prochaine": "2027-01-16"
+   }
+  },
+  "reglages": {
+   "theme": "auto",
+   "recitateur": "husary"
+  },
+  "accueilVu": true,
+  "seancesSauvees": 0,
+  "derniere": 14,
+  "rappelLe": "2027-01-15"
+ },
+ "fichier": "{\"application\":\"qurb\",\"format\":1,\"donnees\":{\"version\":2,\"lecons\":{\"1\":{\"fait\":\"2027-01-02\",\"contenu\":1},\"2\":{\"fait\":\"2027-01-03\",\"contenu\":1},\"3\":{\"fait\":\"2027-01-04\",\"contenu\":1},\"4\":{\"fait\":\"2027-01-05\",\"contenu\":1},\"5\":{\"fait\":\"2027-01-06\",\"contenu\":1},\"6\":{\"fait\":\"2027-01-07\",\"contenu\":1},\"7\":{\"fait\":\"2027-01-08\",\"contenu\":1},\"8\":{\"fait\":\"2027-01-09\",\"contenu\":1},\"9\":{\"fait\":\"2027-01-10\",\"contenu\":1},\"10\":{\"fait\":\"2027-01-11\",\"contenu\":1},\"11\":{\"fait\":\"2027-01-12\",\"contenu\":1},\"12\":{\"fait\":\"2027-01-13\",\"contenu\":1},\"13\":{\"fait\":\"2027-01-14\",\"contenu\":1},\"14\":{\"fait\":\"2027-01-15\",\"contenu\":2}},\"enCours\":{},\"prieres\":{},\"revisions\":{\"1\":{\"palier\":0,\"prochaine\":\"2027-01-05\"},\"112\":{\"palier\":0,\"prochaine\":\"2027-01-06\"}},\"rappels\":{\"1\":{\"palier\":0,\"prochaine\":\"2027-01-10\"},\"2\":{\"palier\":0,\"prochaine\":\"2027-01-11\"},\"3\":{\"palier\":0,\"prochaine\":\"2027-01-12\"},\"4\":{\"palier\":0,\"prochaine\":\"2027-01-13\"},\"5\":{\"palier\":0,\"prochaine\":\"2027-01-14\"},\"6\":{\"palier\":0,\"prochaine\":\"2027-01-15\"},\"7\":{\"palier\":0,\"prochaine\":\"2027-01-16\"}},\"reglages\":{\"theme\":\"auto\",\"recitateur\":\"husary\"},\"accueilVu\":true,\"seancesSauvees\":14,\"derniere\":14,\"rappelLe\":\"2027-01-15\"}}"
+}

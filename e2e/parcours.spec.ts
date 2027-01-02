@@ -4,9 +4,12 @@ import { expect, test, type Page } from '@playwright/test'
 /** États et fichiers écrits par la version d'avant, quand une leçon valait une journée. */
 const V1: Record<'enCours' | 'courte' | 'complet', { jours: Record<string, { fait: string; courte: boolean }> }> & { fichierProtege: string } = JSON.parse(readFileSync(new URL('../tests/etats-v1.json', import.meta.url), 'utf8'))
 
+/** États et fichier écrits par la version en ligne avant les favoris. */
+const V2: { enRoute: { lecons: Record<string, unknown> }; complet: { lecons: Record<string, unknown> }; fichier: unknown } = JSON.parse(readFileSync(new URL('../tests/etats-v2.json', import.meta.url), 'utf8'))
+
 const suite = (p: Page) => p.locator('.foot .btn')
 /** Au rythme d'un doigt : un appui moins de 300 ms après l'arrivée d'un écran est ignoré. */
-const continuer = async (p: Page, options?: { timeout: number }) => { await p.waitForTimeout(450); await suite(p).click(options) }
+const continuer = async (p: Page, options?: { timeout: number }) => { await suite(p).waitFor(options); await p.waitForTimeout(450); await suite(p).click(options) }
 /** Les boutons de la fin suivent la même règle. */
 const quitter = async (p: Page, nom: string) => { const b = p.locator('.fin').getByRole('button', { name: nom, exact: true }); await b.waitFor(); await p.waitForTimeout(450); await b.click() }
 const TOUS = Array.from({ length: 14 }, (_, i) => i + 1)
@@ -65,7 +68,7 @@ test('première ouverture, une leçon entière, puis la suivante le jour même',
   await expect(page.getByRole('heading', { name: "L'intention d'abord" })).toBeVisible()
   await expect(page.getByRole('button', { name: /10 minutes/ })).toBeVisible()
   await page.getByRole('link', { name: 'Moi' }).click()
-  await expect(page.getByRole('heading', { name: '1 lumière' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Il est tout proche.*Relire$/ })).toBeVisible()
   expect(erreurs).toEqual([])
   expect(dehors).toEqual([])
 })
@@ -92,10 +95,9 @@ test('le bouton retour ferme la leçon, sans quitter l’application', async ({ 
 
 test('chaque leçon s’ouvre, même la dernière ; une adresse inconnue ramène à l’accueil', async ({ page }) => {
   await entrer(page)
-  await page.getByRole('button', { name: 'Choisir une autre leçon' }).click()
-  const titre = page.getByRole('heading', { name: 'Toutes les leçons' })
-  await expect(titre).toBeFocused()
-  await expect(titre).toBeInViewport()
+  await page.getByRole('link', { name: 'Choisir une autre leçon' }).click()
+  await page.getByRole('link', { name: 'Le cœur' }).click()
+  await expect(page.getByRole('heading', { name: 'Le cœur' })).toBeFocused()
   await page.getByRole('button', { name: /^Purifier aussi/ }).click()
   await expect(page.getByRole('dialog', { name: /Purifier aussi/ })).toBeVisible()
   await expect(page.locator('.bar .n')).toHaveText('Leçon')
@@ -117,11 +119,14 @@ test('deux leçons en cours : chacune reprend où elle en était', async ({ page
   await expect.poll(etapes).toEqual({ 3: 1, 9: 2 })
   await page.reload()
   await page.getByRole('button', { name: 'Fermer la leçon' }).click()
-  /* L'accueil propose la dernière ouverte ; l'autre attend dans la liste. */
+  /* L'accueil propose la dernière ouverte ; l'autre attend dans sa rubrique. */
   await expect(page.getByRole('heading', { name: 'Ce que tu récites déjà' })).toBeVisible()
+  await page.goto('#/priere/lecons')
   await page.getByRole('button', { name: /^Regarde comment il faisait.*Reprendre/ }).click()
   await expect(page.locator('.bar .n')).toHaveText('Pratique')
   await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+  await expect(page.getByRole('heading', { name: 'La prière', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Accueil' }).click()
   await page.getByRole('button', { name: /Reprendre où/ }).click()
   await expect(page.locator('.bar .n')).toHaveText('Texte')
 })
@@ -141,7 +146,7 @@ test('à la fin, la suivante s’enchaîne, et le retour ramène à l’accueil'
   /* Deuxième leçon de la journée : la fin est brève. */
   await expect(page.locator('.app')).toHaveClass(/cine breve/)
   await quitter(page, "M'arrêter là")
-  await expect(page.getByRole('heading', { name: 'Ce que tu récites déjà' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cinq piliers' })).toBeVisible()
   expect(Object.keys((await lire(page) as { lecons: object }).lecons)).toEqual(['1', '2'])
 })
 
@@ -185,7 +190,6 @@ for (const nom of ['enCours', 'courte', 'complet'] as const) test(`les données 
   expect(Object.entries(lu.lecons).map(([n, l]) => [n, l.fait])).toEqual(Object.entries(avant.jours).map(([n, j]) => [n, j.fait]))
   await page.getByRole('link', { name: 'Moi' }).click()
   const n = Object.keys(avant.jours).length
-  await expect(page.getByRole('heading', { name: `${n} lumière${n > 1 ? 's' : ''}` })).toBeVisible()
   const courtes = Object.values(avant.jours).filter((j) => j.courte).length
   await expect(page.getByRole('button', { name: /Compléter$/ })).toHaveCount(courtes)
   await expect(page.getByRole('button', { name: /Relire$/ })).toHaveCount(n - courtes)
@@ -198,7 +202,7 @@ test('une sauvegarde de la version d’avant se restaure', async ({ page }) => {
   await page.getByLabel(/Mot de passe/).fill('essai'); await page.getByRole('button', { name: 'Ouvrir' }).click()
   await expect(page.getByText('Cette sauvegarde contient 14 leçons terminées.')).toBeVisible()
   await page.getByRole('button', { name: 'Remplacer ma progression' }).click()
-  await expect(page.getByRole('heading', { name: '14 lumières' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /(Relire|Compléter)$/ })).toHaveCount(14)
 })
 
 test('une ancienne version courte se complète, sans annoncer une lumière de plus', async ({ page }) => {
@@ -234,7 +238,7 @@ test('sauvegarde protégée, puis restauration sur un autre appareil', async ({ 
   await expect(autre.getByText("Ce mot de passe n'ouvre pas")).toBeVisible()
   await autre.getByLabel(/Mot de passe/).fill('étoile du matin'); await autre.getByRole('button', { name: 'Ouvrir' }).click()
   await autre.getByRole('button', { name: 'Remplacer ma progression' }).click()
-  await expect(autre.getByRole('heading', { name: '1 lumière' })).toBeVisible()
+  await expect(autre.getByRole('button', { name: /^Il est tout proche.*Relire$/ })).toBeVisible()
   await autre.context().close()
 })
 
@@ -270,14 +274,14 @@ test('sans réseau, la récitation prévient au lieu de se taire', async ({ page
 })
 
 for (const [nom, chemins] of [
-  ['les pages', ['', 'priere', 'priere/ablutions', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine']],
+  ['les pages', ['', 'apprendre', 'apprendre/bases', 'apprendre/coeur', 'priere', 'priere/lecons', 'priere/ablutions', 'coran/1', 'coran/113/memoriser', 'moi', 'kaaba', 'medine']],
   ['leçons 1 à 7', TOUS.slice(0, 7).map((n) => `seance/${n}`)],
   ['leçons 8 à 14', TOUS.slice(7).map((n) => `seance/${n}`)],
 ] as const) test(`rien ne déborde à 375 px : ${nom}`, async ({ page }) => {
   test.setTimeout(240_000)
   await page.setViewportSize({ width: 375, height: 667 })
   await entrer(page)
-  await ecrire(page, garde(TOUS, { revisions: { 1: { palier: 0, prochaine: '2027-01-01' } } }))
+  await ecrire(page, garde(TOUS, { favoris: ['lecon:10', 'lecon:14'], revisions: { 1: { palier: 0, prochaine: '2027-01-01' } } }))
   await page.reload()
   for (const c of chemins) {
     await page.goto(`#/${c}`)
@@ -318,7 +322,8 @@ test('la Kaaba s’affiche en 3D', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Le moteur WebKit de test prépare la 3D trop lentement hors d’un Mac')
   await page.setViewportSize({ width: 360, height: 500 })
   await entrer(page)
-  await page.getByRole('button', { name: /autour de la Kaaba/ }).click()
+  await page.getByRole('link', { name: 'Apprendre' }).click()
+  await page.getByRole('button', { name: 'La Kaaba' }).click()
   await expect(page.locator('.visite .toile.prete')).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Approcher la Pierre noire' }).click()
   await expect(page.getByRole('button', { name: 'Prendre du recul' })).toBeVisible()
@@ -328,7 +333,8 @@ test('Médine s’affiche en 3D, puis rend le clavier à son lien', async ({ pag
   test.skip(browserName === 'webkit', 'Le moteur WebKit de test prépare la 3D trop lentement hors d’un Mac')
   await page.setViewportSize({ width: 360, height: 500 })
   await entrer(page)
-  const lien = page.getByRole('button', { name: /mosquée du Prophète/ })
+  await page.getByRole('link', { name: 'Apprendre' }).click()
+  const lien = page.getByRole('button', { name: 'Médine' })
   await lien.click()
   await expect(page.getByRole('dialog', { name: /mosquée du Prophète/ })).toBeVisible()
   await expect(page.getByText('La 3D se prépare.').or(page.getByText("Glisse pour changer d'angle."))).toBeVisible()
@@ -942,13 +948,12 @@ test('deux questions manquées : fermée après la première reprise, seule la s
   await expect(page.getByRole('button', { name: /Ni l/ })).toBeVisible()
 })
 
-test('en grand texte, la fin s’ouvre sur son titre, et la liste sous la bande de l’heure', async ({ page }) => {
+test('en grand texte, la fin s’ouvre sur son titre, et Apprendre sous la bande de l’heure', async ({ page }) => {
   await entrer(page)
   await page.addStyleTag({ content: ':root{--haut:59px!important}' })
-  await page.getByRole('button', { name: 'Choisir une autre leçon' }).click()
-  const titre = page.getByRole('heading', { name: 'Toutes les leçons', exact: true })
-  await expect(titre).toBeFocused()
-  await expect.poll(async () => Math.round((await titre.boundingBox())!.y)).toBe(71)
+  await page.getByRole('link', { name: 'Choisir une autre leçon' }).click()
+  expect((await page.getByRole('heading', { name: 'Apprendre' }).boundingBox())!.y).toBeGreaterThanOrEqual(59)
+  await page.getByRole('link', { name: 'Accueil' }).click()
   await ecrire(page, garde([2], { enCours: { 1: { etape: 4, vu: '2027-01-04' } } }))
   await page.setViewportSize({ width: 360, height: 420 })
   await page.reload()
@@ -1014,11 +1019,24 @@ test('un double appui sur Terminer ne traverse pas l’écran de fin', async ({ 
   await page.waitForTimeout(800)
   /* Deux appuis au même endroit, dans la moitié droite du bouton. */
   const b = (await suite(page).boundingBox())!, x = b.x + b.width * 0.75, y = b.y + b.height / 2
-  if (browserName === 'chromium') await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 16 })
-  const premier = page.mouse.click(x, y)
-  await page.waitForTimeout(150)
-  await Promise.all([premier, page.mouse.click(x, y)])
+  await page.evaluate(() => { const w = window as unknown as { appuis: number[] }; w.appuis = []; addEventListener('click', (e) => w.appuis.push(e.timeStamp), true) })
+  const attendre = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
+  if (browserName === 'chromium') {
+    /* Envoyés sans attendre la page : sinon, ralentie, elle retarde le second appui de plusieurs secondes. */
+    const c = await page.context().newCDPSession(page)
+    await c.send('Emulation.setCPUThrottlingRate', { rate: 16 })
+    const appui = () => Promise.all((['mousePressed', 'mouseReleased'] as const).map((type) => c.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })))
+    const premier = appui()
+    await attendre(150)
+    await Promise.all([premier, appui()])
+  } else {
+    const premier = page.mouse.click(x, y)
+    await attendre(150)
+    await Promise.all([premier, page.mouse.click(x, y)])
+  }
   await page.waitForTimeout(1500)
+  const [un, deux] = await page.evaluate(() => (window as unknown as { appuis: number[] }).appuis)
+  expect(deux! - un!).toBeLessThan(300)
   await expect(page.getByRole('dialog', { name: 'Leçon terminée' })).toBeVisible()
   await page.context().close()
 })
@@ -1035,4 +1053,105 @@ test('avec les animations, un bouton de fin encore invisible ne répond pas', as
   await bouton.evaluate((b: HTMLElement) => b.click())
   await expect(page.getByRole('dialog', { name: 'Leçon terminée' })).toBeVisible()
   await expect(async () => { await bouton.evaluate((b: HTMLElement) => b.click(), undefined, { timeout: 500 }); await expect(page.getByRole('dialog', { name: "Leçon : L'intention d'abord" })).toBeVisible({ timeout: 300 }) }).toPass({ timeout: 15_000 })
+})
+
+test('cinq onglets, et chaque leçon se ferme sur l’écran d’où elle vient', async ({ page }) => {
+  await entrer(page)
+  await ecrire(page, garde([1, 2, 7], { favoris: ['lecon:4'] }))
+  await page.reload()
+  await expect(page.getByRole('navigation', { name: 'Onglets' }).getByRole('link')).toHaveText(['Accueil', 'Apprendre', 'Prière', 'Coran', 'Moi'])
+  for (const [chemin, lecon, revient] of [
+    ['apprendre/bases', /L'intention d'abord/, 'Les bases'], ['priere/lecons', /^Le grand lavage/, 'La prière'],
+    ['coran/1', /^Ce que tu récites déjà/, 'Al-Fatiha'], ['moi', /^Un pas vers Lui/, 'Tes lumières'],
+  ] as const) {
+    await page.goto(`#/${chemin}`)
+    await page.getByRole('button', { name: lecon }).first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: revient, exact: true }), chemin).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`#/${chemin}$`))
+  }
+})
+
+test('une leçon finie depuis sa rubrique y ramène, avec son étoile', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/apprendre/bases')
+  await expect(page.locator('.allumee')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Il est tout proche/ }).click()
+  await auBout(page)
+  await quitter(page, "M'arrêter là")
+  await expect(page.getByRole('heading', { name: 'Les bases' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Terminée : Il est tout proche.*Relire$/ })).toBeVisible()
+  await expect(page.locator('.allumee')).toHaveCount(1)
+})
+
+test('de la galerie à une rubrique et retour : même hauteur, même arche', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 })
+  await entrer(page)
+  await page.goto('#/apprendre')
+  const vue = page.locator('.view'), lien = page.getByRole('link', { name: 'Le cœur' })
+  await vue.evaluate((v) => v.scrollTo(0, 180))
+  await lien.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Le cœur' })).toBeFocused()
+  expect(await vue.evaluate((v) => v.scrollTop)).toBe(0)
+  await page.goBack()
+  await expect(lien).toBeFocused()
+  expect(await vue.evaluate((v) => v.scrollTop)).toBe(180)
+})
+
+test('un favori se garde à toute étape, se retrouve dans Moi, et s’enlève', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/seance/4')
+  await continuer(page)
+  await expect(page.locator('.bar .n')).toHaveText('Texte')
+  const signet = page.getByRole('button', { name: 'Garder dans tes favoris' })
+  await expect(signet).toHaveAttribute('aria-pressed', 'false')
+  await signet.click()
+  await expect(signet).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.bar .n')).toHaveText('Texte')
+  await page.goto('about:blank'); await page.goto('#/moi')
+  await page.getByRole('button', { name: /^Un pas vers Lui.*Reprendre$/ }).click()
+  await expect(signet).toHaveAttribute('aria-pressed', 'true')
+  await signet.click()
+  await expect(signet).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+  await expect(page.getByText(/touche le signet/)).toBeVisible()
+  expect(await lire(page)).toMatchObject({ version: 2, enCours: { 4: { etape: 1 } } })
+})
+
+test('deux fenêtres : chacune garde un favori, les deux restent', async ({ page }) => {
+  await entrer(page)
+  const autre = await secondeFenetre(page)
+  for (const [p, n] of [[page, 1], [autre, 5]] as const) {
+    await p.goto(`#/seance/${n}`)
+    await p.getByRole('button', { name: 'Garder dans tes favoris' }).click()
+    await expect(p.getByRole('button', { name: 'Garder dans tes favoris' })).toHaveAttribute('aria-pressed', 'true')
+  }
+  expect(await lire(page)).toMatchObject({ favoris: ['lecon:1', 'lecon:5'] })
+})
+
+for (const nom of ['enRoute', 'complet'] as const) test(`les données de la version en ligne s’ouvrent, et un favori s’y ajoute : ${nom}`, async ({ page }) => {
+  await entrer(page)
+  const avant = V2[nom], n = Object.keys(avant.lecons)[0]!
+  await ecrire(page, avant)
+  await page.reload()
+  await expect(page.locator('.hero h1')).toBeVisible()
+  expect(await lire(page)).toEqual(avant)
+  await page.goto(`#/seance/${n}`)
+  await page.getByRole('button', { name: 'Garder dans tes favoris' }).click()
+  await expect(page.getByRole('button', { name: 'Garder dans tes favoris' })).toHaveAttribute('aria-pressed', 'true')
+  expect(await lire(page)).toEqual({ ...avant, favoris: [`lecon:${n}`] })
+})
+
+test('la galerie hors ligne, images des lieux comprises', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright ne simule pas le mode hors ligne des service workers dans WebKit')
+  await entrer(page)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('link', { name: 'Apprendre' }).click()
+  await expect.poll(() => page.locator('.lieux').evaluate((l) => [...l.querySelectorAll('image, img')].length)).toBe(2)
+  const charge = await page.evaluate(() => Promise.all([...document.querySelectorAll('.lieux image, .lieux img')].map((i) => fetch(i.getAttribute('href') ?? (i as HTMLImageElement).src).then((r) => r.ok))))
+  expect(charge).toEqual([true, true])
 })

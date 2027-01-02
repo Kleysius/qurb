@@ -19,6 +19,8 @@ export interface Etat {
   rappels: Record<string, Rappel>
   /** Le dernier jour où une question de révision a été posée. */
   rappelLe?: JourISO
+  /** Ce qu'il garde, du plus ancien au plus récent : « lecon:3 ». Un genre inconnu vient d'une version plus récente : on le garde sans l'afficher. */
+  favoris?: string[]
   reglages: { theme: 'auto' | 'clair' | 'sombre'; recitateur: 'husary' | 'alafasy' }
   accueilVu: boolean
   /** Nombre de leçons terminées lors de la dernière sauvegarde. */
@@ -64,7 +66,8 @@ const estV1 = (d: Record<string, unknown>) => communs(d) &&
 const estV2 = (d: Record<string, unknown>) => communs(d) && rappelsBons(d.rappels) &&
   tous(d.lecons, (k, l) => numero(k) && estJour(l.fait) && entier(l.contenu, 1, 1e6) && (l.courte === undefined || l.courte === true)) &&
   tous(d.enCours, (k, c) => numero(k) && entier(c.etape, 1, 5) && estJour(c.vu) && (c.rang === undefined || entier(c.rang, 0, 99)) && (c.fautes === undefined || (Array.isArray(c.fautes) && c.fautes.every((i) => entier(i, 0, 99))))) &&
-  (d.derniere === undefined || entier(d.derniere, 1, MAX)) && (d.rappelLe === undefined || estJour(d.rappelLe))
+  (d.derniere === undefined || entier(d.derniere, 1, MAX)) && (d.rappelLe === undefined || estJour(d.rappelLe)) &&
+  (d.favoris === undefined || (Array.isArray(d.favoris) && d.favoris.every((c) => typeof c === 'string' && /^[a-z]{1,20}:[\w:.-]{1,40}$/.test(c)) && new Set(d.favoris).size === d.favoris.length))
 
 const parLecon = <A, B>(o: Record<string, A>, f: (x: A) => B) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, f(x)]))
 

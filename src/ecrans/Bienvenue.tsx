@@ -36,7 +36,7 @@ export function Bienvenue() {
   }
   return (
     <main className={`bienvenue page-${page}`} key={page} ref={ecran} tabIndex={-1} aria-label="Bienvenue">
-      {page === 'nom' && <><p className="mot" lang="ar">قُرب</p><h1>Qurb, la proximité</h1><p>Des leçons à ouvrir quand tu en as envie, cinq minutes ou une heure, pour te rapprocher d'Allah. Chaque leçon terminée allume une étoile.</p></>}
+      {page === 'nom' && <><p className="mot" lang="ar">قُرب</p><h1>Qurb, la proximité</h1><p className="voeu">L'objectif n'est pas de terminer un programme, mais de se rapprocher d'Allah chaque jour, tout au long de sa vie.</p><p>Des leçons à ouvrir quand tu en as envie, cinq minutes ou une heure. Chacune allume une lumière.</p></>}
       {page === 'installer' && <Installer />}
       {page === 'limites' && <><h1>Ce que tu vas lire</h1><Limites /><ChoixTheme /></>}
       <button className="btn or" onClick={suite}>{page === 'limites' ? "J'ai compris, entrer" : page === 'installer' ? 'Continuer' : 'Commencer'}</button>

@@ -19,7 +19,7 @@ export default defineConfig({
           { src: 'icone-512-pleine.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallback: '/qurb/index.html', navigateFallbackDenylist: [/\/licences\//] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,webp}'], navigateFallback: '/qurb/index.html', navigateFallbackDenylist: [/\/licences\//] },
     }),
   ],
   test: { include: ['tests/**/*.test.ts'] },
