@@ -1155,3 +1155,67 @@ test('la galerie hors ligne, images des lieux comprises', async ({ page, context
   const charge = await page.evaluate(() => Promise.all([...document.querySelectorAll('.lieux image, .lieux img')].map((i) => fetch(i.getAttribute('href') ?? (i as HTMLImageElement).src).then((r) => r.ok))))
   expect(charge).toEqual([true, true])
 })
+
+test('deux leçons enchaînées depuis une rubrique : on revient à la rubrique, et l’adresse directe ramène à l’accueil', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/apprendre/bases')
+  await page.getByRole('button', { name: /^Il est tout proche/ }).click()
+  await auBout(page)
+  await quitter(page, 'Continuer')
+  await expect(page.getByRole('dialog', { name: "Leçon : L'intention d'abord" })).toBeVisible()
+  await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+  await expect(page).toHaveURL(/#\/apprendre\/bases$/)
+  await expect(page.getByRole('heading', { name: 'Les bases' })).toBeVisible()
+  /* Ouverte par son adresse, sans écran avant elle : la fermeture mène à l'accueil. */
+  await page.goto('about:blank'); await page.goto('#/seance/5')
+  await page.getByRole('button', { name: 'Fermer la leçon' }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(page.locator('.hero h1')).toBeVisible()
+})
+
+test('un lieu fermé, au bouton ou au clavier, ramène à la galerie', async ({ page }) => {
+  await entrer(page)
+  await page.goto('#/apprendre')
+  for (const [nom, fermer] of [['La Kaaba', () => page.getByRole('button', { name: 'Fermer', exact: true }).click()], ['Médine', () => page.keyboard.press('Escape')]] as const) {
+    await page.getByRole('button', { name: nom, exact: true }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await fermer()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page).toHaveURL(/#\/apprendre$/)
+    await expect(page.getByRole('heading', { name: 'Apprendre' })).toBeVisible()
+  }
+})
+
+/* Le même appui en retard, sans dépendre de la vitesse de la machine : il est créé à l'arrivée de l'écran de fin, puis traité une demi-seconde après. */
+test('un appui fait à l’arrivée de la fin et traité plus tard ne la traverse pas', async ({ browser }, info) => {
+  const contexte = await browser.newContext({ ...info.project.use }), page = await contexte.newPage()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await entrer(page)
+  await ecrire(page, garde([], { enCours: { 1: { etape: 4, vu: '2027-01-02' } } }))
+  await page.goto('about:blank'); await page.goto('#/seance/1')
+  await page.getByRole('button', { name: /Ni l/ }).click()
+  await page.waitForTimeout(450)
+  /* La page guette elle-même l'écran de fin : le lanceur, lui, le verrait parfois trop tard. */
+  await page.evaluate(() => {
+    const images = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))
+    new MutationObserver(async (_, guet) => {
+      const b = document.querySelector('.fin .btn.or')
+      if (!b) return
+      guet.disconnect()
+      await images()
+      const appui = new MouseEvent('click', { bubbles: true, cancelable: true })
+      await new Promise((ok) => setTimeout(ok, 500))
+      b.dispatchEvent(appui)
+      document.body.dataset.appui = 'traite'
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+  await suite(page).click()
+  await expect(page.locator('body[data-appui="traite"]')).toBeAttached()
+  const fin = page.getByRole('dialog', { name: 'Leçon terminée' })
+  await page.waitForTimeout(300)
+  await expect(fin).toBeVisible()
+  /* Un appui fait maintenant, lui, répond. */
+  await fin.getByRole('button', { name: 'Continuer' }).click()
+  await expect(page.getByRole('dialog', { name: "Leçon : L'intention d'abord" })).toBeVisible()
+  await contexte.close()
+})

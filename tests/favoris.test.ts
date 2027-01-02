@@ -30,3 +30,12 @@ describe('favoris', () => {
   })
   it.each([['une liste absente', null], ['un nombre', [3]], ['une clé sans genre', ['3']], ['un doublon', ['lecon:3', 'lecon:3']], ['un texte trop long', [`lecon:${'1'.repeat(60)}`]]])('refuse %s', (_n, favoris) => expect(() => verifier({ ...etatInitial(), favoris })).toThrow('illisible'))
 })
+
+describe('favoris d’une version plus récente, de sauvegarde en restauration', () => {
+  it('ni perdus ni refusés, même après un ajout et un retrait', async () => {
+    const recu = await importer(await exporter(avec('texte:hadith.5496', 'verset:2:255'), 'essai'), 'essai')
+    const puis = garderFavori(garderFavori(recu, cleLecon(3), true), cleLecon(3), false)
+    expect(puis.favoris).toEqual(['texte:hadith.5496', 'verset:2:255'])
+    expect((await importer(await exporter(puis))).favoris).toEqual(['texte:hadith.5496', 'verset:2:255'])
+  })
+})
