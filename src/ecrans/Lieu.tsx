@@ -33,11 +33,12 @@ export function SceneDuLieu({ de, grande }: { de: Visite; grande?: boolean }) {
 }
 
 export function EcranDuLieu({ nom, de }: { nom: string; de: Visite }) {
-  useEchap(() => aller('', true))
+  const { retour } = useAppli(), fermer = () => aller(retour, true)
+  useEchap(fermer)
   return (
     <div className="lieu" role="dialog" aria-label={nom}>
       <SceneDuLieu de={de} grande />
-      <header><button className="x" autoFocus onClick={() => aller('', true)} aria-label="Fermer"><ICONES.fermer /></button><h2>{nom}</h2></header>
+      <header><button className="x" autoFocus onClick={fermer} aria-label="Fermer"><ICONES.fermer /></button><h2>{nom}</h2></header>
     </div>
   )
 }

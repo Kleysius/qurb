@@ -1,5 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ORDRE } from '../contenu/rubriques.ts'
 import { verifier, type Etat } from '../src/coeur/etat.ts'
 import { conseil } from '../src/coeur/progression.ts'
 import { rappelDu } from '../src/coeur/rappel.ts'
@@ -30,9 +31,9 @@ describe('conversion', () => {
   it('la leçon commencée reprend à son étape, et c’est elle qu’on propose', () => {
     const e = verifier(copie(etats.enCours))
     expect(e.enCours).toEqual({ 2: { etape: 3, vu: '2027-01-03' } })
-    expect(conseil(e, 14)).toEqual({ lecon: 2, reprise: true })
+    expect(conseil(e, ORDRE)).toEqual({ lecon: 2, reprise: true })
   })
-  it('après sept jours et un, la neuvième est proposée', () => expect(conseil(verifier(copie(etats.septPlusUn)), 14)).toEqual({ lecon: 9, reprise: false }))
+  it('après sept jours et un, la neuvième est proposée', () => expect(conseil(verifier(copie(etats.septPlusUn)), ORDRE)).toEqual({ lecon: 9, reprise: false }))
   it('une question manquée avant repasse devant', () => expect(rappelDu(verifier(copie(etats.septPlusUn)), '2027-01-10')).toBe(1))
   it('une séance ouverte sans avancer n’est pas « commencée »', () => expect(verifier({ ...copie(etats.vierge), enCours: { jour: 1, etape: 0, debut: '2027-01-02' } }).enCours).toEqual({}))
   it('une journée déjà finie ne redevient pas « commencée », une courte peut se compléter', () => {

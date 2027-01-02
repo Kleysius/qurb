@@ -19,12 +19,14 @@ npx playwright install webkit chromium
 npm run e2e
 ```
 
+`node scripts/lieux.ts` refait les images des lieux saints après un changement de leur scène, voir son en-tête.
+
 `npm run sources:verifier` retélécharge les textes et s'arrête à la moindre différence.
 
 | Dossier | Contenu |
 |---|---|
 | `sources/` | Textes téléchargés et leurs empreintes |
-| `contenu/` | Leçons et gestes, qui ne font que désigner ces textes |
+| `contenu/` | Leçons, rubriques et gestes, qui ne font que désigner ces textes |
 | `src/coeur/` | Progression, révision, stockage, sauvegarde, audio |
 | `src/scenes/` | Scènes en 3D |
 | `src/ecrans/`, `src/ui/` | Interface |

@@ -27,7 +27,8 @@ Usage personnel, sans rappel, alarme ni horaire. Le contenu est public, les donn
 - Textes sources affichés sans modification, avec source et version.
 - Aucun relecteur religieux humain : cette limite est dite dans l'application.
 - Décidé : données sur le téléphone, sans compte ; figure sans visage pour la prière ; prière, Coran et premières leçons d'abord.
-- Aucun verrou, aucun compte de jours ni d'absences. Plusieurs leçons peuvent être en cours ; chacune reprend où elle en était. Une seule est conseillée à la fois.
+- Aucun verrou, aucun compte de jours ni d'absences. Plusieurs leçons peuvent être en cours ; chacune reprend où elle en était. Une seule est conseillée à la fois, et chacune se trouve à un seul endroit.
+- Les favoris et les lumières ne sont jamais comptés : ni total, ni pourcentage, ni « 3 sur 12 ».
 
 ## Brand Commitments
 - Nom : Qurb.

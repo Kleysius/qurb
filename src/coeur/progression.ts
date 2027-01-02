@@ -6,14 +6,14 @@ export const nombreFaits = (e: Etat) => Object.keys(e.lecons).length
 /** Terminée en entier. Une version courte d'autrefois compte, mais peut encore être complétée. */
 export const entiere = (e: Etat, n: number) => !!e.lecons[n] && !e.lecons[n].courte
 
-/** La seule chose à proposer : la leçon commencée la plus récente, sinon la suivante qui n'est pas faite. Rien quand tout est fait. */
-export function conseil(e: Etat, total: number): { lecon: number; reprise: boolean } | null {
-  const commencees = Object.keys(e.enCours).map(Number).filter((n) => n <= total)
+/** La seule chose à proposer : la leçon commencée la plus récente, sinon la suivante de la rubrique où il était, sinon la première d'une autre, dans l'ordre des rubriques. Rien quand tout est fait. */
+export function conseil(e: Etat, rubriques: number[][]): { lecon: number; reprise: boolean } | null {
+  const toutes = rubriques.flat(), commencees = Object.keys(e.enCours).map(Number).filter((n) => toutes.includes(n))
   commencees.sort((a, b) => Number(b === e.derniere) - Number(a === e.derniere) || e.enCours[b]!.vu.localeCompare(e.enCours[a]!.vu) || a - b)
   if (commencees[0]) return { lecon: commencees[0], reprise: true }
-  const depart = e.derniere ?? 1
-  for (let i = 0; i < total; i++) { const n = ((depart - 1 + i) % total) + 1; if (!e.lecons[n]) return { lecon: n, reprise: false } }
-  return null
+  const ici = rubriques.find((r) => r.includes(e.derniere!)) ?? [], suite = ici.slice(ici.indexOf(e.derniere!) + 1)
+  const lecon = [...suite, ...ici, ...toutes].find((n) => !e.lecons[n])
+  return lecon ? { lecon, reprise: false } : null
 }
 
 /** Garde la place dans une leçon ; changer d'étape oublie le rang. Sans effet si une autre fenêtre vient de la terminer. */

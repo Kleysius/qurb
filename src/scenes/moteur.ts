@@ -4,6 +4,8 @@ export interface Vue {
   arreter(): void
   /** Dessine une seule image. */
   une(): void
+  /** Dessine une image réglée autrement dans un autre canvas, sans ouvrir un second contexte. Faux si la scène n'est pas prête. */
+  copier(cible: HTMLCanvasElement, regler: Regler): boolean
   detruire(): void
   readonly finesse: number
 }
@@ -66,15 +68,18 @@ export function vue(canvas: HTMLCanvasElement, source: string, finesse: number, 
 
   let id = 0, dernier = 0, lent = 33, n = 0, perdu = false, montree = false
   const t0 = performance.now()
+  const image = (w: number, h: number, t: number, f: Regler) => {
+    gl.viewport(0, 0, w, h)
+    gl.uniform2f(u('R'), w, h)
+    gl.uniform1f(u('T'), ((t - t0) / 1000) % 3600)
+    f(gl, u, t)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
   const dessiner = (t: number) => {
     if (perdu || !prete()) return
     const w = Math.max(2, Math.round(canvas.clientWidth * finesse)), h = Math.max(2, Math.round(canvas.clientHeight * finesse))
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
-    gl.viewport(0, 0, w, h)
-    gl.uniform2f(u('R'), w, h)
-    gl.uniform1f(u('T'), ((t - t0) / 1000) % 3600)
-    regler(gl, u, t)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    image(w, h, t, regler)
     if (!montree) { montree = true; annoncer('pret') }
   }
   const tour = (t: number) => {
@@ -103,6 +108,15 @@ export function vue(canvas: HTMLCanvasElement, source: string, finesse: number, 
     },
     arreter() { cancelAnimationFrame(id); id = 0; if (active === moi) active = null },
     une() { dessiner(performance.now()) },
+    copier(cible, f) {
+      if (perdu || !prete()) return false
+      const k = Math.min(1, canvas.width / cible.width, canvas.height / cible.height), w = Math.round(cible.width * k), h = Math.round(cible.height * k), t = performance.now()
+      image(w, h, t, f)
+      cible.getContext('2d')!.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, cible.width, cible.height)
+      /* L'image en cours revient avant que l'écran ne soit rafraîchi. */
+      dessiner(t)
+      return true
+    },
     detruire() {
       moi.arreter()
       canvas.removeEventListener('webglcontextlost', perte)

@@ -17,23 +17,28 @@ vec3 aces(vec3 x){return sat((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14));}
 `
 
 export const SALLE = COMMUN + `
-uniform float L[31];uniform float J;uniform vec3 CO,CT;uniform float EX,FO;
+/* L : les ouvertures  J : celle qui palpite  D : combien d’étoiles du cadre sont allumées */
+uniform float L[31];uniform float J,D;uniform vec3 CO,CT;uniform float EX,FO;
 const float B=1.15,HW=2.74,SP=6.75;
 const vec2 CR=vec2(0.,SP+1.72);
 /* arc brisé : négatif à l'intérieur */
 float arche(vec2 p,float g){float w=HW+g,c=.62,r=w+c,y=p.y-SP;p.x=abs(p.x);
   float a=y>0.?length(vec2(p.x+c,y))-r:p.x-w;return max(a,B-g-p.y);}
 /* rosace de la clef : dernière ouverture */
-float rosace(vec2 p){p-=CR;float l=length(p),a=atan(p.y,p.x),k=6.28318/12.;a=mod(a+k*.5,k)-k*.5;vec2 q=l*vec2(cos(a),sin(a));
-  float pet=max(abs(q.y)*1.9+abs(q.x-.86)*.72-.3,-(l-.5));return min(star(p,.27),pet);}
+float rosace(vec2 p,float g){p=(p-CR)/max(g,.01);float l=length(p),a=atan(p.y,p.x),k=6.28318/12.;a=mod(a+k*.5,k)-k*.5;vec2 q=l*vec2(cos(a),sin(a));
+  float pet=max(abs(q.y)*1.9+abs(q.x-.86)*.72-.3,-(l-.5));return min(star(p,.27),pet)*g;}
+/* une ouverture grandit en s’allumant ; éteinte, elle n’est pas dessinée */
+float ouvre(float li){return sat(li*2.5);}
 /* ouverture : distance et intensité */
 vec2 ouv(vec2 p){
   vec2 c=vec2(floor(p.x+.5),floor(p.y-B-.28));float li=0.,d=9.;
-  if(abs(c.x)<2.5&&c.y>-.5&&c.y<5.5){d=star(p-vec2(c.x,c.y+B+.78),.345);int i=int(c.y)*5+int(c.x)+2;li=L[i];}
-  float r=rosace(p);if(r<d){d=r;li=L[30];}
+  if(abs(c.x)<2.5&&c.y>-.5&&c.y<5.5){int i=int(c.y)*5+int(c.x)+2;li=L[i];if(li>.001)d=star(p-vec2(c.x,c.y+B+.78),.345*ouvre(li));}
+  float r=L[30]>.001?rosace(p,ouvre(L[30])):9.;if(r<d){d=r;li=L[30];}
   return vec2(d,li);}
 vec3 sol_dir(){return normalize(vec3(.20+W.x*.22+.03*sin(T*.11),-.60,1.));}
 float passe(vec3 p,vec3 s,float flou){vec2 q=p.xy-s.xy/s.z*p.z;if(abs(q.x)>2.9||q.y<B-.2||q.y>SP+3.4)return 0.;vec2 o=ouv(q);return o.y*smoothstep(flou,-flou,o.x+flou*.25);}
+/* étoile du cadre, de bas en haut et des bords vers la clef : même ordre que dans salle.ts */
+float cadre(vec2 c){int i=int(c.x),j=int(c.y)-14;if(j<0||j>4||abs(i)>5)return 0.;int b[6]=int[6](0,2,6,12,23,34),k=b[j]+(5-abs(i))*2+(i>0?1:0);return k<b[j+1]?sat(D-float(k)):0.;}
 vec3 pierre(vec2 p,out vec3 n,out float poli){
   /* appareil de pierre, cadre, arc, écoinçons sculptés */
   float a=arche(p,0.),a2=arche(p,.34),a3=arche(p,.62);
@@ -60,16 +65,20 @@ vec3 mur(vec2 p,vec3 rd,float net){
     float vig=mix(1.,.45,sat((p.y-7.5)/5.))*mix(.62,1.,sat(p.y/2.5));
     vec3 r=c*(amb*(.35+df)*vig)*mix(vec3(1.02,.97,.9),vec3(.7,.95,1.),N)+c*chaud*gl*mix(.16,.30,N);
     float sp=pow(sat(dot(reflect(rd,n),ld)),22.)*po;r+=sp*mix(vec3(1.,.9,.7),vec3(.45,.6,.6),N)*.5;
-    /* retour d'ombre de l'arc */r*=mix(1.,.55,smoothstep(.16,0.,a));return r;}
+    /* retour d'ombre de l'arc */r*=mix(1.,.55,smoothstep(.16,0.,a));
+    vec2 q=p*1.62+vec2(.5,.1);float k=D>0.?cadre(floor(q)):0.;if(k>0.){float d=star(fract(q)-.5,.335*k);r=mix(r,mix(vec3(.50,.20,.035),vec3(1.05,.60,.19),smoothstep(.36,.0,length(fract(q)-.5)))*mix(1.,.8,N),k*smoothstep(.015,-.015,d));r+=k*vec3(.55,.35,.12)*smoothstep(.035,.0,abs(d));}
+    return r;}
   /* panneau ajouré, épaisseur vue en biais */
   vec2 o=ouv(p);vec2 prof=rd.xy/max(-rd.z,.2)*-.20;vec2 o2=ouv(p-prof);
   vec2 q=fract(vec2(p.x+.5,p.y-B-.28))-.5;float rel=star(q,.345);
   vec3 bois=mix(vec3(.05,.135,.10),vec3(.022,.05,.04),N);bois*=.8+.5*fbm(p*vec2(5.,22.));
-  float bi=smoothstep(.0,.07,abs(rel));vec3 nn=normalize(vec3((star(q+vec2(.01,0),.345)-rel)*60.*(1.-bi),(star(q+vec2(0,.01),.345)-rel)*60.*(1.-bi),1.));
+  float bi=mix(1.,smoothstep(.0,.07,abs(rel)),sat(o.y));vec3 nn=normalize(vec3((star(q+vec2(.01,0),.345)-rel)*60.*(1.-bi),(star(q+vec2(0,.01),.345)-rel)*60.*(1.-bi),1.));
   float df=sat(dot(nn,normalize(vec3(-.5,.8,.55))));
-  /* croix incrustées */vec2 k=fract(vec2(p.x,p.y-B-.78))-.5;float cx=min(max(abs(k.x)-.05,abs(k.y)-.17),max(abs(k.y)-.05,abs(k.x)-.17));if(p.y>SP+.35||p.y<B+.5||abs(p.x)>2.3)cx=1.;
+  /* l'entrelacs entre quatre étoiles n'apparaît qu'une fois les quatre allumées : seul, il ferait des croix isolées */
+  float li=0.;vec2 co=vec2(floor(p.x),floor(p.y-B-.78));if(abs(co.x+.5)<2.&&co.y>-.5&&co.y<4.5){int i=int(co.y)*5+int(co.x)+2;li=sat(min(min(L[i],L[i+1]),min(L[i+5],L[i+6])));}
+  vec2 k=fract(vec2(p.x,p.y-B-.78))-.5;float cx=min(max(abs(k.x)-.05,abs(k.y)-.17),max(abs(k.y)-.05,abs(k.x)-.17));if(p.y>SP+.35||p.y<B+.5||abs(p.x)>2.3)cx=1.;
   vec3 c=bois*(amb*(.5+df*1.1))+bois*chaud*gl*.95;
-  c=mix(c,vec3(.80,.53,.18)*(amb*.55+gl*.35),smoothstep(.018,.0,abs(cx))*.85);
+  c=mix(c,vec3(.80,.53,.18)*(amb*.55+gl*.35),smoothstep(.018,.0,abs(cx))*.85*li);
   float fil=smoothstep(.03,.012,abs(o.x-.022));c=mix(c,vec3(.95,.66,.26)*(amb*.7+gl*.42+o.y*.8),fil);
   /* ombre portée de l'arc sur le panneau */c*=mix(.35,1.,smoothstep(0.,-.42,a+max(0.,(p.y-SP)*.03)));
   /* l'ouverture */
@@ -78,7 +87,7 @@ vec3 mur(vec2 p,vec3 rd,float net){
   float cc=sat(1.-length(p-prof-vec2(floor(p.x+.5),floor(p.y-B-.28)+B+.78))*1.9);
   vec3 ciel=mix(mix(vec3(.014,.04,.034),vec3(.01,.022,.02),N),mix(vec3(.80,.32,.05),vec3(1.55,.92,.30),cc),o.y);
   if(J>-.5&&J<30.5){int j=int(J+.5);vec2 jc=j==30?CR:vec2(float(j%5)-2.,float(j/5)+B+.78);float dj=star(p-jc,.345);float pu=.5+.5*sin(T*1.5);
-    c+=vec3(1.,.66,.24)*(smoothstep(.035,.0,abs(dj-.02))*(1.1+pu)+.20*exp(-5.*max(dj,0.))*(.5+pu))*(1.-L[j]);ciel+=vec3(.20,.115,.035)*(.6+.8*pu)*step(dj,0.)*(1.-L[j]);}
+    c+=vec3(1.,.66,.24)*(smoothstep(.035,.0,abs(dj-.02))*(1.1+pu)+.20*exp(-5.*max(dj,0.))*(.5+pu)+vec3(.20,.115,.035)*(.6+.8*pu)*step(dj,0.))*(1.-L[j]);ciel+=vec3(.20,.115,.035)*(.6+.8*pu)*step(dj,0.)*(1.-L[j]);}
   return mix(c,mix(tranche,ciel,in2),in1);}
 void main(){
   vec2 uv=(gl_FragCoord.xy*2.-R)/R.x;

@@ -13,7 +13,10 @@ export interface Salle extends Vue {
 export function salle(canvas: HTMLCanvasElement): Salle | null {
   const S = { faits: 0, prochain: -1, nuit: 0, nu: 0, mode: 'repos' as 'repos' | 'entree' | 'fin', t: 0, allure: 1, cible: 0, vue: false }
   const L = new Float32Array(31)
-  const centre = (i: number): [number, number] => (i === 30 ? [0, 8.47] : [(i % 5) - 2, Math.floor(i / 5) + 1.93])
+  /* Passé la clef, les étoiles du cadre, de bas en haut et des bords vers le milieu : même ordre que `cadre` dans glsl.ts. */
+  const CADRE: [number, number][] = []
+  for (const [j, large] of [[14, 5], [15, 4], [16, 3], [17, 0], [18, 0]] as const) for (let i = 5; i >= large; i--) for (const s of i ? [-1, 1] : [1]) CADRE.push([(s * i) / 1.62, (j + 0.4) / 1.62])
+  const centre = (i: number): [number, number] => (i > 30 ? CADRE[Math.min(i - 31, CADRE.length - 1)]! : i === 30 ? [0, 8.47] : [(i % 5) - 2, Math.floor(i / 5) + 1.93])
   const v = vue(canvas, SALLE, Math.min(devicePixelRatio || 1, 1.5) * 0.78, (gl, u, t) => {
     suivre()
     /* La mise en scène attend que la salle soit vraiment à l'écran. */
@@ -26,7 +29,11 @@ export function salle(canvas: HTMLCanvasElement): Salle | null {
       if (S.mode === 'fin' && i === S.cible) b = sortie((e - 0.55) / 1.5) * (1 + 0.9 * Math.exp(-(((e - 1.15) * 1.9) ** 2)))
       L[i] = b
     }
-    gl.uniform1fv(u('L'), L); gl.uniform1f(u('J'), S.prochain); gl.uniform1f(u('N'), S.nu); gl.uniform2f(u('W'), ...pointeur)
+    /* Une fois le cadre complet, toute nouvelle leçon fait briller sa dernière étoile. */
+    let D = Math.min(S.faits - 31, CADRE.length)
+    if (S.mode === 'entree' && D > 0) D *= sortie((e - 1.9) / 1.6)
+    if (S.mode === 'fin' && S.cible > 30) D = Math.min(S.cible - 31, CADRE.length - 1) + sortie((e - 0.55) / 1.5)
+    gl.uniform1fv(u('L'), L); gl.uniform1f(u('D'), Math.max(0, D)); gl.uniform1f(u('J'), S.prochain); gl.uniform1f(u('N'), S.nu); gl.uniform2f(u('W'), ...pointeur)
     /* Cadrage : l'arche entière, puis le sol, quelle que soit la hauteur de l'écran. */
     const as = canvas.width / canvas.height, ht = Math.max(1 / as, 2.17), zo = ht * as
     let o = [pointeur[0] * 0.5, 4.5 + pointeur[1] * 0.25, 10.3 * zo], c = [pointeur[0] * 0.1, 3.95 - (ht - 1.55) * 1.9, 0], ex = 1.05
